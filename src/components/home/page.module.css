@@ -328,7 +328,8 @@
 
 /*
  * 在追的番 (HomeAnime): 外层套 .panel 面板. 从上到下是 6 格计数 (记录 + 5 种状态, 1px 分格, 等宽数字, 记录用主色),
- * 最近更新进度的 6 张在看封面格 (.animeCovers / .animeCover, 悬停描主色边并上浮 2px),
+ * 最近有进度变化的 6 张封面 (在看 / 看完 / 搁置, .animeCovers / .animeCover, 左上阶段角标 + 底部进度条,
+ * 悬停描主色边并上浮 2px; 选取规则见 utils/anime/recent.ts),
  * 常显的标签行 (前 10 个标签, 萝莉高亮) 与"全部追番". 996px 以下计数和封面都改 3 列.
  */
 .anime { display: flex; flex-direction: column; gap: 16px; }
@@ -356,7 +357,10 @@
   gap: 12px;
 }
 .animeCover { display: flex; flex-direction: column; gap: 4px; color: var(--ifm-font-color-base); text-decoration: none !important; }
+.animeCovers > li { animation: animeIn 420ms var(--hx-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.animePoster { position: relative; display: block; }
 .animeCover img {
+  display: block;
   width: 100%;
   aspect-ratio: 12 / 17;
   object-fit: cover;
@@ -367,7 +371,46 @@
 }
 .animeCover:hover img { border-color: var(--ifm-color-primary); transform: translateY(-2px); }
 .animeCover:hover .animeName { color: var(--ifm-color-primary); }
-.animeName { font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* 阶段角标: 在看主色, 看完绿, 搁置灰; 在看的圆点呼吸 */
+.animePhase {
+  --c: var(--ifm-color-primary);
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+}
+.animePhase svg { fill: var(--c); }
+.animeCover[data-phase='watching'] .animePhase svg { animation: animePulse 1.6s ease-in-out infinite; }
+.animeCover[data-phase='finished'] .animePhase { --c: #4ade80; }
+.animeCover[data-phase='paused'] .animePhase { --c: #a1a1aa; }
+/* 封面底部进度条, 挂载时从 0 长到实际比例 */
+.animeBar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+.animeBar > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--ifm-color-primary);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  animation: animeGrow 900ms var(--hx-ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 200ms);
+}
+.animeCover[data-phase='finished'] .animeBar > span { background: #4ade80; }
+.animeCover[data-phase='paused'] .animeBar > span { background: #a1a1aa; }
+.animeBehind { font-size: 11px; line-height: 1.3; color: var(--ifm-color-primary); }
+@keyframes animeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes animeGrow { from { transform: scaleX(0); } }
+@keyframes animePulse { 50% { opacity: 0.35; } }
 .animeMeta { font: 11px/1.3 var(--ifm-font-family-monospace); color: var(--hx-faint); }
 .animeTags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .animeTags .label { margin-right: 2px; }
@@ -382,10 +425,13 @@
   text-decoration: none !important;
 }
 .animeTagCount { margin-left: 4px; font-family: var(--ifm-font-family-monospace); opacity: 0.6; }
-.animeAll { margin-left: auto; font-size: 13px; }
+.animeAll { margin-left: auto; font-size: 13px; display: inline-flex; align-items: center; gap: 2px; }
+.animeAll svg { transition: transform 150ms var(--hx-ease); }
+.animeAll:hover svg { transform: translateX(3px); }
 
 @media (prefers-reduced-motion: reduce) {
   .magic, .magicInner, .magicBtn { transition: none; }
+  .animeCovers > li, .animeBar > span, .animePhase svg { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
