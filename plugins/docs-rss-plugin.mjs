@@ -8,21 +8,84 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
 import { Feed } from 'feed';
 
-/** @param {string} filePath */
-function getGitDate(filePath) {
+/** 提交标题里带这些标记的, 视为格式 / 例行维护, 不算内容更新 */
+const ROUTINE_SUBJECT = /^\s*\[(style|fmt|format|lint|chore|LoLi-Bot)\]|格式化|排版|标点|错别字|typo|prettier/i;
+/** 忽略空白后新增少于这么多行, 不算内容更新 (改个标点 / 错字只有 1 行) */
+const MIN_ADDED_LINES = 3;
+/** 一个提交改动 (有删除行) 的 md 文件数达到这么多, 视为批量格式化, 不算任何一篇的更新 */
+const BULK_EDIT_FILES = 15;
+
+/**
+ * 一次 git log 给 dirs 下所有 md/mdx 算出两个日期 (键为仓库相对路径, 值为 ISO 字符串):
+ * created = 第一次提交 (跟随改名), updated = 最近一次"内容更新"的提交.
+ * 内容更新 = 忽略空白与空行后新增 >= MIN_ADDED_LINES 行, 且提交不是格式类标题, 也不是批量改动 BULK_EDIT_FILES 篇以上.
+ * 只调一次 git (旧实现每篇一次 git log -1, 九百多篇), 拿不到 git 历史时返回空表, 由调用方退回文件时间.
+ * .agents/notes/implemented/feature/2026-11-29-latest-feed-content-dates.md
+ * @param {string[]} dirs 仓库相对目录, 如 ['docs', 'ai-docs']
+ * @returns {Map<string, {created: string, updated: string}>}
+ */
+export function buildGitDateIndex(dirs, cwd = process.cwd()) {
+  const spec = dirs.flatMap((d) => [`:(glob)${d}/**/*.md`, `:(glob)${d}/**/*.mdx`]);
+  let out;
   try {
-    const date = execSync(
-      `git log -1 --format=%aI -- "${filePath}"`,
-      { cwd: process.cwd(), encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }
-    ).trim();
-    return date || null;
+    out = execFileSync(
+      'git',
+      ['log', '-M', '--no-merges', '-z', '--format=%x1e%aI%x1f%s', '--numstat', '-w', '--ignore-blank-lines', '--', ...spec],
+      { cwd, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'] },
+    );
   } catch {
-    return null;
+    return new Map();
   }
+  /** @type {Map<string, {created: string, updated: string | null}>} */
+  const index = new Map();
+  /** 从新往旧走, 改名前的旧路径 -> 现在的路径 */
+  const alias = new Map();
+  for (const rec of out.split('\x1e').slice(1)) {
+    const nl = rec.indexOf('\n');
+    const [date, subject = ''] = rec.slice(0, nl < 0 ? rec.length : nl).replace(/\0+$/, '').split('\x1f');
+    const toks = nl < 0 ? [] : rec.slice(nl + 1).split('\0');
+    const entries = [];
+    for (let i = 0; i < toks.length; i++) {
+      const m = toks[i].match(/^(\d+|-)\t(\d+|-)\t(.*)$/s);
+      if (!m) continue;
+      const added = m[1] === '-' ? 0 : Number(m[1]);
+      const deleted = m[2] === '-' ? 0 : Number(m[2]);
+      // -z 下改名是 "增\t删\t\0旧路径\0新路径"
+      if (m[3]) entries.push({ path: m[3], added, deleted });
+      else { entries.push({ path: toks[i + 2], from: toks[i + 1], added, deleted }); i += 2; }
+    }
+    const routine = ROUTINE_SUBJECT.test(subject) || entries.filter((e) => e.deleted > 0).length >= BULK_EDIT_FILES;
+    for (const e of entries) {
+      if (!e.path) continue;
+      const key = alias.get(e.path) ?? e.path;
+      let item = index.get(key);
+      if (!item) index.set(key, (item = { created: date, updated: null }));
+      item.created = date; // 越往后越旧, 最后留下的就是首次提交
+      if (!item.updated && !routine && e.added >= MIN_ADDED_LINES) item.updated = date;
+      if (e.from) alias.set(e.from, key);
+    }
+  }
+  // 从没有过内容更新 (只有创建提交被判成例行, 例如批量导入) 的, 更新日期就是创建日期
+  for (const item of index.values()) item.updated ??= item.created;
+  return /** @type {Map<string, {created: string, updated: string}>} */ (index);
+}
+
+/** 本次进程内只算一次 */
+let gitIndexCache = null;
+function gitDates() {
+  gitIndexCache ??= buildGitDateIndex(['docs', 'ai-docs']);
+  return gitIndexCache;
+}
+
+/** front matter 日期 (gray-matter 会把 YAML 日期解析成 Date) 转成 ISO 字符串 */
+function fmDate(value) {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
 /** @param {string} filePath */
@@ -68,9 +131,13 @@ function parseDocMeta(filePath, content, docsDir) {
     description = text.slice(0, 200) + (text.length > 200 ? '...' : '');
   }
 
-  const rawDate = frontmatter.date || getGitDate(filePath) || getFsDate(filePath);
-  // YAML 里的 date: 2026-10-01 会被 gray-matter 解析成 Date, 统一成 ISO 字符串
-  const date = rawDate instanceof Date ? rawDate.toISOString() : String(rawDate);
+  // 日期 = 最近一次内容更新: front matter 显式给的优先, 否则取 git 里最近一次非格式化的提交 (见 buildGitDateIndex),
+  // 不再用 git log -1, 批量格式化 / 改标点的提交不会把旧笔记顶到最前
+  const git = gitDates().get(path.relative(process.cwd(), filePath).replace(/\\/g, '/'));
+  const date =
+    fmDate(frontmatter.last_update?.date) || fmDate(frontmatter.updated) || fmDate(frontmatter.date) ||
+    git?.updated || getFsDate(filePath);
+  const created = fmDate(frontmatter.created_at) || git?.created || date;
 
   const rel = path.relative(docsDir, filePath).replace(/\\/g, '/');
   // 去掉扩展名和 /index, 然后对每段路径去掉数字前缀, 匹配 Docusaurus 默认 URL
@@ -87,7 +154,7 @@ function parseDocMeta(filePath, content, docsDir) {
     category = catMatch ? catMatch[1] : parts[0];
   }
 
-  return { title, description, date, slug, category };
+  return { title, description, date, created, slug, category };
 }
 
 /** @param {string} docsDir */
@@ -116,8 +183,10 @@ function collectDocs(docsDir) {
 
 /** 首页每栏条数 */
 const LATEST_COUNT = 6;
+/** /latest.json 每类条数 */
+const FEED_COUNT = 10;
 
-/** @param {{title:string,slug:string,date:string,category:string,description:string}} d */
+/** @param {{title:string,slug:string,date:string,created:string,category:string,description:string}} d */
 function toLatest(d) {
   return {
     title: d.title,
@@ -125,6 +194,31 @@ function toLatest(d) {
     date: d.date.slice(0, 10),
     category: d.category,
     description: d.description.slice(0, 100),
+  };
+}
+
+/**
+ * /latest.json: 给 GitHub 主页 README 等外部读取的分类最新列表, 三类 blog / ai / docs 各 FEED_COUNT 条, 新的在前.
+ * path 是站内路径 (不含 baseUrl), url 是本次构建站点的绝对地址; 读的一方可以用 path 拼自己想要的域名.
+ */
+function latestJson(lists, siteUrl, baseUrl) {
+  const root = siteUrl.replace(/\/$/, '') + baseUrl.replace(/\/$/, '');
+  const item = (kind) => (d) => ({
+    title: d.title,
+    url: encodeURI(root + d.to),
+    path: d.to,
+    date: d.date,
+    ...(d.created ? { created: d.created } : {}),
+    category: d.category,
+    kind,
+  });
+  return {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    site: root,
+    blog: lists.blog.map(item('blog')),
+    ai: lists.ai.map(item('ai')),
+    docs: lists.docs.map(item('docs')),
   };
 }
 
@@ -177,6 +271,8 @@ export const latestAiDocs: LatestDoc[] = ${JSON.stringify(aiDocs, null, 2)};
  * @param {object} ctx Docusaurus context
  */
 export default function docsRssPlugin(_context, _options) {
+  /** allContentLoaded 算好的三类最新列表, postBuild 写成 /latest.json */
+  let feedLists = null;
   return {
     name: 'docs-rss-plugin',
 
@@ -217,18 +313,19 @@ export default function docsRssPlugin(_context, _options) {
           description: (meta.description ?? '').slice(0, 100),
         }))
         .sort((a, b) => b.date.localeCompare(a.date))
-        .slice(0, LATEST_COUNT)
+        .slice(0, FEED_COUNT)
         .map((item) => ({ ...item, date: item.date.slice(0, 10) }));
 
       const aiContent = allContent['docusaurus-plugin-content-docs']?.['ai-docs'];
       const aiDocs = (aiContent?.loadedVersions?.[0]?.docs ?? [])
         .filter((doc) => !hidden(doc.frontMatter, doc))
         .map((doc) => {
-          // ai-docs 的日期以 front matter 的 created_at 为准, 没有再退回最后更新时间
-          const created = doc.frontMatter?.created_at;
-          const date = created
-            ? String(created instanceof Date ? created.toISOString() : created).slice(0, 10)
-            : doc.lastUpdatedAt ? new Date(doc.lastUpdatedAt).toISOString().slice(0, 10) : '';
+          // ai-docs 的日期以 front matter 的 created_at 为准, 没有再退回 git 首次提交 (跟随改名);
+          // 不用 lastUpdatedAt, 那是 git 最后一次提交, 批量改格式 / 挪目录都会刷新它
+          const git = gitDates().get(String(doc.source ?? '').replace(/^@site\//, ''));
+          const created = fmDate(doc.frontMatter?.created_at) || git?.created
+            || (doc.lastUpdatedAt ? new Date(doc.lastUpdatedAt).toISOString() : '');
+          const date = created.slice(0, 10);
           const top = (doc.sourceDirName ?? '').split('/')[0];
           return {
             title: doc.title,
@@ -239,10 +336,12 @@ export default function docsRssPlugin(_context, _options) {
           };
         })
         .sort((a, b) => b.date.localeCompare(a.date) || b.to.localeCompare(a.to))
-        .slice(0, LATEST_COUNT);
+        .slice(0, FEED_COUNT);
 
-      const latest = (docs ?? []).slice(0, LATEST_COUNT).map(toLatest);
-      writeLatest({ docs: latest, blogs, aiDocs });
+      const docsTop = (docs ?? []).slice(0, FEED_COUNT);
+      feedLists = { blog: blogs, ai: aiDocs, docs: docsTop.map((d) => ({ ...toLatest(d), created: d.created.slice(0, 10) })) };
+      const top = (list) => list.slice(0, LATEST_COUNT);
+      writeLatest({ docs: top(docsTop).map(toLatest), blogs: top(blogs), aiDocs: top(aiDocs) });
     },
 
     async postBuild({ siteConfig, outDir, content: docs }) {
@@ -282,6 +381,10 @@ export default function docsRssPlugin(_context, _options) {
       fs.mkdirSync(staticDir, { recursive: true });
       fs.writeFileSync(path.join(staticDir, 'docs-rss.xml'), feed.rss2(), 'utf8');
       fs.writeFileSync(path.join(staticDir, 'docs-atom.xml'), feed.atom1(), 'utf8');
+
+      if (feedLists) {
+        fs.writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify(latestJson(feedLists, siteUrl, baseUrl), null, 2), 'utf8');
+      }
 
       console.log(`[docs-rss] Generated feeds (${docs.length} entries)`);
     },
