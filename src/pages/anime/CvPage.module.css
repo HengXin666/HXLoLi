@@ -1,141 +1,333 @@
+/* 声优出演记录: 按年份分组的时间线 (未定档 / 年份倒序), 悬浮卡图片固定比例 */
+
 .archiveTitle {
   display: inline-flex;
   align-items: center;
 }
 
-.archiveCount {
-  text-align: right;
-  margin-top: -2.5rem;
-  font-size: 0.85rem;
-  opacity: 0.8;
+.avatar {
+  display: block;
+  width: 160px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 0;
+  margin: 0 auto 1rem;
+  border-radius: 8px;
 }
 
-.archiveYear {
-  position: relative;
+/* ---------- 年份导航 ---------- */
+
+.timeline {
+  --cv-accent: var(--ifm-color-primary);
+  --cv-rail-x: 0.45rem;
+  margin-top: 1rem;
+}
+
+.yearNav {
+  position: sticky;
+  top: var(--ifm-navbar-height, 60px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+  margin-bottom: 0.5rem;
+  background: #2b2b2b;
+  border-bottom: 1px solid color-mix(in srgb, var(--cv-accent) 25%, transparent);
+}
+
+.yearChip,
+.yearChipGhost {
   display: inline-flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 1rem 0;
+  align-items: baseline;
+  gap: 0.15rem;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+  color: var(--ifm-text-color);
+  border: 1px solid color-mix(in srgb, var(--cv-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--cv-accent) 8%, transparent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.yearChip sup {
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+.yearChip:hover,
+.yearChipGhost:hover {
+  color: var(--ifm-text-color);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--cv-accent) 22%, transparent);
+}
+
+.yearChipGhost {
+  margin-left: auto;
+  border-style: dashed;
+  background: transparent;
+  font-family: inherit;
+}
+
+/* ---------- 年份分组 ---------- */
+
+.group {
+  margin: 0.75rem 0 1.25rem;
+  scroll-margin-top: calc(var(--ifm-navbar-height, 60px) + 3.5rem);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   width: 100%;
-  font-weight: 400;
-  font-size: 1.4rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--ifm-text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.archiveYear span {
-  font-size: 0.85rem;
-  font-weight: 300;
-  color: var(--ifm-secondary-text-color);
+.groupHead:focus-visible {
+  outline: 2px solid var(--cv-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-.archiveYearTitle {
-  display: inline-flex;
+.chevron {
+  display: inline-block;
+  width: 1rem;
+  font-size: 0.9rem;
+  opacity: 0.6;
+  transition: transform 0.2s;
+}
+
+.collapsed .chevron {
+  transform: rotate(-90deg);
+}
+
+.groupTitle {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 400;
-  margin-right: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ifm-text-color);
 }
 
-.archiveYearTitle::before {
-  margin-right: 0.5em;
-  width: 0.3em;
-  display: inline-block;
-  background: var(--ifm-color-primary);
-  color: transparent;
-  content: ".";
+.groupTitleTbd {
+  color: var(--cv-accent);
 }
 
-.archiveList {
-  padding: 0;
-  margin: 0;
+.groupMeta {
+  font-size: 0.85rem;
+  font-weight: 300;
+  white-space: nowrap;
+  color: var(--ifm-color-emphasis-600);
 }
 
-.archiveItem {
+.groupLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--cv-accent) 45%, transparent), transparent);
+}
+
+/* ---------- 时间线 ---------- */
+
+/* 竖线画在整组上, 不再每项各画一段: 条目换行变高时线也不会断开 */
+.list {
   position: relative;
-  display: flex;
+  margin: 0.25rem 0 0 0.25rem;
+  padding: 0 0 0 1.5rem;
   list-style: none;
 }
 
-.archiveItem::before {
+.list::before {
   content: "";
   position: absolute;
-  width: 2px;
-  top: 0;
-  left: 0.1rem;
-  height: 100%;
-  background: var(--ifm-color-primary-lighter);
-}
-
-.archiveItem:first-child::before {
-  height: 50%;
-  transform: translateY(100%);
-}
-
-.archiveItem:last-child::before {
-  height: 50%;
-}
-
-.archiveItem a {
-  display: flex;
-  align-items: center;
-  color: var(--ifm-text-color);
-  padding: 0.2rem 1rem;
-  font-size: 1.2rem;
-  font-weight: 500;
-  font-family: var(--ifm-font-family-base);
-
-  text-decoration: none;
-  white-space: nowrap;
-  transition: padding 0.3s;
-}
-
-.archiveItem a::before {
-  content: "";
-  position: absolute;
-  left: 0.1rem;
+  left: var(--cv-rail-x);
   top: 0.9rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-left: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--ifm-color-primary);
-  background-color: rgb(255 255 255);
-  z-index: 1;
-  transition-duration: 0.3s;
-  transition-delay: 0s;
-  transition-property: background;
+  bottom: 0.9rem;
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--cv-accent) 45%, transparent);
 }
 
-.archiveItem a:hover::before {
-  background: var(--ifm-color-primary);
-}
-
-.archiveTime {
-  opacity: 0.6;
-  font-size: 0.85rem;
-  font-weight: 400;
-  margin-right: 0.5rem;
-  width: 3rem;
+.item {
   position: relative;
-  color: var(--hty-secondary-text-color);
-
-  font-family: "Source Code Pro", Consolas, Monaco, SFMono-Regular,
-    "Ubuntu Mono", Menlo, monospace;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  transition: background 0.2s;
 }
 
-.archiveItem a > span:hover {
-  color: var(--ifm-color-primary);
+.item:hover {
+  background: color-mix(in srgb, var(--cv-accent) 9%, transparent);
 }
 
-@media (max-width: 768px) {
-  .archiveItem a {
-    font-size: 1rem;
-    white-space: normal;
-    word-break: break-word;
+/* 节点圆点, 圆心对准竖线 */
+.item::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--cv-rail-x) + 1px - 1.5rem - 0.3rem);
+  top: 0.85rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--cv-accent);
+  background: #2b2b2b;
+  box-sizing: border-box;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.item:hover::before {
+  background: var(--cv-accent);
+  transform: scale(1.2);
+}
+
+.time {
+  flex: 0 0 3.2rem;
+  padding-top: 0.25rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ifm-color-emphasis-600);
+  font-family: "Source Code Pro", Consolas, Monaco, SFMono-Regular, "Ubuntu Mono", Menlo, monospace;
+}
+
+.timeTbd {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+
+.body {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.75rem;
+}
+
+.anime {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ifm-text-color);
+  text-decoration: none;
+}
+
+.anime:hover {
+  color: var(--cv-accent);
+  text-decoration: none;
+}
+
+.roles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.role {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--ifm-text-color);
+  border: 1px solid color-mix(in srgb, var(--cv-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--cv-accent) 10%, transparent);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.role:hover,
+.role:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--cv-accent) 24%, transparent);
+}
+
+/* ---------- 悬浮卡 ---------- */
+
+/* 固定比例占位: 图片加载前后卡片高度一致, 不会长高盖住触发点 */
+.tipImg {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cv-accent, var(--ifm-color-primary)) 12%, transparent);
+}
+
+.tipCover {
+  aspect-ratio: 5 / 7;
+}
+
+.tipKyara {
+  aspect-ratio: 3 / 4;
+}
+
+.tipName {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 996px) {
+  .groupTitle {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .timeline {
+    --cv-rail-x: 0.3rem;
   }
 
-  .archiveTime {
-    width: 2.5rem;
+  .list {
+    padding-left: 1.1rem;
+    margin-left: 0;
+  }
+
+  .item {
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem 0.4rem;
+  }
+
+  .item::before {
+    left: calc(var(--cv-rail-x) + 1px - 1.1rem - 0.3rem);
+    top: 0.7rem;
+  }
+
+  .time {
+    flex: none;
+    padding-top: 0;
     font-size: 0.75rem;
+  }
+
+  .anime {
+    font-size: 1rem;
+  }
+
+  .groupMeta {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item::before,
+  .chevron {
+    transition: none;
   }
 }

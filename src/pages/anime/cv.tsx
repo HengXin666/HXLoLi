@@ -1,6 +1,6 @@
-import React, { type ReactNode, useMemo } from "react";
+import React, { type ReactNode, useMemo, useState } from "react";
 import Link from "@docusaurus/Link";
-import Translate, { translate } from "@docusaurus/Translate";
+import { translate } from "@docusaurus/Translate";
 import { PageMetadata } from "@docusaurus/theme-common";
 import Layout from "@theme/Layout";
 import BlogWithCats from "@site/src/components/BlogWithCats";
@@ -15,216 +15,238 @@ import MDXA from "@site/src/theme/MDXComponents/A";
 import HXGiscus from "@site/src/components/Giscus";
 import ZoomImage from "@site/src/components/common/ZoomImage";
 
-// ================= 类型定义 (复用原结构以适配组件) =================
+// ================= 类型 =================
 
-// 模拟 ArchiveBlogPost 的结构, 以便复用 Year 组件
-type RolePost = {
-    metadata: {
-        anime_id: number;
-        kyara_ids: number[];
-        date: string;
-    };
+/** 声优在一部番里的出演: 一部番一条, 同番多个角色合并 */
+type Role = {
+    animeId: number;
+    kyaraIds: number[];
+    /** 解析后的放送日期; null = 未定档 (番剧还没播, 数据里没有日期) */
+    date: ParsedDate | null;
 };
 
-type YearProp = {
-    year: string;
-    posts: RolePost[];
+type ParsedDate = { year: string; month: string | null; day: string | null; sortKey: string };
+
+/** 按年份分的一组; 未定档单独成组, key 为 TBD_KEY */
+type RoleGroup = {
+    key: string;
+    label: string;
+    roles: Role[];
+    kyaraCount: number;
 };
 
-// ================= 动画配置 =================
+const TBD_KEY = "tbd";
 
-const variants: Variants = {
-    from: { opacity: 0.01, y: 50 },
-    to: (i) => ({
+// ================= 动画 (与番剧 UI 套件同口径: 0.55s, 每项按序号 % 8 × 40ms 错开) =================
+
+const hxEase = [0.22, 1, 0.36, 1] as const;
+
+const itemVariants: Variants = {
+    from: { opacity: 0, y: 12 },
+    to: (i: number) => ({
         opacity: 1,
         y: 0,
-        transition: {
-            type: "spring",
-            damping: 25,
-            stiffness: 100,
-            bounce: 0.2,
-            duration: 0.3,
-            delay: i * 0.1,
-        },
+        transition: { duration: 0.45, ease: hxEase, delay: (i % 8) * 0.04 },
     }),
 };
 
 // ================= 辅助函数 =================
 
-const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString; // 处理无效日期
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${month}-${day}`;
-};
-
-// 将扁平的角色列表按年份分组
 /**
- * 图片查看器自己管缩放与平移, 不复用幻灯架构图那套
- * .agents/notes/implemented/feature/2026-09-27-image-viewer-zoom-and-pan.md
+ * 只认字符串里的年月日, 不走 new Date(): "2024-01-01" 会被当成 UTC 零点, 在西半球时区显示成前一天.
+ * 没有日期 / 年份不合理 (缺省值 1970, 0000 之类) 一律视为未定档, 不再显示成时间戳 0.
+ * .agents/notes/implemented/feature/2026-11-29-cv-page-timeline.md
  */
-function listRolesByYears (rolePosts: RolePost[]): YearProp[] {
-    const postsByYear = rolePosts.reduceRight((posts, post) => {
-        const year = post.metadata.date.split("-")[0]!;
-        const yearPosts = posts.get(year) ?? [];
-        return posts.set(year, [post, ...yearPosts]);
-    }, new Map<string, RolePost[]>());
-
-    return Array.from(postsByYear, ([year, posts]) => ({
-        year,
-        posts,
-    })).sort((a, b) => b.year.localeCompare(a.year)); // 年份(最新的在上面)
+function parseAirDate (raw: unknown): ParsedDate | null {
+    if (typeof raw !== "string") return null;
+    const m = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(raw.trim());
+    if (!m) return null;
+    const yearNum = Number(m[1]);
+    if (yearNum < 1900 || (yearNum === 1970 && m[2] === "01" && m[3] === "01")) return null;
+    const month = m[2] ? m[2].padStart(2, "0") : null;
+    const day = m[3] ? m[3].padStart(2, "0") : null;
+    return { year: m[1]!, month, day, sortKey: `${m[1]}-${month ?? "00"}-${day ?? "00"}` };
 }
 
-// ================= 组件 =================
+function dateText (d: ParsedDate | null): string {
+    if (!d) return "TBD";
+    if (!d.month) return "--";
+    return d.day ? `${d.month}-${d.day}` : `${d.month}月`;
+}
 
-function Year ({ posts }: YearProp) {
-    const { siteConfig } = useDocusaurusContext();
-    const animeRecordMap = useAnimeRecordMap(siteConfig.baseUrl);
+/** 分组: 未定档在最上 (还没播的就是最新的), 其余年份倒序; 组内按日期倒序 */
+function groupRoles (roles: Role[]): RoleGroup[] {
+    const byKey = new Map<string, Role[]>();
+    for (const r of roles) {
+        const key = r.date ? r.date.year : TBD_KEY;
+        const list = byKey.get(key) ?? [];
+        list.push(r);
+        byKey.set(key, list);
+    }
+    const groups = Array.from(byKey, ([key, list]) => ({
+        key,
+        label: key === TBD_KEY ? "未定档" : key,
+        roles: list.sort((a, b) => (b.date?.sortKey ?? "").localeCompare(a.date?.sortKey ?? "") || b.animeId - a.animeId),
+        kyaraCount: list.reduce((acc, r) => acc + r.kyaraIds.length, 0),
+    }));
+    return groups.sort((a, b) => {
+        if (a.key === TBD_KEY) return -1;
+        if (b.key === TBD_KEY) return 1;
+        return b.key.localeCompare(a.key);
+    });
+}
+
+const groupAnchor = (key: string) => `cv-year-${key}`;
+
+// ================= 悬浮卡 =================
+
+/**
+ * 悬浮卡里的图片先占好固定比例的位置 (aspect-ratio), 图片加载前后卡片尺寸不变,
+ * 卡片就不会长高盖住触发的文字 → 不会 "移出触发点 → 卡片消失 → 又移回来" 反复闪.
+ * 点图看大图仍走 ZoomImage, 图片查看器自己管缩放与平移, 不复用幻灯架构图那套
+ * .agents/notes/implemented/feature/2026-09-27-image-viewer-zoom-and-pan.md
+ */
+function TipCard ({ src, kind, children }: { src: string; kind: "cover" | "kyara"; children: ReactNode }) {
     return (
         <>
-            <ul className={styles.archiveList}>
-                {posts.map((post, i) => (
-                    <motion.li
-                        key={`${post.metadata.anime_id}-${post.metadata.kyara_ids.join("-")}`} // 加上索引避免同一个番剧多个角色时key重复
-                        className={styles.archiveItem}
-                        custom={i}
-                        initial="from"
-                        animate="to"
-                        variants={variants}
-                        viewport={{ once: true, amount: 0.8 }}
-                    >
-                        <Link to={`${siteConfig.baseUrl}anime/details?id=${post.metadata.anime_id}`}>
-                            <time className={styles.archiveTime}>
-                                {formatDate(post.metadata.date)}
-                            </time>
-                            {(() => {
-                                const animeRecord = animeRecordMap.get(post.metadata.anime_id);
-                                if (!animeRecord) return "未知动画";
-                                return (
-                                    <Tooltip
-                                style={{ width: "240px" }}
-                                content={
-                                    <>
-                                        <ZoomImage
-                                            src={toAnimeCdnUrl(`/data/anime/${post.metadata.anime_id}.jpg`)}
-                                            loading="lazy"
-                                            decoding="async"
-                                            style={{
-                                                width: "240px",
-                                                height: "auto",
-                                                objectFit: "cover",
-                                                display: "block",
-                                                marginLeft: "auto",
-                                                marginRight: "auto",
-                                                marginBottom: "1rem",
-                                                borderRadius: "4px"
-                                            }}
-                                        />
-                                        <p
-                                            style={{
-                                                marginTop: "8px",     // 图片和名字的间距
-                                                marginBottom: "0",    // 去除 p 标签默认下边距
-                                                textAlign: "center",  // 文字居中
-                                                fontSize: "14px",     // 调整字号
-                                                fontWeight: "bold",
-                                                lineHeight: "1.2",
-                                                width: "100%",
-                                            }}
-                                        >
-                                            「{animeRecord.anime_data.name}」
-                                        </p>
-                                    </>
-                                }
-                            >
-                                <span>「{animeRecord.anime_data.name_cn || animeRecord.anime_data.name}」</span>
-                            </Tooltip>
-                                );
-                            })()}
-                        </Link>
-                        {post.metadata.kyara_ids.map((kyaraId, idx) => {
-                            const animeRecord = animeRecordMap.get(post.metadata.anime_id);
-                            if (!animeRecord) return "未知角色";
-                            const character = animeRecord.anime_data.characters.find(c => c.id === kyaraId);
-                            return (
-                                // 垂直居中
-                                <span style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    color: "var(--ifm-text-color)",
-                                }}>
-                                    {idx > 0 && "、"}
-                                    <Tooltip
-                                        style={{ width: "240px" }}
-                                        content={
-                                            <>
-                                                <ZoomImage
-                                                    src={toAnimeCdnUrl(`/data/kyara/${kyaraId}.jpg`)}
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    style={{
-                                                        width: "240px",
-                                                        height: "auto",
-                                                        objectFit: "cover",
-                                                        display: "block",
-                                                        marginLeft: "auto",
-                                                        marginRight: "auto",
-                                                        marginBottom: "1rem",
-                                                        borderRadius: "4px"
-                                                    }}
-                                                />
-                                                <p
-                                                    style={{
-                                                        marginTop: "8px",     // 图片和名字的间距
-                                                        marginBottom: "0",    // 去除 p 标签默认下边距
-                                                        textAlign: "center",  // 文字居中
-                                                        fontSize: "14px",     // 调整字号
-                                                        fontWeight: "bold",
-                                                        lineHeight: "1.2",
-                                                        width: "100%",
-                                                    }}
-                                                >
-                                                    <MDXA href={`https://bgm.tv/character/${kyaraId}`}>{`「${character?.name || "とあるキャラ"}」`}</MDXA>
-                                                </p>
-                                            </>
-                                        }
-                                        selectable={true}
-                                    >
-                                        <span key={idx}>
-                                            {character?.name_cn || character?.name || "未知角色"}
-                                        </span>
-                                    </Tooltip>
-                                </span>
-                            )
-                        })}
-                    </motion.li>
-                ))}
-            </ul>
+            <ZoomImage
+                src={src}
+                loading="lazy"
+                decoding="async"
+                className={`${styles.tipImg} ${kind === "cover" ? styles.tipCover : styles.tipKyara}`}
+            />
+            <p className={styles.tipName}>{children}</p>
         </>
     );
 }
 
-function YearsSection ({ years }: { years: YearProp[] }) {
+// ================= 组件 =================
+
+function RoleItem ({ role, index }: { role: Role; index: number }) {
+    const { siteConfig } = useDocusaurusContext();
+    const animeRecordMap = useAnimeRecordMap(siteConfig.baseUrl);
+    const animeRecord = animeRecordMap.get(role.animeId);
+    const anime = animeRecord?.anime_data;
+
     return (
-        <div className="margin-top--md">
-            {years.map((_props, idx) => (
-                <motion.div
-                    key={_props.year}
-                    initial="from"
-                    animate="to"
-                    custom={idx}
-                    variants={variants}
-                >
-                    <div className={styles.archiveYear}>
-                        <h3 className={styles.archiveYearTitle}>{_props.year}</h3>
-                        <span>
-                            <i>{_props.posts.reduce((acc, post) => acc + post.metadata.kyara_ids.length, 0)} </i>
-                            <Translate id="theme.blog.archive.posts.unit">个角色</Translate>
-                        </span>
-                    </div>
-                    <Year {..._props} />
-                </motion.div>
+        <motion.li
+            className={styles.item}
+            custom={index}
+            initial="from"
+            whileInView="to"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={itemVariants}
+        >
+            <time className={`${styles.time} ${role.date ? "" : styles.timeTbd}`.trim()}>
+                {dateText(role.date)}
+            </time>
+            <div className={styles.body}>
+                {anime ? (
+                    <Link className={styles.anime} to={`${siteConfig.baseUrl}anime/details?id=${role.animeId}`}>
+                        <Tooltip
+                            width={220}
+                            content={
+                                <TipCard src={toAnimeCdnUrl(`/data/anime/${role.animeId}.jpg`)} kind="cover">
+                                    「{anime.name}」
+                                </TipCard>
+                            }
+                        >
+                            <span>{anime.name_cn || anime.name}</span>
+                        </Tooltip>
+                    </Link>
+                ) : (
+                    <span className={styles.anime}>未知动画</span>
+                )}
+                {role.kyaraIds.length > 0 && (
+                    <span className={styles.roles}>
+                        {role.kyaraIds.map((kyaraId) => {
+                            const character = anime?.characters.find((c) => c.id === kyaraId);
+                            return (
+                                <Tooltip
+                                    key={kyaraId}
+                                    width={200}
+                                    selectable
+                                    content={
+                                        <TipCard src={toAnimeCdnUrl(`/data/kyara/${kyaraId}.jpg`)} kind="kyara">
+                                            <MDXA href={`https://bgm.tv/character/${kyaraId}`}>{`「${character?.name || "とあるキャラ"}」`}</MDXA>
+                                        </TipCard>
+                                    }
+                                >
+                                    <span className={styles.role} tabIndex={0}>
+                                        {character?.name_cn || character?.name || "未知角色"}
+                                    </span>
+                                </Tooltip>
+                            );
+                        })}
+                    </span>
+                )}
+            </div>
+        </motion.li>
+    );
+}
+
+function GroupSection ({ group, collapsed, onToggle }: { group: RoleGroup; collapsed: boolean; onToggle: () => void }) {
+    return (
+        <section className={styles.group} id={groupAnchor(group.key)}>
+            <button
+                type="button"
+                className={`${styles.groupHead} ${collapsed ? styles.collapsed : ""}`.trim()}
+                aria-expanded={!collapsed}
+                onClick={onToggle}
+            >
+                <span className={styles.chevron} aria-hidden="true">▾</span>
+                <h3 className={`${styles.groupTitle} ${group.key === TBD_KEY ? styles.groupTitleTbd : ""}`.trim()}>{group.label}</h3>
+                <span className={styles.groupMeta}>
+                    {group.roles.length} 部 · {group.kyaraCount} 个角色
+                </span>
+                <span className={styles.groupLine} aria-hidden="true" />
+            </button>
+            {!collapsed && (
+                <ol className={styles.list}>
+                    {group.roles.map((role, i) => (
+                        <RoleItem key={role.animeId} role={role} index={i} />
+                    ))}
+                </ol>
+            )}
+        </section>
+    );
+}
+
+function GroupsTimeline ({ groups }: { groups: RoleGroup[] }) {
+    const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
+    const toggle = (key: string) => setCollapsed((prev) => {
+        const next = new Set(prev);
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        return next;
+    });
+    const allCollapsed = collapsed.size === groups.length;
+
+    return (
+        <div className={styles.timeline}>
+            {groups.length > 1 && (
+                <nav className={styles.yearNav} aria-label="按年份跳转">
+                    {groups.map((g) => (
+                        <a
+                            key={g.key}
+                            className={styles.yearChip}
+                            href={`#${groupAnchor(g.key)}`}
+                            onClick={() => collapsed.has(g.key) && toggle(g.key)}
+                        >
+                            {g.label}<sup>{g.roles.length}</sup>
+                        </a>
+                    ))}
+                    <button
+                        type="button"
+                        className={styles.yearChipGhost}
+                        onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(groups.map((g) => g.key)))}
+                    >
+                        {allCollapsed ? "全部展开" : "全部收起"}
+                    </button>
+                </nav>
+            )}
+            {groups.map((g) => (
+                <GroupSection key={g.key} group={g} collapsed={collapsed.has(g.key)} onToggle={() => toggle(g.key)} />
             ))}
         </div>
     );
@@ -241,48 +263,29 @@ export default function CvPage (): ReactNode {
     const records = useAnimeRecords(siteConfig.baseUrl);
     const actorMap = useActorMap(siteConfig.baseUrl);
 
-    // 获取当前声优信息
     const currentActor = actorId ? actorMap.get(actorId) : null;
 
-    // 核心逻辑: 筛选并转换数据
-    const years = useMemo(() => {
-        if (!actorId || !records) {
-            return [];
-        }
-
-        const allRoles: Map<number, RolePost> = new Map();
-
+    const groups = useMemo(() => {
+        if (!actorId || !records) return [];
+        const byAnime = new Map<number, Role>();
         records.forEach((record) => {
             const anime = record.anime_data;
-
-            // 在该番剧中查找此声优配音的角色
-            const matchedCharacters = anime.characters.filter((char) =>
-                char.actor_ids.includes(actorId)
-            );
-
-            matchedCharacters.forEach((char) => {
-                const post = allRoles.get(anime.id);
-                if (post) {
-                    // 更新现有条目
-                    post.metadata.kyara_ids.push(char.id || 0);
-                } else {
-                    // 创建新条目
-                    allRoles.set(anime.id, {
-                        metadata: {
-                            anime_id: anime.id,
-                            kyara_ids: char.id ? [char.id] : [],
-                            date: anime.date || "1970-01-01", // 处理缺失日期
-                        },
-                    });
-                }
-            });
+            anime.characters
+                .filter((char) => char.actor_ids.includes(actorId))
+                .forEach((char) => {
+                    const role = byAnime.get(anime.id) ?? { animeId: anime.id, kyaraIds: [], date: parseAirDate(anime.date) };
+                    if (char.id && !role.kyaraIds.includes(char.id)) role.kyaraIds.push(char.id);
+                    byAnime.set(anime.id, role);
+                });
         });
-
-        // 分组
-        return listRolesByYears(Array.from(allRoles.values()));
+        return groupRoles(Array.from(byAnime.values()));
     }, [actorId, records]);
 
-    // 页面标题配置
+    const totalKyara = groups.reduce((acc, g) => acc + g.kyaraCount, 0);
+    const totalAnime = groups.reduce((acc, g) => acc + g.roles.length, 0);
+    const years = groups.filter((g) => g.key !== TBD_KEY).map((g) => g.key);
+    const span = years.length > 0 ? (years.length > 1 ? `${years[years.length - 1]} – ${years[0]}` : years[0]) : null;
+
     const title = currentActor
         ? `「${currentActor.name}」の出演記録`
         : translate({ message: "声优档案" });
@@ -299,16 +302,9 @@ export default function CvPage (): ReactNode {
                     <div className="container">
                         <h2 className={styles.archiveTitle}>{title}</h2>
                         <p>
-                            {currentActor ? (
-                                <>
-                                    <Translate values={{ total: years.reduce((acc, y) => acc + y.posts.reduce((acc, p) => acc + p.metadata.kyara_ids.length, 0), 0) }}>
-                                        {"共出演了 {total} 个角色"}
-                                    </Translate>
-                                    {/* 如果有声优头像也可以在这里展示 */}
-                                </>
-                            ) : (
-                                "请在 URL 中指定 ?id=xxx 以查看声优信息"
-                            )}
+                            {currentActor
+                                ? `共出演 ${totalAnime} 部作品, ${totalKyara} 个角色${span ? ` · ${span}` : ""}`
+                                : "请在 URL 中指定 ?id=xxx 以查看声优信息"}
                         </p>
                     </div>
                 </header>
@@ -329,23 +325,14 @@ export default function CvPage (): ReactNode {
                                     alt={currentActor.name}
                                     loading="lazy"
                                     decoding="async"
-                                    style={{
-                                        width: "160px",
-                                        height: "auto",
-                                        objectFit: "cover",
-                                        display: "block",
-                                        marginLeft: "auto",
-                                        marginRight: "auto",
-                                        marginBottom: "1rem",
-                                        borderRadius: "4px"
-                                    }}
+                                    className={styles.avatar}
                                 />
                                 <h3 style={{ textAlign: "center", marginBottom: "1rem" }}>
                                     <MDXA href={`https://bgm.tv/person/${currentActor.id}`}>{`「${currentActor.name}」`}</MDXA>
                                 </h3>
                             </>}
-                        {years.length > 0 ? (
-                            <YearsSection years={years} />
+                        {groups.length > 0 ? (
+                            <GroupsTimeline groups={groups} />
                         ) : (
                             <div className="text--center margin-top--lg">
                                 {actorId

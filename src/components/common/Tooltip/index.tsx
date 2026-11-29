@@ -54,16 +54,22 @@ interface FloatingProps {
   arrow?: boolean;
   /** 挂载点, 默认 document.body; 在模态 <dialog> 里要挂进那个 dialog, 否则在顶层之下点不到 */
   container?: Element | null;
+  /** 指针进出卡片本身; 可交互卡片 (selectable) 用来接住从触发点移进卡片的鼠标 */
+  onPointerEnter?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerLeave?: (e: React.PointerEvent<HTMLDivElement>) => void;
 }
 
 /**
  * 真正画出来的那张卡片: 量完自己的尺寸再定位, 定位前不可见, 避免闪到左上角.
  * prefer / align / arrow / container / role 给下拉列表这类弹层复用 (common/Tooltip/Select), 默认值保持 tooltip 原样.
  * 单选下拉 Select 的决策见同目录 Select.tsx 顶部注释
+ * 卡片尺寸变化 (例如里面的图片加载完) 时用 ResizeObserver 重新定位, 否则按旧高度算的位置会让卡片长高后盖住触发点.
+ * .agents/notes/implemented/feature/2026-11-29-cv-page-timeline.md
  */
 export function FloatingLayer({
   id, anchor, content, className = '', style, width = 300, interactive = false, cardRef,
   role = 'tooltip', prefer = 'top', align = 'center', arrow = true, container,
+  onPointerEnter, onPointerLeave,
 }: FloatingProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ top: number; left: number; arrow: number; placement: Placement } | null>(null);
@@ -92,6 +98,14 @@ export function FloatingLayer({
   useLayoutEffect(() => {
     place();
   }, [place, content]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => place());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [place]);
 
   useEffect(() => {
     const onMove = () => place();
@@ -125,6 +139,8 @@ export function FloatingLayer({
       }}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
     >
       <div className={styles.tooltipContent} style={{ ...widthStyle, ...style }}>
         {content}
@@ -245,6 +261,15 @@ const Tooltip: React.FC<TooltipProps> = ({
           width={width}
           interactive={selectable}
           cardRef={cardRef}
+          onPointerEnter={selectable ? (e) => {
+            if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+            if (hideTimer.current) clearTimeout(hideTimer.current);
+            setHover(true);
+          } : undefined}
+          onPointerLeave={selectable ? (e) => {
+            if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+            hideTimer.current = setTimeout(() => setHover(false), 120);
+          } : undefined}
         />
       )}
     </>
