@@ -1,0 +1,94 @@
+/* /projects 项目总览. 外壳同首页 (BlogWithCats 正文底), 列表与卡片沿用首页「最近更新」的 tab 和项目卡的写法, 只用站点变量 */
+.page {
+  --pj-line: var(--ifm-color-emphasis-200);
+  --pj-faint: var(--ifm-color-emphasis-600);
+  --pj-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding: 16px 8px 24px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
+.head h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.head p { margin: 0; font-size: 13px; color: var(--pj-faint); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--pj-line); }
+
+.tabs { display: inline-flex; padding: 2px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--pj-line); }
+.tab, .tabOn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; border-radius: 8px; padding: 4px 12px; cursor: pointer;
+  font: inherit; font-size: 13px; background: transparent; color: var(--ifm-color-emphasis-700);
+  transition: background-color 150ms var(--pj-ease), color 150ms var(--pj-ease);
+}
+.tab:hover { color: var(--ifm-font-color-base); }
+.tabOn { background: rgba(255, 255, 255, 0.1); color: var(--ifm-font-color-base); }
+.count { font: 11px/1 var(--ifm-font-family-monospace); color: var(--pj-faint); }
+
+.sort, .langs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 13px; color: var(--pj-faint); }
+.langs { margin: 10px 0 20px; }
+.link, .linkOn { border: 0; padding: 0; background: none; cursor: pointer; font: inherit; color: var(--ifm-color-emphasis-700); }
+.link:hover { color: var(--ifm-font-color-base); }
+.linkOn { color: var(--ifm-color-primary); }
+.tab:focus-visible, .tabOn:focus-visible, .link:focus-visible, .linkOn:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: 2px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--pj-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 150ms var(--pj-ease);
+}
+.card:hover, .card:focus-within { border-color: var(--ifm-color-primary); }
+
+.coverLink { display: block; line-height: 0; border-bottom: 1px solid var(--pj-line); }
+.cover, .blank { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; background: #17151c; }
+.blank { display: flex; align-items: center; justify-content: center; font: 700 32px/1 var(--ifm-font-family-monospace); color: var(--ifm-color-primary); }
+
+.body { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 0; }
+.title { font-size: 15px; font-weight: 600; color: var(--ifm-color-primary); text-decoration: none !important; }
+.title:hover { text-decoration: underline !important; }
+.desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ifm-color-emphasis-700);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.activity { margin: 0; font: 12px var(--ifm-font-family-monospace); color: var(--ifm-font-color-base); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 8px 12px 10px; }
+.tags { display: flex; gap: 4px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 6px; border-radius: 999px; border: 1px solid var(--ifm-color-emphasis-300);
+  font-size: 11px; line-height: 16px; white-space: nowrap; color: var(--ifm-color-emphasis-800);
+}
+.tag i { width: 6px; height: 6px; border-radius: 50%; }
+.meta { display: inline-flex; flex-wrap: wrap; gap: 8px; font: 11px/16px var(--ifm-font-family-monospace); color: var(--pj-faint); }
+.meta a { color: var(--ifm-color-primary); }
+.stars { color: var(--ifm-color-primary); font-weight: 600; }
+
+.empty { padding: 40px 0; text-align: center; color: var(--pj-faint); }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .tab, .tabOn { transition: none; }
+}
