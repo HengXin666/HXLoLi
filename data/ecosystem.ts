@@ -1,40 +1,31 @@
 /**
- * 首页项目生态图的唯一数据源.
+ * 首页"仓库依赖图"的唯一数据源.
  *
- * 加项目: 往 projects 追加一条, 图片放到 static/ 下, 改 image 路径即可.
- * 加连线: 只写能在仓库里指到文件的关系. 推出来的关系把 inferred 设为 true.
- * 不进主图、只出现在文末名录: graph 设为 false.
+ * 加仓库: 往 projects 追加一条. image 可省略, 详情卡就不显示图.
+ * 加连线: 只写能在对方仓库里指到文件的关系, evidence 写文件路径和那一行的要点.
+ *   找不到文件、只靠 README 或用途推出来的关系, 把 inferred 设为 true, 图上画成浅色细虚线.
+ * 边的方向: from 是使用方, to 是被用到的仓库 (提供方). 关系图把提供方排在左边, 箭头指向提供方.
  *
- * 图层自下而上: source 源头 -> wheel 轮子 -> platform 平台 -> app 应用 -> portal 聚合.
- * 边的方向: from 是使用者 / 后来者 / 聚合方, to 是被指向的仓库.
- *
- * 统计范围: HengXin666 名下、2024-10-31 之后仍有推送的非 fork 公开仓库.
- * 私有子模块不出现在这份数据里.
+ * 统计范围: HengXin666 名下、ECOSYSTEM_SINCE 之后仍有推送的非 fork 公开仓库.
+ * 私有仓库 (例如 HXLoLis 的私有子模块) 不出现在这份数据里. 名下的 fork 全部来自别人的仓库, 所以目前没有 fork 边;
+ * 唯一的 fork 类边是推断.
+ * 连线在 2026-11-29 逐个对过 .gitmodules、package.json、pyproject.toml、go.mod、CMake 与 .github/workflows.
  */
 
 export const ECOSYSTEM_SINCE = "2024-10-31";
 
-export type LayerId = "source" | "wheel" | "platform" | "app" | "portal";
-
-export type LaneId = "cpp" | "blog" | "auto" | "ai" | "story" | "desk" | "lab";
-
-export type EdgeKind = "depends" | "submodule" | "derived" | "related";
+export type EdgeKind = "depends" | "submodule" | "workflow" | "data" | "fork";
 
 export type EcosystemProject = {
     id: string;
     name: string;
-    layer: LayerId;
-    lane: LaneId;
-    /** false 时不画进主图, 仍出现在文末名录, 点击同样打开详情. */
-    graph: boolean;
-    featured?: boolean;
     summary: string;
     stack: string[];
     repo: string;
     demo?: string;
     docs?: string;
-    /** 站点根相对路径, 带前导斜杠. 换图只改这一行. */
-    image: string;
+    /** 站点根相对路径, 带前导斜杠. 没有图就不写. */
+    image?: string;
     pushedAt: string;
 };
 
@@ -42,33 +33,19 @@ export type EcosystemEdge = {
     from: string;
     to: string;
     kind: EdgeKind;
+    /** 没有文件级证据, 只是推断. */
     inferred?: boolean;
+    /** 证据所在的文件路径 (在 from 仓库里) 和要点. */
     evidence: string;
 };
 
-export const layers: { id: LayerId; label: string; hint: string }[] = [
-    { id: "source", label: "源头", hint: "学习、模板、工具" },
-    { id: "wheel", label: "轮子", hint: "从应用里抽出来的库" },
-    { id: "platform", label: "平台", hint: "可被多处调用的服务" },
-    { id: "app", label: "应用", hint: "直接拿来用的产品" },
-    { id: "portal", label: "门户", hint: "把多仓库收成一个入口" },
-];
-
-export const lanes: { id: LaneId; label: string }[] = [
-    { id: "cpp", label: "C++" },
-    { id: "blog", label: "博客" },
-    { id: "auto", label: "自动化" },
-    { id: "ai", label: "AI 工程" },
-    { id: "story", label: "小说 / 听书" },
-    { id: "desk", label: "桌面工具" },
-    { id: "lab", label: "其他" },
-];
-
+/** 图例顺序即此顺序. */
 export const edgeKinds: Record<EdgeKind, { label: string; hint: string }> = {
-    depends: { label: "依赖", hint: "包声明、构建文件或工作流里写明的依赖" },
-    submodule: { label: "子模块 / 聚合", hint: "git submodule, 或套件清单里的成员" },
-    derived: { label: "派生 / 演化", hint: "一个仓库从另一个长出来" },
-    related: { label: "功能相关", hint: "做的是同一条事, 代码不一定互相引用" },
+    depends: { label: "依赖", hint: "package.json / pyproject.toml / go.mod / CMake 里写明的库依赖" },
+    submodule: { label: "子模块", hint: ".gitmodules 里的 git submodule" },
+    workflow: { label: "工作流", hint: "GitHub Actions 里 uses 或检出、安装对方仓库" },
+    data: { label: "数据", hint: "运行时经 CDN / API / 检出读取对方仓库的数据或页面" },
+    fork: { label: "派生", hint: "从对方仓库长出来; 目前只有推断" },
 };
 
 const gh = (name: string) => `https://github.com/HengXin666/${name}`;
@@ -77,9 +54,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "c-to-cpp",
         name: "C-To-Cpp",
-        layer: "source",
-        lane: "cpp",
-        graph: true,
         summary: "从 C 转到 C++ 的代码笔记, 覆盖面向对象、STL 和 C++11 到 C++20 的常见特性.",
         stack: ["C++"],
         repo: gh("C-To-Cpp"),
@@ -89,22 +63,16 @@ export const projects: EcosystemProject[] = [
     {
         id: "cppreference-zh-cn",
         name: "cppreference-zh-cn",
-        layer: "source",
-        lane: "cpp",
-        graph: true,
         summary: "cppreference 中文镜像, 个人查阅用, 部署在 GitHub Pages.",
         stack: ["Docs"],
         repo: gh("cppreference-zh-cn"),
         demo: "https://hengxin666.github.io/cppreference-zh-cn/",
         image: "/img/ecosystem/cover-cppreference-zh-cn.webp",
-        pushedAt: "2026-10-26",
+        pushedAt: "2026-11-23",
     },
     {
         id: "hxtest",
         name: "HXTest",
-        layer: "source",
-        lane: "cpp",
-        graph: true,
         summary: "现代 C++ 的实验仓库. 反射、协程、io_uring / IOCP、线程池都先在这里试, README 把修过的实现指到 HXLibs.",
         stack: ["C++20", "CMake"],
         repo: gh("HXTest"),
@@ -114,9 +82,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "cpp-cmake-template",
         name: "Cpp-CMake-Template",
-        layer: "source",
-        lane: "cpp",
-        graph: true,
         summary: "跨平台的现代 C++ CMake 模板, 自带 ctest 和 GitHub 测试工作流.",
         stack: ["C++", "CMake"],
         repo: gh("Cpp-CMake-Template"),
@@ -126,9 +91,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hxlolihub",
         name: "HXLoLiHub",
-        layer: "source",
-        lane: "blog",
-        graph: true,
         summary: "Docusaurus 主题魔改. 组合代码块、网页里改 draw.io、内嵌编辑器、giscus 评论都先长在这里.",
         stack: ["TypeScript", "React", "Docusaurus"],
         repo: gh("HXLoLiHub"),
@@ -139,9 +101,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "vscode-claude-auto",
         name: "vscode-claude-auto",
-        layer: "source",
-        lane: "ai",
-        graph: true,
         summary: "一行命令, 让 VS Code 终端直接进入 Claude 的免确认模式. 后来的统一启动器是 HX-AI-Cli.",
         stack: ["VS Code"],
         repo: gh("vscode-claude-auto"),
@@ -151,9 +110,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "claude-egress-template",
         name: "claude-egress-template",
-        layer: "source",
-        lane: "ai",
-        graph: true,
         summary: "Claude 出口代理的配置模板.",
         stack: ["Python"],
         repo: gh("claude-egress-template"),
@@ -163,9 +119,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "dsh-quality-inspection",
         name: "dsh-quality-inspection",
-        layer: "source",
-        lane: "ai",
-        graph: true,
         summary: "从 DeepSeek Harness 抽出来的项目体检技能: 查文档和上下文是否过期, 再建议门禁.",
         stack: ["JavaScript"],
         repo: gh("dsh-quality-inspection"),
@@ -175,9 +128,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-ass-skill",
         name: "HX-Ass-Skill",
-        layer: "source",
-        lane: "story",
-        graph: true,
         summary: "把带中文和振假名的 K 轴歌词做成番剧风 ASS 卡拉 OK 特效, 输出后可在 Aegisub 里套模板.",
         stack: ["Python", "ASS"],
         repo: gh("HX-Ass-Skill"),
@@ -187,9 +137,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "anime-rename",
         name: "ANiMeRenameTools",
-        layer: "source",
-        lane: "story",
-        graph: true,
         summary: "把番剧文件名整理成 Jellyfin 能刮削的样子.",
         stack: ["Python"],
         repo: gh("ANiMeRenameTools"),
@@ -199,9 +146,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "vscode-string-replacer",
         name: "vscode-string-replacer",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "可配置的一键替换. 默认把笔记里的一部分中文标点换成英文标点.",
         stack: ["TypeScript", "VS Code"],
         repo: gh("vscode-string-replacer"),
@@ -211,9 +155,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "vscode-window-switch",
         name: "vscode-window-switch",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "Window Deck: 在多个 VS Code 窗口之间切换.",
         stack: ["TypeScript", "VS Code"],
         repo: gh("vscode-window-switch"),
@@ -223,9 +164,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "vscode-agent-view",
         name: "vscode-agent-view",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "VS Code 里查看 Agent 会话的扩展.",
         stack: ["TypeScript", "VS Code"],
         repo: gh("vscode-agent-view"),
@@ -235,9 +173,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "open-new-window",
         name: "open-new-window",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "右键文件, 用它所在目录作为工作区, 在新的 VS Code 窗口打开.",
         stack: ["TypeScript", "VS Code"],
         repo: gh("open-new-window"),
@@ -247,9 +182,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "vscode-sync-tool",
         name: "vscode-sync-tool",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "备份和恢复 VS Code 的配置与插件.",
         stack: ["Python"],
         repo: gh("vscode-sync-tool"),
@@ -259,9 +191,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-arch-linux-install",
         name: "HX-Arch-Linux-Install",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "个人常用软件的 Arch Linux 安装脚本, 作者标明未经严格测试.",
         stack: ["Shell"],
         repo: gh("HX-Arch-Linux-Install"),
@@ -271,9 +200,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "android-permission-lab",
         name: "android-permission-lab",
-        layer: "source",
-        lane: "desk",
-        graph: true,
         summary: "Kotlin 原生的权限申请模板, 按功能分页演示真实申请和国产系统上的测试入口.",
         stack: ["Kotlin", "Android"],
         repo: gh("android-permission-lab-by-gpt"),
@@ -283,9 +209,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "nvidia-register",
         name: "nvidia-register",
-        layer: "source",
-        lane: "lab",
-        graph: true,
         summary: "NVIDIA BUILD 的注册脚本, 带识图过验证和 API key 创建.",
         stack: ["Python"],
         repo: gh("nvidia-register"),
@@ -295,23 +218,16 @@ export const projects: EcosystemProject[] = [
     {
         id: "streak-stats",
         name: "github-readme-streak-stats",
-        layer: "source",
-        lane: "lab",
-        graph: true,
-        summary: "GitHub streak 统计页的自有部署. 不是这条产品线上长出来的轮子.",
+        summary: "GitHub streak 统计页的自有部署.",
         stack: ["PHP"],
         repo: gh("github-readme-streak-stats"),
         demo: "https://github-readme-streak-stats-two-coral-24.vercel.app",
         image: "/img/ecosystem/cover-streak-stats.svg",
-        pushedAt: "2026-10-30",
+        pushedAt: "2026-11-26",
     },
     {
         id: "hxlibs",
         name: "HXLibs",
-        layer: "wheel",
-        lane: "cpp",
-        graph: true,
-        featured: true,
         summary: "现代 C++20 协程网络库. Linux 走 io_uring, Windows 走 IOCP, 同时带 HTTP、WebSocket、JSON 和无宏反射.",
         stack: ["C++20", "io_uring", "IOCP", "CMake"],
         repo: gh("HXLibs"),
@@ -322,9 +238,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hxcin",
         name: "HXCin",
-        layer: "wheel",
-        lane: "cpp",
-        graph: true,
         summary: "Java 里的 _getch(): 非阻塞、不回显的按键读取, 基于 Swing, 不侵入调用方.",
         stack: ["Java", "Swing"],
         repo: gh("HXCin"),
@@ -334,9 +247,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-cdn-forge",
         name: "HX-CDN-Forge",
-        layer: "wheel",
-        lane: "blog",
-        graph: true,
         summary: "GitHub 文件的 CDN 选择器. 博客加载变慢之后抽出来的轮子: 测速选节点, 大文件分块并行.",
         stack: ["TypeScript", "React"],
         repo: gh("HX-CDN-Forge"),
@@ -346,21 +256,15 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-datalock",
         name: "HX-DataLock",
-        layer: "wheel",
-        lane: "blog",
-        graph: true,
         summary: "写后不可读的加密 SDK. 公共存储里只放密文, 持有主密码的人在本地解开.",
         stack: ["Python", "TypeScript"],
         repo: gh("HX-DataLock"),
         image: "/img/ecosystem/datalock.webp",
-        pushedAt: "2026-10-18",
+        pushedAt: "2026-10-31",
     },
     {
         id: "hx-git-db",
         name: "HX-Git-DB",
-        layer: "wheel",
-        lane: "auto",
-        graph: true,
         summary: "把 Git 仓库当成小文件数据库. 零依赖, 给 GitHub Actions 做持久化, 私有仓库就能当存储.",
         stack: ["Python", "Git"],
         repo: gh("HX-Git-DB"),
@@ -370,35 +274,25 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-ui",
         name: "HX-UI",
-        layer: "wheel",
-        lane: "ai",
-        graph: true,
-        featured: true,
         summary: "React 组件库, 设计语言叫 open-vetta. 文档站可交互, 组件和图表给审查台和控制台共用.",
         stack: ["TypeScript", "React"],
         repo: gh("HX-UI"),
         demo: "https://hengxin666.github.io/HX-UI/",
         image: "/img/ecosystem/cover-hx-ui.webp",
-        pushedAt: "2026-10-31",
+        pushedAt: "2026-11-29",
     },
     {
         id: "hx-memory",
         name: "HX-Memory",
-        layer: "wheel",
-        lane: "ai",
-        graph: true,
         summary: "可插拔的 Agent 记忆层. 把一个仓库里确认过的教训推广成其他项目的规则, 推广前要人点确认.",
         stack: ["TypeScript"],
         repo: gh("HX-Memory"),
         image: "/img/ecosystem/cover-hx-memory.webp",
-        pushedAt: "2026-10-25",
+        pushedAt: "2026-11-25",
     },
     {
         id: "vscode-updater",
         name: "vscode-extension-github-updater",
-        layer: "wheel",
-        lane: "desk",
-        graph: true,
         summary: "给 VS Code 扩展用的 GitHub Release 更新器, 负责拉 VSIX 并协调全部窗口重载.",
         stack: ["TypeScript", "VS Code"],
         repo: gh("vscode-extension-github-updater"),
@@ -408,33 +302,24 @@ export const projects: EcosystemProject[] = [
     {
         id: "hxloli-music",
         name: "HXLoLi-Music",
-        layer: "platform",
-        lane: "blog",
-        graph: true,
         summary: "博客的音乐和字幕仓库. 主站通过 jsDelivr 拉取播放列表、音频和 ASS.",
         stack: ["Python", "JSON"],
         repo: gh("HXLoLi-Music"),
         image: "/img/ecosystem/cover-hxloli-music.svg",
-        pushedAt: "2026-10-25",
+        pushedAt: "2026-11-28",
     },
     {
         id: "hxloli-anime",
         name: "HXLoLi-ANiMe",
-        layer: "platform",
-        lane: "blog",
-        graph: true,
         summary: "博客的番剧数据仓库. 主站用 HX-CDN-Forge 的 tag 方式经 CDN 加载.",
         stack: ["Python", "JSON"],
         repo: gh("HXLoLi-ANiMe"),
         image: "/img/ecosystem/cover-hxloli-anime.svg",
-        pushedAt: "2026-10-25",
+        pushedAt: "2026-11-28",
     },
     {
         id: "hx-cf-loli-img",
         name: "HX-CF-LoLi-Img",
-        layer: "platform",
-        lane: "blog",
-        graph: true,
         summary: "二次元随机图片 API. Cloudflare R2 存图, Workers 出接口, 附带 Python SDK.",
         stack: ["JavaScript", "Cloudflare"],
         repo: gh("HX-CF-LoLi-Img"),
@@ -445,21 +330,15 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-workflows",
         name: "HX-Workflows",
-        layer: "platform",
-        lane: "auto",
-        graph: true,
         summary: "自用工作流总线. 其中 bilibili-api 负责 B 站 token 和接口, 依赖 HX-Git-DB 存状态.",
         stack: ["Python", "GitHub Actions"],
         repo: gh("HX-Workflows"),
         image: "/img/ecosystem/cover-hx-workflows.webp",
-        pushedAt: "2026-10-25",
+        pushedAt: "2026-11-28",
     },
     {
         id: "hx-houtiku",
         name: "HX-HouTiKu",
-        layer: "platform",
-        lane: "auto",
-        graph: true,
         summary: "自建的端到端加密推送. HX-Recall 觉得邮件难用之后, 推送改走这里.",
         stack: ["TypeScript", "Cloudflare"],
         repo: gh("HX-HouTiKu"),
@@ -470,46 +349,33 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-email",
         name: "HX-Email",
-        layer: "platform",
-        lane: "auto",
-        graph: true,
         summary: "邮箱聚合: 微软、谷歌和 IMAP, 可收发, 也能接 Cloudflare 临时邮箱, Docker 部署.",
         stack: ["Python", "TypeScript", "Docker"],
         repo: gh("HX-Email"),
         image: "/img/ecosystem/hx-email.webp",
-        pushedAt: "2026-10-18",
+        pushedAt: "2026-11-25",
     },
     {
         id: "hx-ai-review",
         name: "HX-AI-Review",
-        layer: "platform",
-        lane: "ai",
-        graph: true,
         summary: "部署在 Cloudflare 上的代码与上下文审查. 可复用工作流 review.yml, 管理端使用 HX-UI.",
         stack: ["TypeScript", "Cloudflare"],
         repo: gh("HX-AI-Review"),
         image: "/img/ecosystem/ai-review.webp",
-        pushedAt: "2026-10-31",
+        pushedAt: "2026-11-25",
     },
     {
         id: "hx-pxy",
         name: "hx-pxy",
-        layer: "platform",
-        lane: "lab",
-        graph: true,
         summary: "Linux 上的多节点代理控制面: 订阅、去重、质量检测、分组和多端口出口.",
         stack: ["Go", "React"],
         repo: gh("hx-pxy"),
         image: "/img/ecosystem/hx-pxy.webp",
-        pushedAt: "2026-10-21",
+        pushedAt: "2026-11-18",
     },
     {
         id: "hx-music",
         name: "HX-Music",
-        layer: "app",
-        lane: "cpp",
-        graph: true,
-        featured: true,
         summary: "Qt6 / QML 音乐播放器, 面向 KDE Wayland. ASS 悬浮歌词, 并能爬取、生成日语注音. HXLibs 以子模块链进来.",
         stack: ["C++20", "Qt6", "QML", "Python"],
         repo: gh("HX-Music"),
@@ -519,9 +385,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-pdf-app",
         name: "HX-PDF-App",
-        layer: "app",
-        lane: "cpp",
-        graph: true,
         summary: "Windows 上的 Qt + MuPDF 客户端, Linux 上的 C++ 后端. 后端目录里嵌了一份 HXLibs, 不是子模块.",
         stack: ["C++", "Qt", "MuPDF", "CMake"],
         repo: gh("HX-PDF-App"),
@@ -531,9 +394,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-linux-monitor",
         name: "HX-LinuxMonitor",
-        layer: "app",
-        lane: "cpp",
-        graph: true,
         summary: "Linux 内核模块演示: 文件监控和网络请求监控, 配一个 Qt 界面.",
         stack: ["C", "Qt"],
         repo: gh("HX-LinuxMonitor"),
@@ -543,23 +403,16 @@ export const projects: EcosystemProject[] = [
     {
         id: "hxloli",
         name: "HXLoLi",
-        layer: "app",
-        lane: "blog",
-        graph: true,
-        featured: true,
         summary: "这份博客本身. 主题从 HXLoLiHub 长出来, 笔记、番剧和带 ASS 歌词的播放器都在这里.",
         stack: ["TypeScript", "React", "Docusaurus"],
         repo: gh("HXLoLi"),
         demo: "https://hengxin666.github.io/HXLoLi/",
         image: "/img/project/hxloli.png",
-        pushedAt: "2026-10-25",
+        pushedAt: "2026-11-28",
     },
     {
         id: "hxloli-nagame",
         name: "HXLoLi-NaGaMe",
-        layer: "app",
-        lane: "blog",
-        graph: true,
         summary: "博客的浏览器插件, 用来解开站内受保护页面. 支持 Chrome 和 Firefox.",
         stack: ["JavaScript"],
         repo: gh("HXLoLi-NaGaMe"),
@@ -569,10 +422,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-recall",
         name: "HX-Recall",
-        layer: "app",
-        lane: "auto",
-        graph: true,
-        featured: true,
         summary: "B 站收藏夹清灰: 定时挑出收藏, 推送给你. 状态放进 HX-Git-DB, 推送走 HX-HouTiKu.",
         stack: ["Python", "GitHub Actions"],
         repo: gh("HX-Recall"),
@@ -582,9 +431,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-video-summary",
         name: "HX-Video-Summary",
-        layer: "app",
-        lane: "auto",
-        graph: true,
         summary: "视频转写和总结. FunASR 做中文识别, 再生成 PPT. 工作流从 HX-Git-DB 取 B 站 token, 并检出 HX-Workflows.",
         stack: ["Python", "FunASR"],
         repo: gh("HX-Video-Summary"),
@@ -595,22 +441,15 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-bcp",
         name: "HX-BCP",
-        layer: "app",
-        lane: "ai",
-        graph: true,
-        featured: true,
         summary: "指纹浏览器、省流缓存代理和出口代理合成的调试链路. 控制台用 HX-UI, 审查走 HX-AI-Review 的工作流.",
         stack: ["Python", "TypeScript", "React"],
         repo: gh("HX-BCP"),
         image: "/img/ecosystem/cover-hx-bcp.webp",
-        pushedAt: "2026-10-31",
+        pushedAt: "2026-11-23",
     },
     {
         id: "hx-ai-cli",
         name: "HX-AI-Cli",
-        layer: "app",
-        lane: "ai",
-        graph: true,
         summary: "交互式启动器, 统一拉起 Codex、Claude、Gemini 等 CLI, 并能写进 VS Code 终端配置. 由 vscode-claude-auto 那类一次性脚本演化而来.",
         stack: ["Python"],
         repo: gh("HX-AI-Cli"),
@@ -620,9 +459,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-novel-sync",
         name: "HX-NovelSync",
-        layer: "app",
-        lane: "story",
-        graph: true,
         summary: "按番茄小说接口定时抓更新, 打成 Release. 听书链路的第一站.",
         stack: ["Python", "GitHub Actions"],
         repo: gh("HX-NovelSync"),
@@ -632,9 +468,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-saybook",
         name: "HX-SayBook",
-        layer: "app",
-        lane: "story",
-        graph: true,
         summary: "多角色、多情绪的小说配音. LLM 拆台词, TTS 合成, 导出 MP3 和字幕.",
         stack: ["Python", "React", "FastAPI"],
         repo: gh("HX-SayBook"),
@@ -644,9 +477,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-nekomimi",
         name: "HX-NekoMimi",
-        layer: "app",
-        lane: "story",
-        graph: true,
         summary: "Android 本地听书. 支持常见音频和 SRT / ASS 字幕, 记住播放进度.",
         stack: ["Kotlin", "Android"],
         repo: gh("HX-NekoMimi"),
@@ -656,9 +486,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-resume",
         name: "HX-Resume",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "简历编辑和版本管理. 可导出 HTML、PDF、Markdown 和高清 PNG, 数据可同步到私有仓库.",
         stack: ["TypeScript"],
         repo: gh("HX-Resume"),
@@ -669,9 +496,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "lolioa",
         name: "LoLiOA",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "给二次元团队用的 OA 门户, 静态站, 可放到 GitHub Pages 或 Cloudflare Workers.",
         stack: ["TypeScript", "React"],
         repo: gh("LoLiOA"),
@@ -681,9 +505,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-anime",
         name: "HX-ANiMe",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "可私有部署的力导向图. 保存 n 对 n 的关系, 并在设备之间同步. Spring Boot、Vue 和 Python 爬虫.",
         stack: ["Java", "Vue", "Python"],
         repo: gh("HX-ANiMe"),
@@ -693,22 +514,16 @@ export const projects: EcosystemProject[] = [
     {
         id: "bilibili-danmaku",
         name: "BiLiBiLi_DanMu_Crawling",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "B 站历史弹幕爬取, 含高级弹幕和代码弹幕. 尽量用更少的请求拿全弹幕, 可 Docker 部署.",
         stack: ["Python", "TypeScript", "React"],
         repo: gh("BiLiBiLi_DanMu_Crawling"),
         demo: "https://hengxin666.github.io/BiLiBiLi_DanMu_Crawling/",
         image: "/img/ecosystem/danmaku-live.webp",
-        pushedAt: "2025-10-09",
+        pushedAt: "2026-11-28",
     },
     {
         id: "hx-anime-kao",
         name: "HX-ANiMe-KaO",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "基于 ResNet18 的二次元表情识别, 带训练脚本和 WebUI. 人工智能课的期末项目.",
         stack: ["Python"],
         repo: gh("HX-ANiMe-KaO"),
@@ -718,9 +533,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-kado",
         name: "HX-KaDo",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "用静态 SVG 生成 README 卡片. 构建期产出文件, 线上只提供静态资源.",
         stack: ["TypeScript", "Vite"],
         repo: gh("HX-KaDo"),
@@ -730,9 +542,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-mimimi",
         name: "HX-MiMiMi",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "粉色主题的 Android 闹钟和日历, 支持工作日重复、倒数日和防赖床.",
         stack: ["Kotlin", "Android"],
         repo: gh("HX-MiMiMi"),
@@ -742,9 +551,6 @@ export const projects: EcosystemProject[] = [
     {
         id: "hx-aikanarazu",
         name: "HX-AiKaNaRaZu",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "一键装进仓库的 AI Coding 技能包. 调度器先看仓库, 再调用其余技能.",
         stack: ["Shell"],
         repo: gh("HX-AiKaNaRaZu"),
@@ -754,45 +560,33 @@ export const projects: EcosystemProject[] = [
     {
         id: "freebuff-proxy",
         name: "freebuff-proxy",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "freebuff 的反代, Docker 部署, 多账号, 超时会自己中断会话.",
         stack: ["TypeScript", "Docker"],
         repo: gh("freebuff-proxy"),
         image: "/img/ecosystem/freebuff.webp",
-        pushedAt: "2026-10-18",
+        pushedAt: "2026-11-25",
     },
     {
         id: "gpt-web-cf-make",
         name: "gpt-web-cf-make",
-        layer: "app",
-        lane: "lab",
-        graph: true,
         summary: "GPT 网页端 token 续期和注册台, 带反代和代理池.",
         stack: ["Python"],
         repo: gh("gpt-web-cf-make"),
         image: "/img/ecosystem/gpt-web.webp",
-        pushedAt: "2026-06-06",
+        pushedAt: "2026-11-25",
     },
     {
         id: "hxlolis",
         name: "HXLoLis",
-        layer: "portal",
-        lane: "blog",
-        graph: true,
-        summary: "博客这条线的总库. 用子模块把主站、音乐、番剧数据和若干组件收在同一个工作区.",
+        summary: "博客的总库. 用子模块把主站、音乐、番剧数据和若干组件收在同一个工作区.",
         stack: ["Git"],
         repo: gh("HXLoLis"),
         image: "/img/ecosystem/cover-hxlolis.svg",
-        pushedAt: "2026-10-25",
+        pushedAt: "2026-11-15",
     },
     {
         id: "vscode-plugin-suite",
         name: "vscode-plugin-suite",
-        layer: "portal",
-        lane: "desk",
-        graph: true,
         summary: "几只 VS Code 扩展的统一构建和发布包. 成员写在 suite.json.",
         stack: ["TypeScript", "VS Code"],
         repo: gh("vscode-plugin-suite"),
@@ -802,268 +596,286 @@ export const projects: EcosystemProject[] = [
     {
         id: "hengxin666",
         name: "HengXin666",
-        layer: "portal",
-        lane: "lab",
-        graph: true,
         summary: "GitHub 个人主页仓库. 用来生成 profile 上的卡片, 不是某个产品的运行时.",
         stack: ["TypeScript"],
         repo: gh("HengXin666"),
         image: "/img/ecosystem/profile.webp",
-        pushedAt: "2026-10-30",
+        pushedAt: "2026-11-28",
     },
     {
-        id: "cubic-config",
-        name: "cubic-config",
-        layer: "source",
-        lane: "lab",
-        graph: false,
-        summary: "一份 cubic.yaml 配置, 没有可运行的项目.",
-        stack: ["YAML"],
-        repo: gh("cubic-config"),
-        image: "/img/ecosystem/cover-cubic-config.svg",
-        pushedAt: "2026-10-11",
+        id: "hx-aioa",
+        name: "HX-AIOA",
+        summary: "个人 All In One App: Web / 安卓端实时双工消息, 加上服务器与服务的探针指标. 后端是 Cloudflare Worker + Durable Object.",
+        stack: ["TypeScript", "Cloudflare", "Android"],
+        repo: gh("HX-AIOA"),
+        pushedAt: "2026-11-29",
     },
     {
-        id: "pr-agent-settings",
-        name: "pr-agent-settings",
-        layer: "source",
-        lane: "lab",
-        graph: false,
-        summary: "PR Agent 的配置文件, 没有可运行的项目.",
-        stack: ["TOML"],
-        repo: gh("pr-agent-settings"),
-        image: "/img/ecosystem/cover-pr-agent-settings.svg",
-        pushedAt: "2026-10-11",
+        id: "hx-cf-drive",
+        name: "HX-CF-Drive",
+        summary: "跑在 Cloudflare 免费额度上的 Telegram 网盘网关: Workers + D1 管目录, 文件分片存进 Telegram 私有频道, 带 Web 前端、REST API 和 WebDAV.",
+        stack: ["TypeScript", "Cloudflare"],
+        repo: gh("HX-CF-Drive"),
+        demo: "https://hengxin666.github.io/HX-CF-Drive/",
+        pushedAt: "2026-11-29",
     },
     {
-        id: "hark-fork-delivery-test",
-        name: "hark-fork-delivery-test",
-        layer: "source",
-        lane: "lab",
-        graph: false,
-        summary: "投递链路的测试仓库, 不是产品.",
-        stack: [],
-        repo: gh("hark-fork-delivery-test"),
-        image: "/img/ecosystem/cover-hark-fork-delivery-test.svg",
-        pushedAt: "2026-10-20",
+        id: "hxoa",
+        name: "hxoa",
+        summary: "把本机工作区经 Cloudflare 隧道交给远端 AI 读写和执行命令: 本机跑 hxoad, 远端用 hxoa 客户端, 带本机管理面板.",
+        stack: ["Go", "React"],
+        repo: gh("hxoa"),
+        pushedAt: "2026-11-28",
     },
 ];
 
 export const edges: EcosystemEdge[] = [
     {
-        from: "hxlibs",
-        to: "hxtest",
-        kind: "derived",
-        inferred: true,
-        evidence: "HXTest 的 README 把未修完的实验实现指到 HXLibs. 没有 fork 记录, 所以这条是推断.",
-    },
-    {
-        from: "hx-music",
-        to: "hxlibs",
-        kind: "submodule",
-        evidence: "HX-Music/.gitmodules 把 libs/HXLibs 指到 HXLibs, CMake 用 add_subdirectory 链入.",
-    },
-    {
         from: "hx-pdf-app",
         to: "hxlibs",
         kind: "depends",
-        evidence: "README 写明后端基于 HXLibs. cpp-backend/lib/HXLibs 是拷进仓库的目录, 不是 git submodule.",
-    },
-    {
-        from: "hxloli",
-        to: "hxlolihub",
-        kind: "derived",
-        evidence: "docs/000-关于 写明本项目基于 HXLoLiHub, 首页图也沿用主题仓库的资源.",
-    },
-    {
-        from: "hxloli",
-        to: "hxloli-music",
-        kind: "depends",
-        evidence: "HXLoLi 与 HXLoLi-Music 的 README 都写明音乐经 jsDelivr 加载.",
-    },
-    {
-        from: "hxloli",
-        to: "hxloli-anime",
-        kind: "depends",
-        evidence: "博客 README 写明番剧 JSON 经 jsDelivr 加载. src/utils/cdn/linkJsDelivr.ts 拉取的就是 HXLoLi-ANiMe.",
+        evidence: "cpp-backend/cmake/install.cmake: add_subdirectory(lib/HXLibs), cpp-backend/lib/HXLibs 是拷进仓库的源码, 不是 git submodule",
     },
     {
         from: "hxloli",
         to: "hx-cdn-forge",
         kind: "depends",
-        evidence: "package.json 依赖 hx-cdn-forge. 博客用它给音乐和番剧选 CDN 节点.",
-    },
-    {
-        from: "hxloli-anime",
-        to: "hx-cdn-forge",
-        kind: "depends",
-        evidence: "HXLoLi-ANiMe 的 README 写明通过 HX-CDN-Forge 的 tag 做 CDN 加速.",
-    },
-    {
-        from: "hxloli-nagame",
-        to: "hxloli",
-        kind: "related",
-        evidence: "插件 README 写明它解锁 HXLoLi 的受保护页面.",
-    },
-    {
-        from: "hx-datalock",
-        to: "hxloli-nagame",
-        kind: "related",
-        inferred: true,
-        evidence: "两边都在处理博客私密内容的加密, 但插件代码没有引用 HX-DataLock. 这条是推断.",
-    },
-    {
-        from: "hxlolis",
-        to: "hxloli",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules",
-    },
-    {
-        from: "hxlolis",
-        to: "hxloli-music",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules",
-    },
-    {
-        from: "hxlolis",
-        to: "hxloli-anime",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules",
-    },
-    {
-        from: "hxlolis",
-        to: "hxloli-nagame",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules 的 components/HXLoLi-NaGaMe",
-    },
-    {
-        from: "hxlolis",
-        to: "hx-workflows",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules 的 components/HX-Workflows",
-    },
-    {
-        from: "hxlolis",
-        to: "hx-memory",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules 的 components/HX-Memory",
-    },
-    {
-        from: "hxlolis",
-        to: "hx-ui",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules 的 components/HX-UI",
-    },
-    {
-        from: "hxlolis",
-        to: "hx-ai-review",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules 的 components/HX-AI-Review",
-    },
-    {
-        from: "hxlolis",
-        to: "hx-datalock",
-        kind: "submodule",
-        evidence: "HXLoLis/.gitmodules 的 utils/HX-DataLock",
-    },
-    {
-        from: "hx-workflows",
-        to: "hx-git-db",
-        kind: "depends",
-        evidence: "bilibili-api/pyproject.toml 依赖 hx-git-db.",
-    },
-    {
-        from: "hx-recall",
-        to: "hx-git-db",
-        kind: "depends",
-        evidence: "HX-Recall/pyproject.toml 依赖 hx-git-db, README 描述了 Git DB 存储模式.",
-    },
-    {
-        from: "hx-recall",
-        to: "hx-workflows",
-        kind: "depends",
-        evidence: "pyproject.toml 从 HX-Workflows 的 bilibili-api 子目录安装 B 站 API.",
-    },
-    {
-        from: "hx-recall",
-        to: "hx-houtiku",
-        kind: "depends",
-        evidence: "pyproject.toml 依赖 hx-houtiku. notifier.py 在邮件之外调用 HxHoutikuClient.",
-    },
-    {
-        from: "hx-video-summary",
-        to: "hx-git-db",
-        kind: "depends",
-        evidence: "bilibili-summary-hx.yml 写明从 HX-Git-DB 取 B 站 OAuth token.",
-    },
-    {
-        from: "hx-video-summary",
-        to: "hx-workflows",
-        kind: "depends",
-        evidence: "同一工作流会检出 HX-Workflows, 并在 bilibili-api 目录里取 token、下载视频.",
+        evidence: "package.json: \"hx-cdn-forge\": \"^2.3.0\", 由 src/utils/cdn/linkJsDelivr.ts 加载",
     },
     {
         from: "hx-ai-review",
         to: "hx-ui",
         kind: "depends",
-        evidence: "cf-admin/package.json 依赖 github 上的 @hx/ui.",
+        evidence: "cf-admin/package.json: \"@hx/ui\": \"github:HengXin666/HX-UI#768cc36\"",
     },
     {
         from: "hx-bcp",
         to: "hx-ui",
         kind: "depends",
-        evidence: "apps/console-web/package.json 依赖 @hx/ui, README 写明控制台使用它.",
+        evidence: "apps/console-web/package.json, apps/hxcp-web/package.json: \"@hx/ui\" 取 HX-UI v0.1.2 release 的 tgz",
+    },
+    {
+        from: "hx-aioa",
+        to: "hx-ui",
+        kind: "depends",
+        evidence: "client/web/package.json: \"@hx/ui\" 取 HX-UI v2.12.0 release 的 tgz",
+    },
+    {
+        from: "hx-cf-drive",
+        to: "hx-ui",
+        kind: "depends",
+        evidence: "web/package.json: \"@hx/ui\": \"file:vendor/hx-ui-2.1.0.tgz\"",
+    },
+    {
+        from: "bilibili-danmaku",
+        to: "hx-ui",
+        kind: "depends",
+        evidence: "apps/web/package.json: \"@hx/ui\": \"file:vendor/hx-ui-2.6.0.tgz\"",
+    },
+    {
+        from: "hx-bcp",
+        to: "hx-pxy",
+        kind: "depends",
+        evidence: "packages/proxy/go.mod: module github.com/HengXin666/hx-pxy (源码拷进仓库)",
+    },
+    {
+        from: "hx-workflows",
+        to: "hx-git-db",
+        kind: "depends",
+        evidence: "bilibili-api/pyproject.toml: hx-git-db @ git+https://github.com/HengXin666/HX-Git-DB.git",
+    },
+    {
+        from: "hx-recall",
+        to: "hx-git-db",
+        kind: "depends",
+        evidence: "pyproject.toml: hx-git-db @ git+https://github.com/HengXin666/HX-Git-DB.git",
+    },
+    {
+        from: "hx-recall",
+        to: "hx-workflows",
+        kind: "depends",
+        evidence: "pyproject.toml: bilibili-api @ git+https://github.com/HengXin666/HX-Workflows.git#subdirectory=bilibili-api",
+    },
+    {
+        from: "hx-recall",
+        to: "hx-houtiku",
+        kind: "depends",
+        evidence: "pyproject.toml: hx-houtiku>=1.3.0 (包由 HX-HouTiKu/sdk/python 发布)",
+    },
+    {
+        from: "hx-music",
+        to: "hxlibs",
+        kind: "submodule",
+        evidence: ".gitmodules: libs/HXLibs, CMakeLists.txt: add_subdirectory(libs/HXLibs)",
+    },
+    {
+        from: "hxlolis",
+        to: "hx-workflows",
+        kind: "submodule",
+        evidence: ".gitmodules: components/HX-Workflows",
+    },
+    {
+        from: "hxlolis",
+        to: "hxloli-nagame",
+        kind: "submodule",
+        evidence: ".gitmodules: components/HXLoLi-NaGaMe",
+    },
+    {
+        from: "hxlolis",
+        to: "hx-memory",
+        kind: "submodule",
+        evidence: ".gitmodules: components/HX-Memory",
+    },
+    {
+        from: "hxlolis",
+        to: "hx-ui",
+        kind: "submodule",
+        evidence: ".gitmodules: components/HX-UI",
+    },
+    {
+        from: "hxlolis",
+        to: "hxloli",
+        kind: "submodule",
+        evidence: ".gitmodules: HXLoLi",
+    },
+    {
+        from: "hxlolis",
+        to: "hxloli-anime",
+        kind: "submodule",
+        evidence: ".gitmodules: HXLoLi-ANiMe",
+    },
+    {
+        from: "hxlolis",
+        to: "hxloli-music",
+        kind: "submodule",
+        evidence: ".gitmodules: HXLoLi-Music",
+    },
+    {
+        from: "hxlolis",
+        to: "hx-ai-review",
+        kind: "submodule",
+        evidence: ".gitmodules: components/HX-AI-Review",
+    },
+    {
+        from: "hxlolis",
+        to: "hx-datalock",
+        kind: "submodule",
+        evidence: ".gitmodules: utils/HX-DataLock",
     },
     {
         from: "hx-bcp",
         to: "hx-ai-review",
-        kind: "depends",
-        evidence: ".github/workflows/hx-cr.yml 调用 HX-AI-Review/.github/workflows/review.yml@v1.",
+        kind: "workflow",
+        evidence: ".github/workflows/hx-cr.yml: uses HengXin666/HX-AI-Review/.github/workflows/review.yml@v1",
     },
     {
-        from: "hx-ai-cli",
-        to: "vscode-claude-auto",
-        kind: "derived",
-        inferred: true,
-        evidence: "前者是给 VS Code 写死的一条 Claude 启动命令, 后者变成多 CLI 的启动器. 仓库之间没有引用, 所以是推断.",
+        from: "hx-video-summary",
+        to: "hx-workflows",
+        kind: "workflow",
+        evidence: ".github/workflows/bilibili-summary-hx.yml: 检出 HengXin666/HX-Workflows, 在 bilibili-api 目录里取 token、下载视频",
     },
     {
-        from: "hx-saybook",
-        to: "hx-novel-sync",
-        kind: "related",
-        inferred: true,
-        evidence: "一个抓小说文本, 一个把小说配成音频. 两边 README 没有互相引用, 所以是推断.",
-    },
-    {
-        from: "hx-nekomimi",
-        to: "hx-saybook",
-        kind: "related",
-        inferred: true,
-        evidence: "配音产出音频和字幕, 猫耳听书播放本地有声书和 SRT / ASS. 没有代码依赖, 所以是推断.",
-    },
-    {
-        from: "vscode-plugin-suite",
-        to: "vscode-string-replacer",
-        kind: "submodule",
-        evidence: "suite.json 的 components 列出 HengXin666/vscode-string-replacer.",
-    },
-    {
-        from: "vscode-plugin-suite",
-        to: "vscode-window-switch",
-        kind: "submodule",
-        evidence: "suite.json 的 components 列出 HengXin666/vscode-window-switch.",
+        from: "hxloli-music",
+        to: "hx-cdn-forge",
+        kind: "workflow",
+        evidence: ".github/workflows/music-pipeline.yaml: npm install -g hx-cdn-forge, 用它的 hx-cdn-compress 切片压缩",
     },
     {
         from: "vscode-plugin-suite",
         to: "vscode-agent-view",
-        kind: "submodule",
-        evidence: "suite.json 的 components 列出 HengXin666/vscode-agent-view.",
+        kind: "workflow",
+        evidence: "suite.json 列出 HengXin666/vscode-agent-view, .github/workflows/release.yml 检出后一起打包",
+    },
+    {
+        from: "vscode-plugin-suite",
+        to: "vscode-string-replacer",
+        kind: "workflow",
+        evidence: "suite.json 列出 HengXin666/vscode-string-replacer, .github/workflows/release.yml 检出后一起打包",
+    },
+    {
+        from: "vscode-plugin-suite",
+        to: "vscode-window-switch",
+        kind: "workflow",
+        evidence: "suite.json 列出 HengXin666/vscode-window-switch, .github/workflows/release.yml 检出后一起打包",
     },
     {
         from: "vscode-plugin-suite",
         to: "open-new-window",
-        kind: "submodule",
-        evidence: "suite.json 的 components 列出 HengXin666/open-new-window.",
+        kind: "workflow",
+        evidence: "suite.json 列出 HengXin666/open-new-window, .github/workflows/release.yml 检出后一起打包",
+    },
+    {
+        from: "vscode-plugin-suite",
+        to: "vscode-updater",
+        kind: "workflow",
+        evidence: ".github/workflows/release.yml: 检出 HengXin666/vscode-extension-github-updater 参与构建",
+    },
+    {
+        from: "vscode-agent-view",
+        to: "vscode-updater",
+        kind: "workflow",
+        evidence: ".github/workflows/release.yml: 检出 HengXin666/vscode-extension-github-updater 参与构建",
+    },
+    {
+        from: "vscode-string-replacer",
+        to: "vscode-updater",
+        kind: "workflow",
+        evidence: ".github/workflows/release.yml: 检出 HengXin666/vscode-extension-github-updater 参与构建",
+    },
+    {
+        from: "vscode-window-switch",
+        to: "vscode-updater",
+        kind: "workflow",
+        evidence: ".github/workflows/release.yml: 检出 HengXin666/vscode-extension-github-updater 参与构建",
+    },
+    {
+        from: "open-new-window",
+        to: "vscode-updater",
+        kind: "workflow",
+        evidence: ".github/workflows/release.yml: 检出 HengXin666/vscode-extension-github-updater 参与构建",
+    },
+    {
+        from: "hxloli",
+        to: "hxloli-anime",
+        kind: "data",
+        evidence: "src/utils/cdn/linkJsDelivr.ts: 经 jsDelivr / CF Worker 按 tag 拉 HXLoLi-ANiMe 的番剧数据和图片",
+    },
+    {
+        from: "hxloli",
+        to: "hxloli-music",
+        kind: "data",
+        evidence: "src/utils/cdn/linkJsDelivr.ts: 经 jsDelivr / CF Worker 按 tag 拉 HXLoLi-Music 的音乐、ASS 和字体",
+    },
+    {
+        from: "hxloli",
+        to: "hengxin666",
+        kind: "data",
+        evidence: "src/components/chart/WakaTimeChart/wakaData.ts: 经 jsDelivr 拉 HengXin666/HengXin666 的 data/history.json",
+    },
+    {
+        from: "hengxin666",
+        to: "hxloli-anime",
+        kind: "data",
+        evidence: ".github/workflows/[LoLi-Bot]_update.yaml: sparse 检出 HXLoLi-ANiMe 的 data/ANiMeIndex.json 与 data/anime, 生成追番卡片",
+    },
+    {
+        from: "hxloli-anime",
+        to: "hxloli",
+        kind: "data",
+        evidence: ".github/workflows/anime-pipeline.yaml: 读 HXLoLi 的 data/animeCdnVersion.ts, 清理旧 tag 时保留博客钉住的那个",
+    },
+    {
+        from: "hxloli-nagame",
+        to: "hxloli",
+        kind: "data",
+        evidence: "manifest.json: content_scripts 只匹配 hengxin666.github.io/HXLoLi/* 与 km.woa.qzz.io 等博客域名",
+    },
+    {
+        from: "hxloli",
+        to: "hxlolihub",
+        kind: "fork",
+        inferred: true,
+        evidence: "docs/000-关于/index.md 写明\"本项目基于 HXLoLiHub\". GitHub 上不是 fork, 也没有包或子模块引用, 所以是推断",
     },
 ];
 
@@ -1076,12 +888,12 @@ export type ProjectRelation = {
     kind: EdgeKind;
     inferred: boolean;
     evidence: string;
-    /** out: 本项目指向对方. in: 对方指向本项目. */
+    /** out: 本仓库用到对方. in: 对方用到本仓库. */
     direction: "out" | "in";
 };
 
 /**
- * 某个项目在图上的全部邻边, 详情卡用它列出关系.
+ * 某个仓库的全部邻边, 详情卡用它列出依赖与被依赖.
  */
 export function relationsOf(id: string): ProjectRelation[] {
     const found: ProjectRelation[] = [];
@@ -1106,7 +918,3 @@ export function relationsOf(id: string): ProjectRelation[] {
     }
     return found;
 }
-
-export const graphProjects = projects.filter((project) => project.graph);
-
-export const featuredProjects = projects.filter((project) => project.featured);

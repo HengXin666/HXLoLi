@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import { edges, graphProjects } from '@site/data/ecosystem';
+import { ECOSYSTEM_SINCE, edges, projects } from '@site/data/ecosystem';
 
 import EcosystemGraph from './EcosystemGraph';
 import ProjectDetail from './ProjectDetail';
@@ -11,7 +11,8 @@ type Props = {
 };
 
 /**
- * 关系图浮层: 满宽 (最宽 1320px)、高度不超过 92vh 的对话框, 里面是关系图, 点节点再叠一层详情卡.
+ * 关系图浮层: 满宽 (最宽 1320px)、高度不超过 92vh 的对话框, 里面是仓库依赖图, 点节点再叠一层详情卡.
+ * 头部只有标题"仓库依赖图"和一行计数 (仓库数、连线数、统计范围); 图的画法见 EcosystemGraph.tsx 的注释.
  * 关系图、详情卡和 data/ecosystem.ts 打成一个懒加载块, 只在点开"更多"后才下载.
  * Esc 先关详情卡, 再关浮层; 打开时锁住页面滚动, 关闭后焦点回到"更多"按钮 (由 HomePage 负责).
  * 关闭也有过渡: 先播 180ms 淡出下沉 (data-closing), 动画结束再真正卸载; 减弱动效时直接关.
@@ -70,17 +71,19 @@ export default function EcosystemPanel ({ onClose }: Props): React.ReactElement 
             >
                 <header className={styles.sheetHead}>
                     <div>
-                        <h2 id="eco-title">项目关系图</h2>
-                        <p>{graphProjects.length} 个仓库 · {edges.length} 条依赖、子模块与派生关系 · 行是产品线, 列从源头到门户</p>
+                        <h2 id="eco-title">仓库依赖图</h2>
+                        <p>{projects.length} 个仓库, {edges.length} 条依赖 · HengXin666 名下 {ECOSYSTEM_SINCE} 之后有推送的非 fork 公开仓库</p>
                     </div>
-                    <button type="button" className={styles.sheetClose} onClick={requestClose} aria-label="关闭关系图">
-                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <button type="button" className={styles.sheetClose} onClick={requestClose} aria-label="关闭依赖图">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                         </svg>
                     </button>
                 </header>
-                <EcosystemGraph selectedId={selectedId} onSelect={setSelectedId} />
-                <p className={styles.sheetFoot}>悬停或用 Tab 聚焦节点看简介与关系依据, 点击看全部关系 · Esc 关闭</p>
+                <div className={styles.sheetBody}>
+                    <EcosystemGraph selectedId={selectedId} onSelect={setSelectedId} />
+                </div>
+                <p className={styles.sheetFoot}>连线依据来自各仓库的 .gitmodules、包声明、go.mod、CMake 与 .github/workflows, 点仓库看文件路径 · Esc 关闭</p>
             </div>
             <ProjectDetail projectId={selectedId} onSelect={setSelectedId} onClose={closeDetail} />
         </>

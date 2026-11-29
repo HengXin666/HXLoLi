@@ -74,9 +74,7 @@
 
 .panelBar span {
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #b423b4;
+  color: var(--ifm-color-emphasis-700);
 }
 
 .close {
@@ -120,8 +118,15 @@
   font-weight: 650;
 }
 
-.relations {
+.relationsHead {
   margin: 1rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.relations {
+  margin: 0.4rem 0 0;
   padding: 0;
   list-style: none;
   display: grid;
@@ -139,15 +144,18 @@
   cursor: pointer;
 }
 
+.relations button:hover {
+  border-color: var(--ifm-color-primary);
+}
+
 .relations small {
   display: block;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
   color: var(--ifm-color-emphasis-700);
   line-height: 1.45;
 }
 
-:global([data-theme='dark']) .panelBar span {
-  color: #ffb3f5;
-}
 
 @media (max-width: 996px) {
   .panel {
