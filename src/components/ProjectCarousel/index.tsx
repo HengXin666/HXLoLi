@@ -1,6 +1,6 @@
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import React from 'react';
-import { PROJECT_SINCE, projects, Tags, type Project } from '@site/data/projectData';
+import { CAROUSEL_LIMIT, PROJECT_SINCE, projects, Tags, type Project } from '@site/data/projectData';
 
 import Tooltip from '../common/Tooltip';
 import './css.css';
@@ -37,7 +37,7 @@ function Card ({ project, hidden = false }: { project: Project; hidden?: boolean
     const card = (
         <a className="pc-card" href={project.url} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined}>
             {project.preview ? (
-                <img className="pc-cover" src={cover} alt="" loading="lazy" decoding="async" width={240} height={120} />
+                <img className="pc-cover" src={cover} alt="" loading="lazy" decoding="async" width={240} height={120} style={project.coverPosition ? { objectPosition: project.coverPosition } : undefined} />
             ) : (
                 <span className="pc-cover pc-cover--blank" aria-hidden="true">{project.title.slice(0, 1)}</span>
             )}
@@ -77,13 +77,17 @@ function Card ({ project, hidden = false }: { project: Project; hidden?: boolean
  * 关系图入口是条带下方常驻的"更多"横条, 不放进循环滚动的卡片里.
  * 悬停 / 聚焦卡片出统一悬浮卡片 (完整简介、标签含义、徽章), 原来卡片和标签上的原生 title 删掉.
  * 卡片底栏直接显示 GitHub 星数, 读 projectData 的 stars 字段 (不从 stats 字符串里解析), 0 星也显示 "★ 0".
+ * 项目列表由流水线每天从 GitHub 同步 (data/projectData.ts 合并), 条带只放最近推送的 CAROUSEL_LIMIT 个.
+ * .agents/notes/implemented/feature/2026-11-29-github-sync-and-home-stats.md
  * .agents/notes/implemented/feature/2026-10-31-homepage-profile-and-project-index.md
  * .agents/notes/implemented/process/2026-10-08-repository-agent-notes-v2-adoption.md
  */
 const ProjectCarousel: React.FC<{ more?: MoreEntry }> = ({ more }) => {
-    const recent = projects
+    const active = projects
         .filter((p) => p.pushedAt >= PROJECT_SINCE)
-        .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
+        .sort((a, b) => (a.hot ?? 99) - (b.hot ?? 99) || b.pushedAt.localeCompare(a.pushedAt));
+    // 仓库列表由流水线同步: 近 30 天提交最多的几个 (hot) 排最前, 其余按最近推送; 条带只放前 CAROUSEL_LIMIT 个, 总数写在下方横条里
+    const recent = active.slice(0, CAROUSEL_LIMIT);
     // 每张卡 4 秒, 卡越多转得越慢, 速度恒定
     const duration = `${recent.length * 4}s`;
 
@@ -99,7 +103,7 @@ const ProjectCarousel: React.FC<{ more?: MoreEntry }> = ({ more }) => {
             </div>
             {more && (
                 <button type="button" className="pc-more" aria-expanded={more.open} onClick={more.onToggle}>
-                    <span className="pc-more__hint">{recent.length} 个近一年在推的公开仓库 · 60+ 个仓库的依赖、子模块与派生关系</span>
+                    <span className="pc-more__hint">{active.length} 个近一年在推的公开仓库 (条带上是最近的 {recent.length} 个) · 60+ 个仓库的依赖、子模块与派生关系</span>
                     <span className="pc-more__action">{more.open ? '收起关系图' : '更多 · 项目关系图'}</span>
                 </button>
             )}

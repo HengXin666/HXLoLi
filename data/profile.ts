@@ -2,8 +2,11 @@
  * 首页自我介绍区用的静态数据. 全部是本仓库或 gh 上能查到的事实, 不写估算值.
  *
  * 加一条链接: 往 links 追加. 加一块技术栈: 往 stack 的某一组追加.
- * 数字类的都带 asOf, 过时了直接改值, 不要留两套.
+ * 数字类的都带 asOf, 过时了直接改值, 不要留两套. 仓库相关的数字从 data/githubProfile.ts 算, 不要手填.
  */
+
+import { githubProfile } from "./githubProfile";
+import { PROJECT_SINCE } from "./projectData";
 
 export type ProfileStat = {
     label: string;
@@ -25,14 +28,22 @@ export type StackGroup = {
     items: string[];
 };
 
-/** 自我介绍用的口径: 数字的采样日期, 改数据时一起改 */
-export const PROFILE_AS_OF = "2026-10-31";
+/** 仓库类数字的采样日期: 取流水线最近一次同步 GitHub 的日期 */
+export const PROFILE_AS_OF = githubProfile.syncedAt.slice(0, 10);
 
+const repos = githubProfile.repos;
+const starTotal = repos.reduce((s, r) => s + r.stars, 0);
+const activeRepos = repos.filter((r) => r.pushedAt >= PROJECT_SINCE).length;
+
+/**
+ * 个人卡的四个数字. 仓库数 / 近一年 / 星数由 data/githubProfile.ts 算出, 每天随流水线更新, 不再手填.
+ * 合成规则见同目录 projectData.ts 的 mergeProjects.
+ */
 export const profileStats: ProfileStat[] = [
     { label: "笔记字数", value: "442 万", hint: "docs/blog 与 ai-docs 累计, 来自 data/wordStats.ts" },
-    { label: "公开仓库", value: "88", hint: "HengXin666 名下的非 fork 仓库" },
-    { label: "近一年还在推", value: "69", hint: `2025-10-31 之后有推送的仓库, 统计于 ${PROFILE_AS_OF}` },
-    { label: "在做的产品线", value: "7", hint: "C++ / 博客 / 自动化 / AI 工程 / 桌面 / 小说 / 其他" },
+    { label: "公开仓库", value: String(repos.length), hint: `HengXin666 名下的公开非 fork 仓库, 同步于 ${PROFILE_AS_OF}` },
+    { label: "近一年还在推", value: String(activeRepos), hint: `${PROJECT_SINCE} 之后有推送的公开仓库, 同步于 ${PROFILE_AS_OF}` },
+    { label: "获得 Star", value: starTotal.toLocaleString("en-US"), hint: `公开仓库的 GitHub 星数合计, 同步于 ${PROFILE_AS_OF}` },
 ];
 
 export const stackGroups: StackGroup[] = [

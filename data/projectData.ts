@@ -1,17 +1,43 @@
 /**
- * 首页项目轮播的数据源. 范围: 近一年 (2025-10-31 起) 仍在推进的公开仓库, 按最近推送倒序.
+ * 首页项目轮播的数据源. 范围: 近 365 天有推送的公开仓库, 按最近推送倒序.
  *
- * 只放公开仓库: 私有仓库的 GitHub 链接对访客是 404 (2026-11-01 逐个匿名访问核对, 去掉了 HX-Jungle).
- * 没有流水线自动更新这份数据: .github/workflows/ 里没有任何 schedule/cron, 也没有脚本写这个文件, pushedAt、stats 和 stars 手工维护.
- * stars 是 GitHub 星数, 取自 `gh repo view <owner>/<repo> --json stargazerCount` (2026-11-01), 卡片直接读这个字段; 0 星照写 0.
+ * 两层数据:
+ * - data/githubProfile.ts: 流水线 (.github/workflows/sync-github-data.yaml) 每天从 GitHub 同步的仓库列表,
+ *   星数 / 最近推送 / 主语言 / 描述都以它为准. 新建的公开仓库第二天自动出现在条带上, 不用手工加.
+ * - 下面的 curated: 手写的封面 / 标签 / 类型和中文简介. 简介写了就用手写的, 没写用 GitHub 描述.
+ *   curated 里的 stars / pushedAt 只在同步数据里找不到这个仓库时兜底.
  *
- * 加项目: 往 projects 追加一条. preview 用 static/ 下的相对路径 (不带前导斜杠),
- * 没有封面就把 preview 留空, 卡片会退化成纯文字.
- * 徽章 badges 只写能在 gh repo view 里对上的数字, 不要在文案里估算.
+ * 只放公开仓库: 同步脚本只取公开非 fork 仓库; curated 里的仓库在同步数据里消失 (改私有 / 删除 / 改名) 就不再显示,
+ * 免得访客点到 404.
+ * 不想上条带的仓库写进 HIDDEN_REPOS. 没有 GitHub 描述又没写 curated 的仓库不上条带 (卡片会是空的).
+ * preview 用 static/ 下的相对路径 (不带前导斜杠), 没有封面就留空, 卡片退化成纯文字.
  * 生态图的关系数据不在这里, 那份在 data/ecosystem.ts.
  */
 
-export const PROJECT_SINCE = "2025-10-31";
+import { githubProfile } from "./githubProfile";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 近一年的起点: 同步日往前 365 天; 同步时间读不出来时用今天 */
+function yearAgo (): string {
+  const synced = Date.parse(githubProfile.syncedAt);
+  const base = Number.isFinite(synced) ? synced : Date.now();
+  return new Date(base - 365 * DAY_MS).toISOString().slice(0, 10);
+}
+
+export const PROJECT_SINCE = yearAgo();
+
+/** 不上条带的仓库 (GitHub 仓库名) */
+const HIDDEN_REPOS = new Set<string>(["HXLoLis", "HXTest", "LoLiOA"]);
+
+/**
+ * 个别封面的取景 (CSS object-position): 封面按 2:1 裁切显示, 默认居中; 主体不在中间的图在这里指定.
+ * BiLiBiLi_DanMu_Crawling 的 README 头图是 4:1 横幅, 标题在左半边.
+ */
+const COVER_FOCUS: Record<string, string> = { BiLiBiLi_DanMu_Crawling: "left center" };
+
+/** 条带最多放几张卡: 每张 4 秒, 太多一圈要转好几分钟 */
+export const CAROUSEL_LIMIT = 24;
 
 export type Tag = {
   label: string;
@@ -51,9 +77,13 @@ export type Project = {
   stats?: string[];
   /** 最近一次推送日期, 卡片底部按它排序 */
   pushedAt: string;
+  /** 活跃项目排名 (1 = 近 30 天提交最多), 由同步数据给出; 条带上排最前 */
+  hot?: number;
+  /** 封面取景 (CSS object-position), 不填为居中 */
+  coverPosition?: string;
 };
 
-export const projects: Project[] = [
+const curated: Project[] = [
   {
     title: "freebuff-proxy",
     description: "freebuff 反代的一键 Docker 部署. 支持 deepseek-v4.1-flash、GPT 5.6 Luna、gemini-3.8-flash 等模型, 带多账号管理、代理配置和超时自动中断, 避免空跑扣费.",
@@ -259,6 +289,62 @@ export const projects: Project[] = [
     pushedAt: "2026-06-06",
   },
 ];
+
+const repoName = (url: string): string => url.replace(/\/+$/, "").split("/").pop() ?? url;
+
+/** 早期批量生成的占位封面 (只有仓库名和 "cover placeholder"), 有更好的就不用它 */
+const isPlaceholder = (preview?: string) => !!preview && /^img\/ecosystem\/cover-.*\.svg$/.test(preview);
+
+/**
+ * 封面优先级: 活跃项目的封面 (项目图标 + 近 30 天提交柱) > 仓库 README 里的图 > 手写的封面 (占位图除外) > 不配图.
+ * 不再给不活跃的仓库生成封面: 首页只把图给正在做的项目.
+ */
+function coverOf (r: (typeof githubProfile.repos)[number], hand?: Project): string | undefined {
+  if (r.cover) return r.cover.file;
+  if (hand?.preview && !isPlaceholder(hand.preview)) return hand.preview;
+  return undefined;
+}
+
+/**
+ * 同步数据 + 手写信息合成首页项目列表. 同步数据为空 (还没跑过流水线) 时原样用 curated.
+ * 决策记录: 2026-11-29-github-sync-and-home-stats (data/ 不在红线保护范围, 锚点挂在 HomeGithub.tsx)
+ */
+function mergeProjects (): Project[] {
+  const repos = githubProfile.repos;
+  if (repos.length === 0) return curated;
+  const byName = new Map(curated.map((p) => [repoName(p.url).toLowerCase(), p]));
+  const out: Project[] = [];
+  for (const r of repos) {
+    if (HIDDEN_REPOS.has(r.name) || r.archived) continue;
+    const hand = byName.get(r.name.toLowerCase());
+    const description = hand?.description || r.description;
+    if (!description) continue;
+    const stats = [
+      r.activity ? `近 30 天 ${r.activity.commits30} 次提交` : "",
+      r.language,
+      r.stars > 0 ? `★ ${r.stars}` : "",
+      r.forks > 0 ? `fork ${r.forks}` : "",
+    ].filter(Boolean);
+    out.push({
+      title: hand?.title ?? r.name,
+      description,
+      preview: coverOf(r, hand),
+      coverPosition: COVER_FOCUS[r.name],
+      website: hand?.website || r.homepage,
+      url: r.url,
+      tags: hand?.tags ?? ["openSource"],
+      type: hand?.type ?? "other",
+      stars: r.stars,
+      stats,
+      pushedAt: r.pushedAt,
+      hot: r.hot,
+    });
+  }
+  // 活跃项目 (近 30 天提交最多的几个) 排最前, 其余按最近推送
+  return out.sort((a, b) => (a.hot ?? 99) - (b.hot ?? 99) || b.pushedAt.localeCompare(a.pushedAt));
+}
+
+export const projects: Project[] = mergeProjects();
 
 export const Tags: Record<TagType, Tag> = {
   favorite: {

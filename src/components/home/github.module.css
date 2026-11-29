@@ -1,0 +1,116 @@
+/*
+ * 首页「GitHub」一节. 卡片是 <img> (与 GitHub 主页 README 同一套 SVG), 这里只管排版;
+ * 可交互的一年贡献格用与卡片相同的令牌 (src/utils/github/cards/theme.ts 的 VARS_LIGHT / VARS_DARK), 按站点主题切换.
+ */
+.wrap {
+  --fg: #1f2328; --mute: #59636e; --faint: #818b98; --line: #d1d9e0; --card: #f6f8fa; --card2: #ffffff; --pk: #c026d3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 792px;
+  margin: 0 auto;
+}
+
+.wrap[data-mode='dark'] {
+  --fg: #e6edf3; --mute: #9198a1; --faint: #6e7681; --line: #30363d; --card: #161b22; --card2: #0d1117; --pk: #ff88ff;
+}
+
+.row { display: flex; flex-wrap: wrap; }
+.row a { display: block; line-height: 0; transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 150ms; }
+.row a:hover, .row a:focus-visible { transform: translateY(-2px); filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--pk) 22%, transparent)); outline: none; }
+.row img { display: block; width: 100%; height: auto; }
+.cell6 { flex: 0 0 auto; }
+.full { flex: 1 1 100%; }
+
+.faint { color: var(--faint); font-size: 11px; }
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+/* ---------- 一年贡献格 (卡片同款外观) ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--fg);
+}
+
+.cardHead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; }
+.cardHead > b { font-weight: 600; }
+.headRight { margin-left: auto; font-size: 12px; color: var(--mute); }
+.headRight b { color: var(--fg); }
+.icon { width: 15px; height: 15px; fill: none; stroke: var(--pk); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.heatScroll { overflow-x: auto; padding: 2px 0 2px; }
+.heatBody {
+  display: grid;
+  grid-template-columns: 16px max-content;
+  grid-template-rows: 14px auto;
+  column-gap: 4px;
+  width: max-content;
+  margin: 0 auto;
+}
+.months {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), 10px);
+  column-gap: 3px;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--faint);
+}
+.months span { white-space: nowrap; }
+.weekdays {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, 10px);
+  row-gap: 3px;
+  font-size: 9px;
+  line-height: 10px;
+  color: var(--faint);
+}
+.heat {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 10px);
+  grid-auto-columns: 10px;
+  gap: 3px;
+  border-radius: 3px;
+  outline: none;
+}
+.heat:focus-visible { box-shadow: 0 0 0 2px var(--pk); }
+
+.cell, .scale i { display: block; width: 10px; height: 10px; border-radius: 2.5px; background: color-mix(in srgb, var(--line) 55%, transparent); }
+.cell[data-pad] { visibility: hidden; }
+.cell[data-on='true'], .cell:hover { outline: 1.5px solid var(--fg); outline-offset: 0; }
+.cell[data-lv='1'], .scale i[data-lv='1'] { background: color-mix(in srgb, var(--pk) 25%, transparent); }
+.cell[data-lv='2'], .scale i[data-lv='2'] { background: color-mix(in srgb, var(--pk) 50%, transparent); }
+.cell[data-lv='3'], .scale i[data-lv='3'] { background: color-mix(in srgb, var(--pk) 75%, transparent); }
+.cell[data-lv='4'], .scale i[data-lv='4'] { background: var(--pk); }
+
+.scale { display: flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 10px; color: var(--faint); }
+.tip { font-size: 12px; white-space: nowrap; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 6px 4px 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+@media (max-width: 640px) {
+  .cell6 { flex-basis: 33.333% !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row a { transition: none; }
+  .row a:hover, .row a:focus-visible { transform: none; }
+}

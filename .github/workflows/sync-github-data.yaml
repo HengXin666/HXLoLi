@@ -1,0 +1,69 @@
+name: "[LoLi-Bot]: 同步 GitHub 主页数据"
+
+# 每天把 GitHub 上的仓库列表 (描述 / 星数 / 最近推送 / 主语言) 和主页仓库算好的贡献统计
+# 同步到 data/githubProfile.ts, 有变化才提交并触发博客部署. 新建的公开仓库因此第二天自动出现在首页.
+# 脚本与数据口径见 scripts/sync-github-profile.mjs 文件头.
+
+on:
+  schedule:
+    # 北京时间 01:30 (UTC 17:30): 排在 HengXin666/HengXin666 主页仓库 00:00 的统计任务之后
+    - cron: '30 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-github-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 同步最新代码
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 启动 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      # 封面要用 sharp 缩图 (README 里的大图转成 640 宽 webp); 只装这一个包, 不装整站依赖
+      - name: 安装 sharp
+        run: |
+          npm i --prefix /tmp/sharp-only --no-audit --no-fund sharp
+          mkdir -p node_modules && ln -sfn /tmp/sharp-only/node_modules/sharp node_modules/sharp
+
+      # 只读公开数据, 自带的 GITHUB_TOKEN 足够 (提高 REST 限额); 脚本失败时保留旧数据, 不让流水线变红
+      - name: 拉取 GitHub 数据
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/sync-github-profile.mjs
+
+      - name: 有变化就提交
+        id: commit
+        run: |
+          git add -A -- data/githubProfile.ts static/img/projects
+          if git diff --cached --quiet; then
+            echo "数据没有变化, 不提交"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "[LoLi-Bot] 同步 GitHub 数据: 仓库列表, 封面与贡献统计"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # GITHUB_TOKEN 推的提交不会触发 push 事件, 所以显式触发一次部署 (workflow_dispatch 不受这个限制)
+      - name: 触发博客部署
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run documentation.yaml --ref main --repo "${{ github.repository }}"

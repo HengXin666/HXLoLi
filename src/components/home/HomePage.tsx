@@ -17,6 +17,7 @@ import { FaGithub, FaEnvelope } from 'react-icons/fa6';
 import { SiBilibili, SiLeetcode } from 'react-icons/si';
 
 import ProjectCarousel from '../ProjectCarousel';
+import HomeGithub from './HomeGithub';
 import Tooltip from '../common/Tooltip';
 import LazyMount from './LazyMount';
 import {
@@ -47,6 +48,7 @@ const SECTIONS = [
     { id: 'writing', label: '写作' },
     { id: 'notes', label: '最近更新' },
     { id: 'time', label: '时间' },
+    { id: 'github', label: 'GitHub' },
     { id: 'projects', label: '项目' },
     { id: 'anime', label: '追番' },
     { id: 'about', label: '关于' },
@@ -86,7 +88,7 @@ function useActiveSection (): string {
 
 /**
  * 首页: 左栏是固定的个人卡 (头像 + 名字 / 一句话 / 在做的项目 / 数字 / 分节导航),
- * 右栏依次是字数、最近更新 (博客 / AI 文章 / 笔记)、WakaTime (摘要 + 更多: 趋势图)、近一年项目 (+ 更多: 关系图浮层)、追番、关于.
+ * 右栏依次是字数、最近更新 (博客 / AI 文章 / 笔记)、WakaTime (摘要 + 更多: 趋势图)、GitHub 足迹、近一年项目 (+ 更多: 关系图浮层)、追番、关于.
  * 悬停说明统一走 common/Tooltip, 不用原生 title.
  * .agents/notes/implemented/feature/2026-10-31-homepage-profile-and-project-index.md
  */
@@ -101,9 +103,10 @@ export default function HomePage (): React.ReactElement {
     const avatar = useBaseUrl('/img/ecosystem/profile.webp');
     const siteBase = useBaseUrl('/');
 
+    // 「在做」: 近 30 天提交最多的几个 (同步数据给的 hot 排名), 没有排名时退回最近推送
     const nowBuilding = projects
         .filter((p) => p.pushedAt >= PROJECT_SINCE)
-        .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))
+        .sort((a, b) => (a.hot ?? 99) - (b.hot ?? 99) || b.pushedAt.localeCompare(a.pushedAt))
         .slice(0, 5);
 
     return (
@@ -163,7 +166,7 @@ export default function HomePage (): React.ReactElement {
                     <section id="writing" className={styles.section}>
                         <header className={styles.head}>
                             <h2>写了多少</h2>
-                            <p>每次提交的累计字数, 下方条是单次增删. 拖动底部滑块看任意区间.</p>
+                            <p>累计字数与单次增删</p>
                         </header>
                         <div className={styles.panel}>
                             <LazyMount minHeight={330} rootMargin="0px" label="字数图加载中">
@@ -221,7 +224,7 @@ export default function HomePage (): React.ReactElement {
                     <section id="time" className={styles.section}>
                         <header className={styles.head}>
                             <h2>时间花在哪</h2>
-                            <p>编码时长 = 编辑器里写代码的时间; 使用设备 = 各系统上开着编辑器的时间, 含挂机.</p>
+                            <p>WakaTime 编码与设备在线</p>
                         </header>
                         <div className={styles.panel}>
                             <LazyMount minHeight={300} label="WakaTime 加载中">
@@ -255,10 +258,18 @@ export default function HomePage (): React.ReactElement {
                         </div>
                     </section>
 
+                    <section id="github" className={styles.section}>
+                        <header className={styles.head}>
+                            <h2>GitHub 足迹</h2>
+                            <p>与 GitHub 主页同源, 每天同步</p>
+                        </header>
+                        <HomeGithub />
+                    </section>
+
                     <section id="projects" className={styles.section}>
                         <header className={styles.head}>
                             <h2>近一年在做</h2>
-                            <p>{PROJECT_SINCE} 之后仍有推送的公开仓库, 手工维护. 悬停暂停并看完整简介, 点卡片进 GitHub.</p>
+                            <Link to="/projects">全部 {projects.length} 个项目 →</Link>
                         </header>
                         <ProjectCarousel more={{ open: graphOpen, onToggle: () => setGraphOpen((o) => !o) }} />
                         {graphOpen && (
@@ -271,7 +282,7 @@ export default function HomePage (): React.ReactElement {
                     <section id="anime" className={styles.section}>
                         <header className={styles.head}>
                             <h2>最近在看</h2>
-                            <p>BanGuMi 追番记录, 封面是最近有进度变化的番 (在看 / 看完 / 搁置). 点标签进番剧页筛选.</p>
+                            <p>BanGuMi 最近有进度的番</p>
                         </header>
                         <div className={styles.panel}>
                             <LazyMount minHeight={300} rootMargin="300px" label="追番记录加载中">
