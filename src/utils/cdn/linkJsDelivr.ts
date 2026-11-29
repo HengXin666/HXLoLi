@@ -262,13 +262,24 @@ export function getCdnServerSnapshot(): CdnSnapshot {
   return SERVER_SNAPSHOT;
 }
 
+/**
+ * CF Worker 节点测速打一个真实存在的静态文件, 不打根路径 "/":
+ * 根路径没有对应文件, 会落到 Worker 脚本 (计 Workers 请求额度); 命中静态资源的请求不跑脚本, 不计额度.
+ * 每个标签页冷加载测一次, 之后每 15 分钟一次, 所以这里打错路径就是持续的额度消耗.
+ * .agents/notes/implemented/bug-fix/2026-11-29-music-cf-worker-quota.md
+ */
+function probeUrl(node: any): string {
+  if (node?.id === 'cf-worker') return `${node.baseUrl}/playlist.json`;
+  return node.baseUrl;
+}
+
 /** 单节点 HEAD 探测, 与 hx-cdn-forge 内置测速同口径 (no-cors, 5s 超时) */
 async function probeNode(node: any): Promise<number> {
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), 5000);
   try {
     const start = performance.now();
-    await fetch(node.baseUrl, { method: 'HEAD', mode: 'no-cors', cache: 'no-cache', signal: ctrl.signal });
+    await fetch(probeUrl(node), { method: 'HEAD', mode: 'no-cors', cache: 'no-cache', signal: ctrl.signal });
     return Math.round(performance.now() - start);
   } catch {
     return -1;
