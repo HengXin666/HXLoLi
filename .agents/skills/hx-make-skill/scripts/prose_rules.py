@@ -1,26 +1,5 @@
 #!/usr/bin/env python3
-"""Prose gate for skill artifacts: English punctuation, no terminal punctuation, single-line paragraphs.
-
-Every skill produced with hx-make-skill inherits this gate, so its own text artifacts must pass it too.
-Rule statement and rationale: references/prose-rules.md
-
-Checks:
-  P1 fullwidth   -- ， ？ ！ ： ； “ ” （ ） must not appear; the Chinese full stop 。 is allowed
-  P2 spacing     -- , . ? ! : ; needs one following space unless nothing follows
-  P3 terminal    -- a prose line must not end with . , ; : ! (only ? or 。 may close a sentence)
-  P4 wrap        -- a sentence broken across two lines
-  P5 lead        -- a prose line must not start with a break mark
-  P6 damage      -- `X. **` before a closing **, `/. x` in a path, a run of spaces between CJK
-
-Protected regions are never inspected: YAML frontmatter, fenced blocks, indented code, inline code,
-link targets, bold runs, paths, URLs. Headings and table rows are checked for P1/P2 only, since a
-table cell is not a line end.
-
-Usage:
-    uv run prose_rules.py --check PATH...     # exit 1 on any violation, 0 when clean
-    uv run prose_rules.py --fix PATH...       # rewrite in place, then report what changed
-    uv run prose_rules.py --list PATH...      # print violations without failing
-"""
+"""Prose gate for skill text: check or fix punctuation, line ends, and wrapped sentences (rules P1 to P6)."""
 from __future__ import annotations
 
 import argparse
@@ -29,33 +8,28 @@ import re
 import sys
 from pathlib import Path
 
-from prose_core import (CJK_RE, FULLWIDTH_TO_ASCII, MARK_FOLLOWED_BY, NEEDS_SPACE, TERMINAL_ALLOWED,
+from prose_core import (BANNED_RE, CJK_RE, FULLWIDTH_TO_ASCII, MARK_FOLLOWED_BY, NEEDS_SPACE, TERMINAL_ALLOWED,
                         TERMINAL_BANNED, analyze, bold_closers, code_spans, damage, expand,
                         group_violations, heal, mask_code, mask_identifiers, mask_inline,
                         needs_space_at, prose_blocks)
 
 
-# Agent Notes: skill 产物受自己那套文本与体量门禁约束, 站点标点规范仍不覆盖 skill
-# 
 def check_spacing(body: str, lineno: int, out: list[tuple[int, str, str]]) -> None:
     """
     .agents/notes/implemented/process/2026-10-05-skill-artifacts-obey-prose-and-size-gates.md
-P2: a mark that ends a clause must be followed by one space.
-
-    Skill text carries its own rules, not the site's: the site face lets a sentence end on `.`,
-    this face allows only `?` (see ).
+    P2: a mark that ends a clause must be followed by one space.
     """
     for match in re.finditer(MARK_FOLLOWED_BY, body):
         if needs_space_at(body, match.start()):
             out.append((lineno, 'P2', 'no space after ' + repr(match.group(0))))
 
 
-def _descends_from(path: Path, root: Path) -> bool:
-    """True when `path` is inside `root`, or inside a directory that declares itself frozen."""
+def _in_frozen_dir(path: Path, root: Path) -> bool:
+    """True when a directory between path and root declares frozen."""
     current = path.resolve()
     anchor = root.resolve()
     while True:
-        if (current / 'layout.json').is_file() and _frozen_here(current):
+        if _frozen_here(current):
             return True
         if current == anchor or current.parent == current:
             return False
@@ -82,12 +56,7 @@ def _under(path: Path, root: Path) -> bool:
 
 
 def vendored_reason(root: Path) -> str | None:
-    """The upstream that owns this skill's text, when the skill root declares itself vendored.
-
-    A vendored skill's prose is written upstream: rewriting it here would fork it, and the next
-    upstream sync would become a three-way merge with hand edits in it. The declaration lives in
-    `layout.json` so the exemption is a recorded decision the gate prints, not a silent pass.
-    """
+    """The upstream that owns this skill's text, when the skill root declares itself vendored."""
     if not root.is_dir():
         return None
     declaration = root / 'layout.json'
@@ -110,9 +79,10 @@ def scan(text: str) -> list[tuple[int, str, str]]:
         if role == 'skip':
             continue
         body = masked[idx]
-        for char, ascii_form in FULLWIDTH_TO_ASCII.items():
-            if char in body:
-                out.append((idx + 1, 'P1', 'fullwidth ' + char + ' -> ' + ascii_form))
+        for char in sorted(set(BANNED_RE.findall(body))):
+            ascii_form = FULLWIDTH_TO_ASCII.get(char)
+            hint = ' -> ' + repr(ascii_form) if ascii_form else '; rewrite it with English punctuation'
+            out.append((idx + 1, 'P1', 'fullwidth ' + char + hint))
         check_spacing(body, idx + 1, out)
         out.extend((idx + 1, 'P6', message) for message in damage(lines[idx]))
     tail_view = [mask_inline(line, 'x') for line in lines]
@@ -134,11 +104,7 @@ def scan(text: str) -> list[tuple[int, str, str]]:
     return sorted(out)
 
 def _respace(line: str) -> str:
-    """Insert the missing space after a clause mark, judged on the same masked view as P2.
-
-    Code, link targets, URLs, paths, and dot-led names (`.agents`) are blanked first, so a mark
-    inside a name never looks like it lacks a space.
-    """
+    """Insert the missing space after a clause mark, judged on the same masked view as P2."""
     masked = mask_identifiers(line, ' ')
     cuts = [m.start() + 1 for m in re.finditer(MARK_FOLLOWED_BY, masked)
             if needs_space_at(masked, m.start())]
@@ -193,21 +159,13 @@ def _convert(line: str) -> str:
 
 
 def _merge(block: list[str]) -> str:
-    """One paragraph is one line. A mark that ends a line mid-paragraph stays: rule 2 wants a
-    space after it, so the merged line keeps both the mark and the space. Only the last line's
-    break mark goes, because a sentence must not end on one."""
+    """Join a paragraph into one line. No mark is dropped: P3 and P5 stay for a hand edit."""
     merged = block[0].rstrip()
     for piece in block[1:]:
         nxt = piece.strip()
-        if nxt[:1] in TERMINAL_BANNED:
-            nxt = nxt[1:].lstrip()
         if _needs_space(merged, nxt):
             merged += ' '
         merged += nxt
-    # The paragraph's own end loses its mark (P3). A mark where two lines joined is a real
-    # sentence boundary and survives -- it is the final mark only that has to go.
-    while merged and merged[-1] in TERMINAL_BANNED:
-        merged = merged[:-1]
     return merged
 
 
@@ -229,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Skill artifact prose gate')
     parser.add_argument('paths', nargs='*', help='markdown files or directories; default reads stdin')
     group = parser.add_mutually_exclusive_group()
-    group.add_argument('--check', action='store_true', help='report violations, exit 1 on any')
+    group.add_argument('--check', action='store_true', help='report violations and exit 1 on any (the default)')
     group.add_argument('--fix', action='store_true', help='rewrite files in place')
     parser.add_argument('--list', action='store_true', dest='list_only', help='print violations without failing')
     args = parser.parse_args(argv)
@@ -239,14 +197,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.fix:
             sys.stdout.write(normalize(data))
             return 0
-        for line, rule, message in scan(data):
+        hits = scan(data)
+        for line, rule, message in hits:
             print('stdin:' + str(line) + ': ' + rule + ' ' + message)
-        return 0
+        return 1 if hits and not args.list_only else 0
 
-    files, missing = expand(args.paths)
+    files, problems = expand(args.paths)
     status = 0
-    for name in missing:
-        print('[prose_rules] missing: ' + name, file=sys.stderr)
+    for problem in problems:
+        print('[prose_rules] ' + problem, file=sys.stderr)
         status = 2
     skips = [name for name in args.paths if vendored_reason(Path(name)) is not None]
     for name in skips:
@@ -257,14 +216,17 @@ def main(argv: list[str] | None = None) -> int:
     for path in files:
         if any(_under(path, Path(name)) for name in skips):
             continue
-        if any(_descends_from(path, Path(name)) for name in args.paths if Path(name).is_dir()):
+        if any(_under(path, Path(n)) and _in_frozen_dir(path, Path(n)) for n in args.paths if Path(n).is_dir()):
             continue
         original = path.read_text(encoding='utf-8')
         if args.fix:
             fixed = normalize(original)
+            left = len(scan(fixed))
             if fixed != original:
                 path.write_text(fixed, encoding='utf-8')
-                print('[prose_rules] fixed: ' + str(path))
+            if fixed != original or left:
+                print('[prose_rules] ' + ('fixed' if fixed != original else 'unchanged') + ': ' + str(path)
+                      + (' (' + str(left) + ' left for a hand edit, see --check)' if left else ''))
             continue
         hits = scan(original)
         if not hits:

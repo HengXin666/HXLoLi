@@ -26,9 +26,9 @@ Decision-ID: skill-artifacts-obey-prose-and-size-gates
 
 给"写 skill 的 skill"配一套**自己的**产物标准, 并让新建的 skill 继承它
 
-- **文本规范** (`hx-make-skill/references/prose-rules.md`): 只用英文标点; 标点后接内容时补一个空格; 正文行末只允许 `?`; 禁止把一句话拆到两行. 门禁 `scripts/prose_rules.py --check` 退出码 0 为过, `--fix` 就地改写
-- **体量上限** (`hx-make-skill/references/code-quality.md`): 单个目录不超过 6 个文件 (C1); 单文件不超过 300 行 (C2); 源码只用 `.ts`, 禁止 `.js` / `.mjs` 且转译产出单独放 `dist/` (C3); 一段连续注释不超过 10 行 (C4). 门禁 `scripts/check_layout.py`. 目录确有需要时, 在目录内放 `layout.json` 声明 `maxFiles` / `maxLines` 与理由  豁免随目录走, 而不是留在评审者的记忆里
-- **继承方式**: `hx-make-skill` 的 SKILL.md 把这两条写成硬约定, 并要求**新建的 skill 把同样的要求写进它自己的 SKILL.md**, 引用同一份规则与同一条命令, 不复制正文
+- **文本规范** (`hx-make-skill/references/prose-rules.md`): 只用英文标点, 全角标点只允许 `。` `「` `」`; 标点后接内容时补一个空格; 正文行末只允许 `?` 或 `。`; 禁止把一句话拆到两行. 门禁 `scripts/prose_rules.py --check` 退出码 0 为过, `--fix` 就地改写, 只转写与补空格, 从不删字
+- **体量上限** (`hx-make-skill/references/code-quality.md`): 单个目录不超过 6 个文件 (C1); 单文件不超过 300 行 (C2); 源码只用 `.ts`, 禁止 `.js` / `.mjs` 且转译产出单独放 `dist/` (C3); 一段连续注释不超过 10 行 (C4); 文件头注释最多一行, 注释里不写 Markdown 与日期 (C5). 门禁 `scripts/check_layout.py`. 目录确有需要时, 在目录内放 `layout.json` 声明 `maxFiles` / `maxLines` 与理由  豁免随目录走, 而不是留在评审者的记忆里
+- **继承方式**: `hx-make-skill` 的 SKILL.md 把这两条写成硬约定, 并要求**新建的 skill 在它自己的 SKILL.md 里写上同一条门禁命令** (用真实路径), 不指向 hx-make-skill 的文件, 也不复制规则正文
 
 边界因此变成两条并列的规范, 而不是一条
 
@@ -37,7 +37,7 @@ Decision-ID: skill-artifacts-obey-prose-and-size-gates
 | 站点内容 (`ai-docs` / `blog` / `docs`) | `hx-note/shared/hxloli-md.md` | `scripts/quality-gate.mjs` 的标点段 |
 | skill 产物 (SKILL.md / references / 模板 / 生成的文档) | `hx-make-skill/references/prose-rules.md` | `prose_rules.py --check` |
 
-两套规范**判据不同**: 站点面允许句末 `.`, skill 面在句末只允许 `?`. 所以站点门禁**仍然**不扫`.agents/skills/`  不是因为没有规范, 而是因为它拿的是另一套规范
+两套规范**判据不同**: 站点面允许句末 `.`, skill 面在句末只允许 `?` 或 `。`. 所以站点门禁**仍然**不扫`.agents/skills/`  不是因为没有规范, 而是因为它拿的是另一套规范
 
 ## Alternatives considered
 

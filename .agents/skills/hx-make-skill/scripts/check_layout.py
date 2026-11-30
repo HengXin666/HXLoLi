@@ -1,31 +1,10 @@
 #!/usr/bin/env python3
-"""Code-quality gate for a skill directory: directory fan-out, file length, and module form.
-
-Limits and rationale: references/code-quality.md
-
-Checks:
-  C1 files-per-dir  -- more than MAX_FILES_PER_DIR files in one directory
-  C2 file-length    -- more than MAX_LINES lines in one source file
-  C3 module-form    -- a .js / .mjs / .cjs source file; sources must be .ts
-  C4 comment-block  -- a comment block longer than MAX_COMMENT_BLOCK lines
-
-A directory may declare its own budget in a local `layout.json`:
-  { "maxFiles": 78, "maxLines": 400, "reason": "<why this directory is exempt>" }
-The declaration travels with the directory, so a vendored copy keeps it. A declaration at the skill
-root is inherited by every directory below it.
-
-A skill whose *upstream* owns its layout declares that at the root instead of splitting:
-  { "vendored": true, "reason": "<upstream repo + why local edits would fork it>" }
-That is a recorded decision, not a silent pass: the gate still prints it (VENDORED line) so a reader
-can see the skill was considered and deliberately exempted.
-
-Usage:
-    uv run check_layout.py <skill-dir> [...]    # exit 1 on any violation, 0 when clean
-"""
+"""Code gate for a skill: files per directory, lines per file, banned extensions, comment length and content."""
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,7 +15,7 @@ BANNED_SUFFIXES = {'.js', '.mjs', '.cjs'}
 SOURCE_SUFFIXES = {'.ts', '.tsx', '.py', '.sh', '.lua'}
 IGNORED_DIRS = {'node_modules', '.git', 'vendor', '__pycache__', '.venv', 'venv', 'dist', 'build'}
 IGNORED_SUFFIXES = {'.pyc', '.pyo', '.pyd'}
-# Running assets are data, not source: fonts, wasm, images, and recorded fixtures.
+# Running data under assets/, not source: fonts, wasm, images, and recorded fixtures
 ASSET_SUFFIXES = {
     '.ttf', '.otf', '.woff', '.woff2', '.wasm', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg',
     '.mp3', '.wav', '.mp4', '.webm', '.json', '.yaml', '.yml', '.toml', '.csv', '.lock',
@@ -64,12 +43,6 @@ def budget_of(directory: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def budgets_for(root: Path) -> dict:
-    """Budgets in effect for every directory, with the skill-root declaration inherited downward."""
-    root_budget = {k: v for k, v in budget_of(root).items() if k != 'vendored'}
-    return root_budget
-
-
 def vendored_reason(root: Path) -> str | None:
     """The upstream that owns this skill's layout, when the root declares itself vendored."""
     data = budget_of(root)
@@ -79,16 +52,11 @@ def vendored_reason(root: Path) -> str | None:
 
 
 def check_directories(root: Path, files: list[Path], inherited: dict) -> list[str]:
-    """C1 counts every file that is neither a dotfile nor running data.
-
-    The limit keeps a directory scannable in one look. A directory that genuinely needs more states
-    it in its own `layout.json` with a reason, so the exception travels with the directory instead of
-    living in a reviewer's memory.
-    """
+    """C1: files per directory, not counting dotfiles or running data under assets/."""
     problems: list[str] = []
     groups: dict[Path, list[Path]] = {}
     for path in files:
-        if path.suffix in ASSET_SUFFIXES:
+        if path.suffix in ASSET_SUFFIXES and 'assets' in path.relative_to(root).parts:
             continue
         groups.setdefault(path.parent, []).append(path)
     for directory, members in sorted(groups.items()):
@@ -108,7 +76,7 @@ def check_files(root: Path, files: list[Path], inherited: dict) -> list[str]:
     for path in files:
         rel = path.relative_to(root).as_posix()
         if path.suffix in BANNED_SUFFIXES:
-            problems.append(rel + ': browser-style module in source position; write .ts (see references/code-quality.md)')
+            problems.append(rel + ': banned extension ' + path.suffix + '; write .ts (see references/code-quality.md)')
         if path.suffix not in SOURCE_SUFFIXES:
             continue
         try:
@@ -121,39 +89,52 @@ def check_files(root: Path, files: list[Path], inherited: dict) -> list[str]:
     return problems
 
 
-def comment_blocks(path: Path) -> list[tuple[int, int]]:
-    """Runs of consecutive comment lines, as (start line, length).
+COMMENT_PREFIXES = {'.py': ('#',), '.sh': ('#',), '.lua': ('--',), '.ts': ('//', '/*', '*'), '.tsx': ('//', '/*', '*')}
+DOCSTRING_RE = re.compile(r'''^[rbuRBUfF]{0,2}("""|\'\'\')''')
+# C5: Markdown bold or links, and ISO dates; a note path is the redline anchor, not history
+MARKDOWN_RE = re.compile(r'\*\*[^*\s][^*]*\*\*|\[[^\]]+\]\([^)]+\)')
+DATE_RE = re.compile(r'(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)')
+NOTE_PATH_RE = re.compile(r'\.agents/notes/\S+')
 
-    A `/** */` header is counted as one block; the point is to catch a docstring that grew into an
-    essay. Four lines of usage explain what a script does; twelve are history nobody asked for.
-    """
+
+def comment_lines(path: Path) -> list[tuple[int, str]]:
+    """(line number, text) of every comment line, Python docstring lines included."""
     try:
         lines = path.read_text(encoding='utf-8', errors='replace').split('\n')
     except OSError:
         return []
-    blocks: list[tuple[int, int]] = []
-    run_start = 0
-    run_len = 0
-
-    def is_comment(text: str) -> bool:
-        stripped = text.strip()
-        return stripped.startswith(('#', '//', '/*', '*', '<!--'))
-
+    prefixes = COMMENT_PREFIXES.get(path.suffix, ('#',))
+    found: list[tuple[int, str]] = []
+    in_doc = ''
     for index, line in enumerate(lines, 1):
-        if is_comment(line):
-            if run_len == 0:
-                run_start = index
-            run_len += 1
-            continue
-        if run_len > 0:
-            blocks.append((run_start, run_len))
-            run_len = 0
-    if run_len > 0:
-        blocks.append((run_start, run_len))
+        stripped = line.strip()
+        opener = DOCSTRING_RE.match(stripped) if path.suffix == '.py' and not in_doc else None
+        inside = bool(in_doc)
+        if opener:
+            quote = opener.group(1)
+            rest = stripped[opener.end():]
+            in_doc = '' if rest.endswith(quote) else quote
+            inside = True
+        elif in_doc and in_doc in stripped:
+            in_doc = ''
+        if inside or stripped.startswith(prefixes):
+            found.append((index, stripped))
+    return found
+
+
+def comment_blocks(path: Path) -> list[tuple[int, int]]:
+    """Runs of consecutive comment lines as (start line, length)."""
+    blocks: list[tuple[int, int]] = []
+    for number, _text in comment_lines(path):
+        if blocks and blocks[-1][0] + blocks[-1][1] == number:
+            blocks[-1] = (blocks[-1][0], blocks[-1][1] + 1)
+        else:
+            blocks.append((number, 1))
     return blocks
 
 
 def check_comments(root: Path, files: list[Path], inherited: dict) -> list[str]:
+    """C4 block length and C5 comment content: a one-line file head, no Markdown, no dates."""
     problems: list[str] = []
     for path in files:
         if path.suffix not in SOURCE_SUFFIXES:
@@ -164,7 +145,28 @@ def check_comments(root: Path, files: list[Path], inherited: dict) -> list[str]:
             if length > limit:
                 problems.append(rel + ':' + str(start) + ': ' + str(length) + '-line comment block (limit '
                                 + str(limit) + ')  -> state what it does; move the reasoning to an Agent Note')
+        problems.extend(rel + ':' + item for item in comment_content(path))
     return problems
+
+
+def comment_content(path: Path) -> list[str]:
+    """C5 findings for one file as `line: message`."""
+    found: list[str] = []
+    lines = comment_lines(path)
+    head = [n for n, text in lines if not text.startswith('#!')]
+    first = 2 if lines and lines[0][0] == 1 and lines[0][1].startswith('#!') else 1
+    run = 0
+    while run < len(head) and head[run] == first + run:
+        run += 1
+    if run > 1:
+        found.append(str(first) + ': ' + str(run) + '-line file head comment (limit 1)  -> say what the file does in one line')
+    for number, text in lines:
+        plain = NOTE_PATH_RE.sub('', re.sub(r'`[^`]*`', '', text))
+        if MARKDOWN_RE.search(plain):
+            found.append(str(number) + ': Markdown in a comment  -> plain text only')
+        if DATE_RE.search(plain):
+            found.append(str(number) + ': date in a comment  -> history belongs in git or an Agent Note')
+    return found
 
 
 def run(roots: list[Path]) -> tuple[list[str], list[str]]:
@@ -176,7 +178,7 @@ def run(roots: list[Path]) -> tuple[list[str], list[str]]:
         if upstream is not None:
             notes.append(root.name + ': vendored, layout owned by upstream — ' + upstream)
             continue
-        inherited = budgets_for(root)
+        inherited = {k: v for k, v in budget_of(root).items() if k != 'vendored'}
         files = [p for p in sorted(root.rglob('*')) if p.is_file() and interesting(p, root)]
         problems.extend(check_directories(root, files, inherited))
         problems.extend(check_files(root, files, inherited))

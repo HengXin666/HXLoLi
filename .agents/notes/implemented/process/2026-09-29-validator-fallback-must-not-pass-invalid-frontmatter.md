@@ -39,9 +39,10 @@ Decision-ID: validator-fallback-must-not-pass-invalid-frontmatter
    含 `": "` 的裸标量在 YAML 里就是 compact mapping 嵌套, 是语法错误, 不是风格问题。
 2. `_frontmatter` 捕获该异常, 转成已有的 `frontmatter is not valid YAML: …` 错误返回
    (与 PyYAML 分支同一出口, 因此 `validate()` 把它算 ERROR, 退出码 1)。
-3. `SKILL.md` 的"常见失败"从两类扩到三类, 第三类写明"整个 skill 被丢弃"及其现象,
+3. `references/troubleshooting.md` 的排障清单从两类扩到三类, 第三类写明"整个 skill 被丢弃"及其现象,
    并给出判据速记 (值含 `": "` 就加引号 / 用折叠标量).
-4. `references/spec-checklist.md` 的"实现要点"补上该回落的严格性及理由.
+4. `references/spec-checklist.md` 第 6 节用一句话写明回落比 YAML 更严, 理由只留在本 note.
+5. 回落同样拒绝没闭合的引号和闭合引号后的多余文本, 裸标量在 ` #` 处截断行尾注释, 不再用 `strip` 剥掉不配对的引号. 解析器在 `scripts/frontmatter.py`.
 
 ## Alternatives considered
 

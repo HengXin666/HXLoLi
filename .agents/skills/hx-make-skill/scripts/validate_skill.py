@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an Agent Skill against the public Agent Skills specification.
-
-Checks live in checks.py (structure and budget) and frontmatter.py (reading the header);
-the rule sources are references/spec-checklist.md and references/code-quality.md.
-
-Usage:
-    uv run scripts/validate_skill.py <skill-dir> [--json] [--strict]
-
-Exit codes: 0 = pass (warnings allowed), 1 = errors, 2 = usage error.
-"""
+"""Validate a skill directory against the Agent Skills spec; exit 0 pass, 1 errors, 2 usage error."""
 from __future__ import annotations
 
 import argparse
@@ -21,10 +12,9 @@ import checks  # noqa: E402
 
 
 def main(argv=None) -> int:
-    # Agent Notes: 校验器的无依赖回落不得静默通过非法 frontmatter
-    # 
-    """Agent Notes
+    """
     .agents/notes/implemented/process/2026-09-29-validator-fallback-must-not-pass-invalid-frontmatter.md
+    Validate one skill directory and print the report.
     """
     parser = argparse.ArgumentParser(description='Validate an Agent Skill directory.')
     parser.add_argument('skill_dir', help='Path to the skill directory containing SKILL.md')
