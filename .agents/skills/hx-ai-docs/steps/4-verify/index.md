@@ -1,32 +1,53 @@
 # 4 verify: 门禁和亲眼看
 
-只做一件事: 证明笔记能编译, 能渲染, 图看得清. 不启动 dev server, 用用户已经开着的 `localhost:3000`
+只做一件事: 证明笔记能编译, 能渲染, 图看得清. 不启动 dev server, 只用用户已经开着的 `localhost:3000`
+
+## 先看服务在不在
+
+```bash
+curl -sf -o /dev/null http://localhost:3000/HXLoLi/ || echo NO_SERVER
+```
+
+打出 `NO_SERVER` 就停下, 请用户把 dev server 开起来, 不自己起. 门禁不依赖服务, 可以先跑
 
 ## 门禁
 
 ```bash
 node scripts/check-kb-note.mjs '<笔记目录>'
 uv run .agents/skills/hx-make-skill/scripts/prose_rules.py --check '<笔记目录>/index.md'
+python3 .agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py check
 python3 .agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py links
+node scripts/generateAiDocsSidebar.js
 ```
 
 - check-kb-note 退出码必须是 0
-- prose_rules 只允许多行 JSX 属性的 P4, 和 `> [!NOTE]`, 图片行这类误报
-- links 必须报 `[OK]`
+- prose_rules 只允许两种误报, 别的都要改: 多行 JSX 组件属性里的 P4, 和 `> [!NOTE]` 这类提示块标记上的 P2
+- hxid check 退出码 0, links 必须报 `[OK]`
+- 侧边栏重建过, `sidebarsAiDocs.ts` 里能搜到这篇的目录名
 
 ## 渲染
 
+脚本要 Linux 和 Node ≥22.18 (直接跑 .ts). 前缀按笔记分开, 用 `/dev/shm/hx-ai-docs/<目录名>`
+
 ```bash
-node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' /dev/shm/c/note dark
-node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' /dev/shm/c/note light
+node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' /dev/shm/hx-ai-docs/<目录名> dark '<笔记目录>/index.md'
+node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' /dev/shm/hx-ai-docs/<目录名> light '<笔记目录>/index.md'
 ```
 
-脚本输出一行 JSON: 有没有错误边界, mermaid 报错, 控制台错误. 每张图和每个组件存成 `<前缀>-<n>.png`
+页面 url: `ai-docs/` 换成 `http://localhost:3000/HXLoLi/knowledge-base/`, 每级目录去掉数字前缀, 例如 `http://localhost:3000/HXLoLi/knowledge-base/AI/Agent-Harness/oh-my-pi原生调试与代码审查`. frontmatter 写了 `slug` 时以 slug 为准
 
-- JSON 里 `errors` 必须为空. 例外: `<div> cannot be a descendant of <p>` 来自 `MDXComponents/Img` 对 Markdown 图片的包装, 是全站已知问题, 不算这篇的错
-- 每张 PNG 都要打开看: 字没压线, 没出框, 亮暗两种模式都看得清
+块级组件: CATALOG.md 里除 Red, Gold 以外的组件 (Lead, Stats, Layers, Fork, Flow, Compare, Evidence, Apply, Boundary, Figure, Chart), 渲染后都带 `hxkb` 类
+
+脚本输出一行 JSON: `url`, `h1`, 实际生效的 `theme`, `panels` (页面上的块级组件数), `expected` (index.md 里的块级组件数), `shots`, `kinds`, `skipped`, `errors`, `ignored`. 每个块级组件存成 `<前缀>-<主题>-<n>.png`, 两种主题不会互相覆盖. 找不到 Chrome 时设 `CHROME=<chrome 路径>`
+
+以下情况脚本记进 `errors` 并以 1 退出: 404 页, 没有正文 h1, 错误边界, mermaid 报错, 主题没生效, 有面板太小没截, `panels` 不等于 `expected`, 控制台报错, 本站资源加载失败. 打不开页面或起不来 Chrome 以 2 退出, 超过 90 s 以 3 退出
+
+- 两次退出码都是 0, `errors` 为空, `shots` 等于 `panels`
+- `ignored` 里只能有 Markdown 图片的那对嵌套警告, 判定写在脚本注释里. 块级组件夹在一行文字中间引起的嵌套警告会进 `errors`, 按报错改
+- 每张 PNG 都打开看过: 字没压线, 没出框, 亮暗两种主题都看得清
 
 ## 交付
 
-- 给用户页面链接, 链接只用工具返回过的原样地址
+- 给用户 render_check 实际打开的那个 url
 - 说清这次删了什么, 改了什么, 哪里是示意
+- 问用户 `ai-docs/.hx-staging/<主题>/` 留着还是删

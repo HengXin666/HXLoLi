@@ -1,0 +1,8 @@
+interface:
+  display_name: "HX AI Docs"
+  short_description: "写或重写一篇 HXLoLi ai-docs 知识页"
+  brand_color: "#7C3AED"
+  default_prompt: "Use $hx-ai-docs to write or rewrite an HXLoLi ai-docs note, from its core model to real rendered screenshots."
+
+policy:
+  allow_implicit_invocation: false
