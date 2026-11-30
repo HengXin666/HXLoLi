@@ -283,6 +283,15 @@ const aiDocsSidebar = [
               "icon": "icons/ai-eye.svg",
               "tags": []
             }
+          },
+          {
+            "type": "doc",
+            "id": "AI/评测与验证/代码是Agent的第一提示词-三层刹车/index",
+            "label": "代码是Agent的第一提示词-三层刹车",
+            "customProps": {
+              "icon": "icons/ai-shield-half.svg",
+              "tags": []
+            }
           }
         ],
         "customProps": {
@@ -398,6 +407,24 @@ const aiDocsSidebar = [
             "label": "Agent-Skill编写最佳实践",
             "customProps": {
               "icon": "icons/ai-file-check.svg",
+              "tags": []
+            }
+          },
+          {
+            "type": "doc",
+            "id": "AI/Skill/好skill四查-触发结构引导剪枝/index",
+            "label": "好skill四查-触发结构引导剪枝",
+            "customProps": {
+              "icon": "icons/ai-list-checks.svg",
+              "tags": []
+            }
+          },
+          {
+            "type": "doc",
+            "id": "AI/Skill/Matt-Pocock的skill流程笔记/index",
+            "label": "Matt-Pocock的skill流程笔记",
+            "customProps": {
+              "icon": "icons/ai-workflow.svg",
               "tags": []
             }
           }
@@ -563,6 +590,15 @@ const aiDocsSidebar = [
         "label": "从打野到注册机与AI工具链",
         "customProps": {
           "icon": "icons/ai-user-plus.svg",
+          "tags": []
+        }
+      },
+      {
+        "type": "doc",
+        "id": "工具链/Home-Repo模式-让Agent从一个仓库出发/index",
+        "label": "Home-Repo模式-让Agent从一个仓库出发",
+        "customProps": {
+          "icon": "icons/ai-network.svg",
           "tags": []
         }
       }

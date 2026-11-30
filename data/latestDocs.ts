@@ -59,6 +59,34 @@ export const latestBlogs: LatestDoc[] = [
 /** ai-docs/ (路由 /knowledge-base) 下最近的 AI 文章 */
 export const latestAiDocs: LatestDoc[] = [
   {
+    "title": "Matt Pocock 的 skill 流程笔记: 从想法到上线",
+    "to": "/knowledge-base/AI/Skill/Matt-Pocock的skill流程笔记/",
+    "date": "2026-11-30",
+    "category": "AI",
+    "description": "来源是 mattpocock/skills 提交 9d775f4 的路由 skill ask-matt 和它指向的各个 skill"
+  },
+  {
+    "title": "好 skill 四查: 触发, 结构, 引导, 剪枝 (对照 hx-make-skill)",
+    "to": "/knowledge-base/AI/Skill/好skill四查-触发结构引导剪枝/",
+    "date": "2026-11-30",
+    "category": "AI",
+    "description": "来源是 Matt Pocock 在 AI Engineer World's Fair 2026 的录播演讲 The Missing Manual (20:43, B 站搬运 BV1yuxg6TE74)"
+  },
+  {
+    "title": "代码是 Agent 的第一提示词: 三层刹车和软件工厂",
+    "to": "/knowledge-base/AI/评测与验证/代码是Agent的第一提示词-三层刹车/",
+    "date": "2026-11-30",
+    "category": "AI",
+    "description": "来源是 Matt Pocock 在 React Advanced 2026 (伦敦) 的演讲 Why Software Fundamentals Still Matter (B 站搬运 BV1gP4n"
+  },
+  {
+    "title": "Home Repo 模式: 让所有 Agent 从同一个仓库出发",
+    "to": "/knowledge-base/工具链/Home-Repo模式-让Agent从一个仓库出发/",
+    "date": "2026-11-30",
+    "category": "工具链",
+    "description": "来源是 Matt Pocock 的视频 The Home Repo (2026-11-12, 8:53, B 站搬运 BV1BuWZ6REZ5)"
+  },
+  {
     "title": "A 股入门: 规则, 费用, 指数, 以及散户为什么大多亏钱",
     "to": "/knowledge-base/生活/理财/A股入门/",
     "date": "2026-11-26",
@@ -68,34 +96,6 @@ export const latestAiDocs: LatestDoc[] = [
   {
     "title": "新手避坑: 最大的坑一半是骗子, 一半是你自己",
     "to": "/knowledge-base/生活/理财/新手避坑/",
-    "date": "2026-11-26",
-    "category": "生活",
-    "description": "<Lead"
-  },
-  {
-    "title": "纳指与美股: 过去十年涨得最猛的市场, 也是跌得最狠的那个",
-    "to": "/knowledge-base/生活/理财/纳指与美股/",
-    "date": "2026-11-26",
-    "category": "生活",
-    "description": "<Lead"
-  },
-  {
-    "title": "理财名词词典: 场内场外, 主板创业板, ETF 和 QDII, 一次讲成人话",
-    "to": "/knowledge-base/生活/理财/名词词典/",
-    "date": "2026-11-26",
-    "category": "生活",
-    "description": "<Lead"
-  },
-  {
-    "title": "量化和高频交易: 它们在 A 股赚的是谁的钱, 散户该怎么应对",
-    "to": "/knowledge-base/生活/理财/量化交易/",
-    "date": "2026-11-26",
-    "category": "生活",
-    "description": "<Lead"
-  },
-  {
-    "title": "理财第一课: 先把地基打好, 再弄懂股票到底在买什么",
-    "to": "/knowledge-base/生活/理财/理财第一课/",
     "date": "2026-11-26",
     "category": "生活",
     "description": "<Lead"

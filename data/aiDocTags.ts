@@ -43,7 +43,7 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "label": "AI Agent",
       "slug": "ai-agent",
       "permalink": "/knowledge-base/tags/ai-agent",
-      "count": 21,
+      "count": 25,
       "description": "Agent 系统的设计、架构与工程实践, 不含模型原理本身",
       "parent": "",
       "aliases": [],
@@ -91,6 +91,28 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "description": "Agent 运行时/循环/工具调用的实现机制",
       "parent": "AI Agent",
       "aliases": [],
+      "root": "AI Agent"
+    },
+    {
+      "label": "上下文工程",
+      "slug": "上下文工程",
+      "permalink": "/knowledge-base/tags/上下文工程",
+      "count": 6,
+      "description": "上下文窗口的构造、压缩与组织",
+      "parent": "AI Agent",
+      "aliases": [],
+      "root": "AI Agent"
+    },
+    {
+      "label": "Skill",
+      "slug": "skill",
+      "permalink": "/knowledge-base/tags/skill",
+      "count": 6,
+      "description": "Agent 技能的编写、打包、训练与评测",
+      "parent": "AI Agent",
+      "aliases": [
+        "项目学习"
+      ],
       "root": "AI Agent"
     },
     {
@@ -151,16 +173,6 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "root": "工程与工具"
     },
     {
-      "label": "上下文工程",
-      "slug": "上下文工程",
-      "permalink": "/knowledge-base/tags/上下文工程",
-      "count": 4,
-      "description": "上下文窗口的构造、压缩与组织",
-      "parent": "AI Agent",
-      "aliases": [],
-      "root": "AI Agent"
-    },
-    {
       "label": "手机",
       "slug": "手机",
       "permalink": "/knowledge-base/tags/手机",
@@ -181,6 +193,19 @@ export const aiDocTagIndex: AiDocTagIndex = {
         "动效设计"
       ],
       "root": "音视频特效"
+    },
+    {
+      "label": "提示词工程",
+      "slug": "提示词工程",
+      "permalink": "/knowledge-base/tags/提示词工程",
+      "count": 4,
+      "description": "提示词的设计、优化与预设",
+      "parent": "AI Agent",
+      "aliases": [
+        "提示词优化",
+        "预设"
+      ],
+      "root": "AI Agent"
     },
     {
       "label": "字幕特效",
@@ -206,18 +231,6 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "root": "AI Agent"
     },
     {
-      "label": "Skill",
-      "slug": "skill",
-      "permalink": "/knowledge-base/tags/skill",
-      "count": 4,
-      "description": "Agent 技能的编写、打包、训练与评测",
-      "parent": "AI Agent",
-      "aliases": [
-        "项目学习"
-      ],
-      "root": "AI Agent"
-    },
-    {
       "label": "技术选型",
       "slug": "技术选型",
       "permalink": "/knowledge-base/tags/技术选型",
@@ -236,19 +249,6 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "parent": "工程与工具",
       "aliases": [],
       "root": "工程与工具"
-    },
-    {
-      "label": "提示词工程",
-      "slug": "提示词工程",
-      "permalink": "/knowledge-base/tags/提示词工程",
-      "count": 3,
-      "description": "提示词的设计、优化与预设",
-      "parent": "AI Agent",
-      "aliases": [
-        "提示词优化",
-        "预设"
-      ],
-      "root": "AI Agent"
     },
     {
       "label": "知识库",
@@ -330,6 +330,16 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "parent": "股票",
       "aliases": [],
       "root": "生活杂谈"
+    },
+    {
+      "label": "工作流",
+      "slug": "工作流",
+      "permalink": "/knowledge-base/tags/工作流",
+      "count": 2,
+      "description": "",
+      "parent": "",
+      "aliases": [],
+      "root": ""
     },
     {
       "label": "检测面建模",
@@ -467,6 +477,26 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "root": "编程语言"
     },
     {
+      "label": "测试",
+      "slug": "测试",
+      "permalink": "/knowledge-base/tags/测试",
+      "count": 1,
+      "description": "",
+      "parent": "",
+      "aliases": [],
+      "root": ""
+    },
+    {
+      "label": "代码审查",
+      "slug": "代码审查",
+      "permalink": "/knowledge-base/tags/代码审查",
+      "count": 1,
+      "description": "",
+      "parent": "",
+      "aliases": [],
+      "root": ""
+    },
+    {
       "label": "电脑包",
       "slug": "电脑包",
       "permalink": "/knowledge-base/tags/电脑包",
@@ -487,6 +517,16 @@ export const aiDocTagIndex: AiDocTagIndex = {
         "想法探索"
       ],
       "root": "生活杂谈"
+    },
+    {
+      "label": "多仓库",
+      "slug": "多仓库",
+      "permalink": "/knowledge-base/tags/多仓库",
+      "count": 1,
+      "description": "",
+      "parent": "",
+      "aliases": [],
+      "root": ""
     },
     {
       "label": "检索",
@@ -569,6 +609,16 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "parent": "前端",
       "aliases": [],
       "root": "编程语言"
+    },
+    {
+      "label": "软件工厂",
+      "slug": "软件工厂",
+      "permalink": "/knowledge-base/tags/软件工厂",
+      "count": 1,
+      "description": "",
+      "parent": "",
+      "aliases": [],
+      "root": ""
     },
     {
       "label": "数据面",
@@ -754,6 +804,57 @@ export const aiDocTagIndex: AiDocTagIndex = {
     }
   ],
   "docs": [
+    {
+      "id": "工具链/Home-Repo模式-让Agent从一个仓库出发",
+      "title": "Home Repo 模式: 让所有 Agent 从同一个仓库出发",
+      "description": "<Lead why=\"项目一拆成几个仓库, skill 和 AGENTS.md 就开始到处复制, 副本悄悄分叉, 没人发现\" claim=\"把共用的 skill, 规范, wiki 和工具收进一个 home repo. Agent 永远从这里启动, 别的仓库只是 AGENTS.md 里的一行上下文指针\" use=\"给 ",
+      "permalink": "/knowledge-base/工具链/Home-Repo模式-让Agent从一个仓库出发",
+      "date": "2026-11-30",
+      "tags": [
+        "AI Agent",
+        "工作流",
+        "多仓库"
+      ]
+    },
+    {
+      "id": "AI/评测与验证/代码是Agent的第一提示词-三层刹车",
+      "title": "代码是 Agent 的第一提示词: 三层刹车和软件工厂",
+      "description": "<Lead why=\"Agent 让写代码变快了, PR 却堆成山. CI 全绿, 合进去照样是一堆烂代码\" claim=\"代码库本身就是 Agent 最大的提示词. 质量靠三层刹车: 自动检查, 自动评审, 人工评审, 而人工评审的每条意见都要沉到前两层\" use=\"给自己的 Agent 流程装刹车: 哪些写成 li",
+      "permalink": "/knowledge-base/AI/评测与验证/代码是Agent的第一提示词-三层刹车",
+      "date": "2026-11-30",
+      "tags": [
+        "AI Agent",
+        "代码审查",
+        "测试",
+        "软件工厂"
+      ]
+    },
+    {
+      "id": "AI/Skill/好skill四查-触发结构引导剪枝",
+      "title": "好 skill 四查: 触发, 结构, 引导, 剪枝 (对照 hx-make-skill)",
+      "description": "<Lead why=\"skill 越装越多, 却分不出好坏, 也拼不出它们承诺的效果\" claim=\"每一句话都在花两种预算之一: Agent 的上下文, 或人的记性. 好 skill 选对触发方式, 只留每个分支都要的, 用一个词带动行为, 删掉不改变行为的句子\" use=\"拿四查和他仓库里的真实改法过一遍 hx m",
+      "permalink": "/knowledge-base/AI/Skill/好skill四查-触发结构引导剪枝",
+      "date": "2026-11-30",
+      "tags": [
+        "AI Agent",
+        "Skill",
+        "上下文工程",
+        "提示词工程"
+      ]
+    },
+    {
+      "id": "AI/Skill/Matt-Pocock的skill流程笔记",
+      "title": "Matt Pocock 的 skill 流程笔记: 从想法到上线",
+      "description": "<Lead why=\"skill 装了一堆, 却不知道一个功能从想法到合并该按什么顺序用, 每一步之间上下文该怎么处理\" claim=\"一个阶段一个窗口, 每个阶段留下一份产物 词表, ADR, spec, 工单, 提交 , 下一阶段靠指针去读它. 换阶段时按固定顺序决定继续, 清空, 交接, 派子 Agent 还是压",
+      "permalink": "/knowledge-base/AI/Skill/Matt-Pocock的skill流程笔记",
+      "date": "2026-11-30",
+      "tags": [
+        "AI Agent",
+        "Skill",
+        "工作流",
+        "上下文工程"
+      ]
+    },
     {
       "id": "生活/理财/大学生理财路线",
       "title": "大学生理财路线: 从零到第一笔定投, 以及往后怎么看这件事",
@@ -1465,5 +1566,5 @@ export const aiDocTagIndex: AiDocTagIndex = {
       "tags": []
     }
   ],
-  "generatedAt": "2026-11-26T15:15:59.716Z"
+  "generatedAt": "2026-11-30T12:54:58.176Z"
 };
