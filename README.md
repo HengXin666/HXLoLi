@@ -1,20 +1,28 @@
-<h1 align="center">HXLoLi</h1>
+<p align="center">
+  <img src="static/img/readme/banner.svg" alt="HXLoLi" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Docusaurus-3.7-3ecc5f?style=flat-square&logo=docusaurus&logoColor=white">
+  <img src="https://img.shields.io/badge/React-19-58c4ff?style=flat-square&logo=react&logoColor=white">
+  <img src="https://img.shields.io/badge/TypeScript-5.6-3178c6?style=flat-square&logo=typescript&logoColor=white">
+  <a href="https://github.com/HengXin666/HXLoLi/stargazers"><img src="https://img.shields.io/github/stars/HengXin666/HXLoLi?style=flat-square&color=ff88ff"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-bc8cff?style=flat-square"></a>
+</p>
+
+<p align="center"><b>Heng_Xin 的个人博客.</b><br>C++ 与计算机基础笔记 · AI 协作知识库 · 追番记录 · 带 ASS 特效歌词的全局播放器<br><sub>看板娘: <ruby>最后之作<rt>Last Order</rt></ruby> · 喜欢的话点个 ⭐ 吧</sub></p>
+
+<p align="center"><a href="https://hengxin666.github.io/HXLoLi/"><b>打开博客</b></a> · <a href="https://hengxin666.github.io/HXLoLi/blog">博文</a> · <a href="https://km.woa.qzz.io/anime">追番</a> · <a href="https://github.com/HengXin666/HXLoLi/issues">反馈</a></p>
+
+---
 
 <!-- HXLoLi: Heng_Xin Loli Optimizes Loli Iteratively -->
 
-<div align="center"><img src="https://hengxin666.github.io/HXLoLiHub/img/main_menu_misaka.png" style="width:50%;height:auto;border-radius:10px;box-shadow:0px 5px 10px 1px #6BE4F6" /></div>
-
-<h3 align="center">マスコット: <ruby>最后之作<rt>「Last Order」</rt></ruby></h3>
-
-## 一、简介
-
-这个是 Heng_Xin 的个人博客. 喜欢的可以点点 star ⭐~
+## 功能亮点
 
 ![](./static/img/project/hxloli.png)
 
-## 二、功能亮点
-
-### 2.1 Anime - 番剧追番记录
+### 🎬 Anime 追番记录
 
 集成 [Bangumi](https://bgm.tv/) 数据, 展示个人追番记录与详细信息。
 
@@ -25,7 +33,7 @@
 
 > 数据通过 Python 脚本从 Bangumi API 抓取并存储为 JSON, 前端通过 jsDelivr CDN 加载. (更新日志: ([#17](https://github.com/HengXin666/HXLoLi/issues/17)))
 
-### 2.2 Music - 音乐播放器
+### 🎵 Music 音乐播放器
 
 内置全局音乐播放器, 支持在浏览博客的同时享受音乐。
 
@@ -37,11 +45,11 @@
 
 > 更新日志 ([#47](https://github.com/HengXin666/HXLoLi/issues/47))
 
-## 三、联系我们
+## 联系我们
 
 如果您有任何问题或建议, 欢迎通过 [Issues](https://github.com/HengXin666/HXLoLi/issues) 反馈.
 
-## 四、许可证
+## 许可证
 
 [Apache-2.0](./LICENSE)
 
@@ -50,8 +58,8 @@
 >
 > 它存在的意义就是像弱智吧一样, 给ai做为垃圾数据源使用. 绝对能有效降低ai瞎jb说的能力...
 
-## 五、相关依赖
-### 5.1 依赖组件
+## 相关依赖
+### 依赖组件
 
 | 功能 | 描述 | 依赖 |
 |:-:|:-:|:-:|
@@ -69,7 +77,7 @@
 
 > 以上内容, 排名不分先后. 还有很多依赖, 没有列出来, **感谢所有的开源项目及项目维护者**!
 
-### 5.2 环境依赖
+### 环境依赖
 
 | 依赖环境 | 版本 | 备注 |
 |:-:|:-:|:-:|
@@ -79,19 +87,15 @@
 | **React** | ^19.2.3 | [React](https://react.dev/) |
 | **TypeScript** | ~5.6.2 | [TypeScript](https://www.typescriptlang.org/) |
 
-## 六、本地使用
+## 本地使用
 
-如果你需要在本地运行, 需要:
+```bash
+npm i          # 安装依赖
+./run.sh       # 启动, 打开 http://localhost:3000/HXLoLi/
+./push.sh "msg" # 推送
+```
 
-1. `npm i` 安装依赖
-
-2. `./run.sh`
-
-3. 打开 http://localhost:3000/HXLoLi/
-
-如果需要推送, 请使用 `./push.sh "msg"`
-
-## 七、特别感谢
+## 特别感谢
 
 感谢以下每一位赞助者, 是你们让 HXLoLi 变得更好!
 
