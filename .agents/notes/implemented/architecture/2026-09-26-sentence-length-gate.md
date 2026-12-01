@@ -9,7 +9,7 @@ Decision-ID: sentence-length-gate
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/voice/hx_voice.py`
+- `scripts/notes/voice/hx_voice.py`
 
 ## Problem
 

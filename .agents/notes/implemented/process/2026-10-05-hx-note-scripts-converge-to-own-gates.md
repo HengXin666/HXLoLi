@@ -5,11 +5,10 @@ Status: implemented
 Decision-ID: hx-note-scripts-converge-to-own-gates
 
 - **引入于**: 本次改动 (待提交后回填该次提交的 sha)
-- **引用落点**: `.agents/skills/hx-note/scripts/cli/flow/flow_core.py` 的 `SCRIPTS_DIR` / `CLI_DIR` 常量块 (所有跨脚本路径的唯一真源), 与 `.agents/skills/hx-note/SKILL.md` 的 `## 脚本` 一节
+- **引用落点**: `scripts/quality-gate.mjs` 中文标点归一化一节调用 `scripts/notes/textfmt/format_cn_punct.py` 处
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/flow/flow_core.py`
 - `scripts/quality-gate.mjs`
 
 ## Problem

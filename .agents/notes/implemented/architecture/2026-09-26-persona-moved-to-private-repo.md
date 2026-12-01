@@ -9,7 +9,6 @@ Decision-ID: persona-moved-to-private-repo
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/persona/hx_persona.py`
 - `scripts/setup-private.mjs`
 
 ## Problem

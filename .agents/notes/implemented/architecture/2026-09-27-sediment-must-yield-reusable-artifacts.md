@@ -11,17 +11,11 @@ Decision-ID: sediment-must-yield-reusable-artifacts
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/authoring/makeDoc.py`
-- `.agents/skills/hx-note/scripts/cli/flow/hx_flow.py`
-- `.agents/skills/hx-note/scripts/cli/identity/hxid_core.py`
-- `.agents/skills/hx-note/scripts/cli/illustration/hx_drawio.py`
-- `.agents/skills/hx-note/scripts/cli/mitemite/mitemite_add.py`
-- `.agents/skills/hx-note/scripts/cli/persona/hx_persona.py`
-- `.agents/skills/hx-note/scripts/cli/taxonomy/tag_apply.py`
-- `.agents/skills/hx-note/scripts/cli/textfmt/punct_core.py`
-- `.agents/skills/hx-note/scripts/cli/transcribe/transcribe_cli.py`
-- `.agents/skills/hx-note/scripts/cli/voice/hx_voice.py`
-- `.agents/skills/hx-note/scripts/lib/textpaths.py`
+- `scripts/notes/identity/hxid_core.py`
+- `scripts/notes/taxonomy/tag_apply.py`
+- `scripts/notes/textfmt/punct_core.py`
+- `scripts/notes/voice/hx_voice.py`
+- `scripts/notes/lib/textpaths.py`
 
 ## Problem
 

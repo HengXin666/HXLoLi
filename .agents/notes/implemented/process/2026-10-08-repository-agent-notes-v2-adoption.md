@@ -86,7 +86,7 @@ Decision-ID: repository-agent-notes-v2-adoption
 
 本地 diff, all 和 staged 检查使用同一严格扫描器. GitHub Diff 和 Full 保存完整诊断, Report 在相应代码片段评论, 依赖或 API 故障也保留诊断且工作流容错完成. CI 成功仅表示报告流程完成
 
-hx-note 的人工提交 hook 在文本处理后只执行一次 `--all --staged` 扫描, 核对完整暂存快照和相对 HEAD 的配对, 代码单独改动也扫描, 不运行 v1 格式或树检查. hook 保留提示不阻挡提交的策略, 分别显示错误与待审核数量并保留完整 JSON. 严格 CLI 的非零退出码保持原意, hook 放行不代表双链有效
+`scripts/notes/hooks/pre-commit-note.sh` 这个人工提交 hook 在文本处理后只执行一次 `--all --staged` 扫描, 核对完整暂存快照和相对 HEAD 的配对, 代码单独改动也扫描, 不运行 v1 格式或树检查. hook 保留提示不阻挡提交的策略, 分别显示错误与待审核数量并保留完整 JSON. 严格 CLI 的非零退出码保持原意, hook 放行不代表双链有效
 
 配置保留原有受保护源码范围并纳入门禁实现, 根目录源码按精确文件登记. 不通过无关 note, 空函数或 NOTE-EXEMPT 放行. 无本仓有效代码约束的记录直接退役, 有指导价值的理由先迁入存活决策, 修复入站链接, 冻结归档保持原样
 

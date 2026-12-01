@@ -26,22 +26,23 @@ frontmatter
 ## frontmatter
 
 - 字段照范文抄: `title`, `created_at`, `model`, `skill: ["hx-ai-docs"]`, `authors`, `tags`, 以及 `mdx:` 下缩进的 `format: mdx`
+- `model` 写当前实际模型在 `references/models.toml` 里的 id, 可带推理强度后缀. 表里没有就先加一个 `[[model]]` 块. 拿不准当前模型就问用户, 不写 `unknown` 占位
 - 重写已有笔记: 在原文件上改, 原有的 `hxid` 和 `created_at` 原样保留
-- 新建笔记: 不手写 `hxid`. 先跑 `python3 .agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py assign` 看计划, 只列出这一篇才加 `--write` 再跑一次. 列出别的笔记就停下问用户
+- 新建笔记: 不手写 `hxid`. 先跑 `python3 ./scripts/notes/identity/hx_docs_id.py assign` 看计划, 只列出这一篇才加 `--write` 再跑一次. 列出别的笔记就停下问用户
 
 ## 每一节怎么写
 
-五拍的写法见 `steps/2-write/impl/section.md`
+动笔前跑 `uv run .agents/skills/hx-ai-docs/scripts/writing_rules.py`, 打印的每一条都照做. 五拍的写法见 `steps/2-write/impl/section.md`
 
-- 每个自然段不超过 100 字, 不放 Markdown 表格
-- 每个机制节至少一个场景代码块, 图或组件, 组件最多一个. 组件前后各一两句把它接住
+- 代码块, 图和组件只在来源里有对应的东西时才放, 不为凑形式造示意代码. 组件每节最多一个, 前后各一两句把它接住
 - `<Red>` 或 `<Gold>` 每节最多一处, 不超过 30 字, 标读者最该带走的那句. 第 4 步的 check-kb-note 会查
-- 标题写结论, 不写 `0xNN` 编号, 不写 "介绍", "概述"
 
 ## 过关条件
 
-- 每个机制节的五拍都能指出来, 且至少有一个代码块, 图或组件
+- 每个机制节的五拍都能指出来
+- 每个代码块都能在固定版本的来源里找到出处, 每张图都对应真结构
 - 每个机制节都对上提纲里写的那条裂缝
 - 对照 `references/anti-patterns.md`, 三种病一种都没有
+- `writing_rules.py` 里标 [自查] 的几条逐条对过
 - 新建笔记已经有 `hxid`
 - 改写法分支: 用户已确认样稿

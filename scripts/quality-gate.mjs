@@ -124,12 +124,12 @@ section('hxid 身份与跨文章链接');
    * hxid 裸链接渲染后无法跳转 (前端点不动)
    * .agents/notes/implemented/bug-fix/2026-09-14-hxid-bare-links-not-navigable.md
    */
-  const r = run('uv', ['run', '.agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py', 'check']);
+  const r = run('uv', ['run', 'scripts/notes/identity/hx_docs_id.py', 'check']);
   const tail = r.out.trim().split('\n').slice(-1)[0] ?? '';
   record('hxid check (唯一 / 合法 / 链接最新)', r.code === 0 ? 'pass' : 'fail', tail);
 }
 {
-  const r = run('uv', ['run', '.agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py', 'links']);
+  const r = run('uv', ['run', 'scripts/notes/identity/hx_docs_id.py', 'links']);
   const lines = r.out.trim().split('\n');
   const summary = (lines.find((l) => l.includes('笔记')) ?? '').trim();
   const tail = (lines.slice(-1)[0] ?? '').trim();
@@ -143,7 +143,7 @@ section('tag 规范与注册表');
    * 空壳笔记「AI驱动的视频调研与知识沉淀工作流」被当成正常页面发布
    * .agents/notes/implemented/bug-fix/2026-09-14-placeholder-note-published.md
    */
-  const r = run('uv', ['run', '.agents/skills/hx-note/scripts/cli/taxonomy/hxloli_tags.py', 'check']);
+  const r = run('uv', ['run', 'scripts/notes/taxonomy/hxloli_tags.py', 'check']);
   const tail = r.out.trim().split('\n').slice(-1)[0] ?? '';
   record('tag 词表合规', r.code === 0 ? 'pass' : 'fail', tail);
 }
@@ -163,19 +163,19 @@ section('tag 规范与注册表');
   record('hxid 链接已 resolve 为可跳转形态', bare.length === 0 ? 'pass' : 'fail',
     bare.length === 0 ? '无裸 hxid: 链接'
       : bare.length + ' 条裸链接渲染后无法跳转: ' + bare.slice(0, 3).join(', ')
-        + '  ==> 运行: uv run .agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py resolve --write');
+        + '  ==> 运行: uv run scripts/notes/identity/hx_docs_id.py resolve --write');
 }
 
 {
   const rel = 'ai-docs/.hx-tags.toml';
   const before = read(rel);
-  const r = run('uv', ['run', '.agents/skills/hx-note/scripts/cli/taxonomy/hxloli_tags.py', 'generate']);
+  const r = run('uv', ['run', 'scripts/notes/taxonomy/hxloli_tags.py', 'generate']);
   const after = read(rel);
   write(rel, before); // 保持检查只读
   // generated_at 是时间戳, 不参与新鲜度比较
   const strip = (s) => s.replace(/^generated_at = ".*"$/m, 'generated_at = "<ts>"');
   if (r.code !== 0) record('tag 注册表 generated 层新鲜', 'fail', 'generate 执行失败');
-  else if (strip(before) !== strip(after)) record('tag 注册表 generated 层新鲜', 'fail', '已过期, 运行: uv run .agents/skills/hx-note/scripts/cli/taxonomy/hxloli_tags.py generate');
+  else if (strip(before) !== strip(after)) record('tag 注册表 generated 层新鲜', 'fail', '已过期, 运行: uv run scripts/notes/taxonomy/hxloli_tags.py generate');
   else record('tag 注册表 generated 层新鲜', 'pass', 'generate 无差异');
 }
 
@@ -187,7 +187,7 @@ section('中文标点归一化');
    * hx-note 的 scripts 收敛到自己的体量与文本门禁
    * .agents/notes/implemented/process/2026-10-05-hx-note-scripts-converge-to-own-gates.md
    */
-  const r = run('uv', ['run', '.agents/skills/hx-note/scripts/cli/textfmt/format_cn_punct.py', '--check', ...files]);
+  const r = run('uv', ['run', 'scripts/notes/textfmt/format_cn_punct.py', '--check', ...files]);
   const needs = r.out.split('\n').filter((l) => l.includes('needs format'))
     .map((l) => l.trim().replace(/^.*needs format:\s*/, ''));
   record('中文标点归一化 (' + files.length + ' 篇)', r.code === 0 ? 'pass' : 'fail',

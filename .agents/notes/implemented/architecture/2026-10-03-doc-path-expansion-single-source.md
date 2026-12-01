@@ -5,13 +5,13 @@ Status: implemented
 Decision-ID: doc-path-expansion-single-source
 
 - **引入于**: <short-sha>
-- **引用落点**: `.agents/skills/hx-note/scripts/lib/textpaths.py` 的 `expand_markdown()`  全仓唯一的路径展开实现
+- **引用落点**: `scripts/notes/lib/textpaths.py` 的 `expand_markdown()`  全仓唯一的路径展开实现
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/textfmt/format_cn_punct.py`
-- `.agents/skills/hx-note/scripts/cli/voice/hx_voice.py`
-- `.agents/skills/hx-note/scripts/lib/textpaths.py`
+- `scripts/notes/textfmt/format_cn_punct.py`
+- `scripts/notes/voice/hx_voice.py`
+- `scripts/notes/lib/textpaths.py`
 
 ## Problem
 

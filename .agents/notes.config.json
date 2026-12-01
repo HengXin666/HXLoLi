@@ -3,8 +3,7 @@
   "guarded": [
     ".agents/skills/hx-agent-notes",
     ".agents/skills/hx-make-skill",
-    ".agents/skills/hx-note",
-    "ai-docs/003-AI/004-\u8bb0\u5fc6/003-obsidian-second-brain/obsidian-second-brain-deck.tsx",
+    "ai-docs/003-AI/006-\u8bb0\u5fc6/003-obsidian-second-brain/obsidian-second-brain-deck.tsx",
     "docusaurus.config.ts",
     "package-lock.json",
     "package.json",

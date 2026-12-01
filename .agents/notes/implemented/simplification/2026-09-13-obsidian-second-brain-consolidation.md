@@ -10,7 +10,7 @@ Decision-ID: obsidian-second-brain-consolidation
 
 ## Code
 
-- `ai-docs/003-AI/004-记忆/003-obsidian-second-brain/obsidian-second-brain-deck.tsx`
+- `ai-docs/003-AI/006-记忆/003-obsidian-second-brain/obsidian-second-brain-deck.tsx`
 
 ## Problem
 

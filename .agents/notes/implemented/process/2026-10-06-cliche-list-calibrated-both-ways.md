@@ -5,11 +5,11 @@ Status: implemented
 Decision-ID: cliche-list-calibrated-both-ways
 
 - **引入于**: 本次改动 (待提交后回填该次提交的 sha)
-- **引用落点**: `.agents/skills/hx-note/scripts/cli/voice/voice_rules.py` 的 `CLICHE_COUNTS`、`CLICHE_ARTICLE_ONLY` 与 `cliche-article` 规则
+- **引用落点**: `scripts/notes/voice/voice_rules.py` 的 `CLICHE_COUNTS`、`CLICHE_ARTICLE_ONLY` 与 `cliche-article` 规则
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/voice/voice_rules.py`
+- `scripts/notes/voice/voice_rules.py`
 
 ## Problem
 

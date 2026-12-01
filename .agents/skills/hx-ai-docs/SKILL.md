@@ -5,7 +5,7 @@ license: MIT
 disable-model-invocation: true
 metadata:
   author: Heng_Xin
-  version: "1.3"
+  version: "1.4"
 ---
 
 # hx-ai-docs
@@ -31,11 +31,18 @@ metadata:
 
 - **只讲特色机制.** 别家也有的功能不讲, 能从核心模型推出来的细节不单独列, 功能清单, 版本比较, 安装步骤都不写
 - **数字只留承载设计决定的.** 例如 "诊断等 500 ms 再转后台" 要留, 内部重试次数不留
-- **不编.** 机制和数字都能在固定版本的来源里找到 (链接写法见第 1 步). 示意性的例子写明是示意, 拿不准的标 [不确定]
+- **不编.** 机制, 数字和代码都能在固定版本的来源里找到 (链接写法见第 1 步), 拿不准的标 [不确定]
 
 ## 参考
 
 - `references/anti-patterns.md`: 三种失败写法, 第 2 步的过关条件用它自查
+- `references/models.toml`: frontmatter `model` 的取值表, 第 2 步写, 第 4 步查
+- `scripts/writing_rules.py`: 写作规则清单, 第 2 步动笔前打印, 第 4 步的 lint 查同一份
+- `scripts/transcribe/transcribe_cli.py`: 视频音频转写入口, 第 1 步用. 同目录其余模块只被它 import
+  - `scripts/transcribe/transcribe_core.py`: 判定输入类型, 建工作目录
+  - `scripts/transcribe/transcribe_flow.py`: 按输入类型选字幕或 ASR 链路
+  - `scripts/transcribe/transcribe_media.py`: 调 yt-dlp, ffmpeg, FunASR
+  - `scripts/transcribe/transcribe_subs.py`: 把 SRT, VTT, ASS 和 ASR 输出归一成 transcript
 
 ## 文本规范
 

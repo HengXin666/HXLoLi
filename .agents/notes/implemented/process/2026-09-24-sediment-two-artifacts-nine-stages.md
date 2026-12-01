@@ -7,12 +7,11 @@ Decision-ID: sediment-two-artifacts-nine-stages
 - **引入于**: `95d9efe36e`
 - 引用落点: 现行状态机, 文风规则与原子稿侧栏过滤
 
-- 成文不强制设问式开头, 升华式结尾或事实 / 个人判断双层模板. frontmatter, hxid 引用与平台结构要求由现行 hx-note 模板和校验器维护
+- 成文不强制设问式开头, 升华式结尾或事实 / 个人判断双层模板. frontmatter, hxid 引用与平台结构要求由现行 hx-ai-docs 模板与 `scripts/notes/` 校验器维护
 
 ## Code
 
-- `.agents/skills/hx-note/scripts/cli/flow/flow_core.py`
-- `.agents/skills/hx-note/scripts/cli/voice/voice_rules.py`
+- `scripts/notes/voice/voice_rules.py`
 - `scripts/generateAiDocsSidebar.js`
 
 ## Problem

@@ -15,13 +15,17 @@ curl -sf -o /dev/null http://localhost:3000/HXLoLi/ || echo NO_SERVER
 ```bash
 node scripts/check-kb-note.mjs '<笔记目录>'
 uv run .agents/skills/hx-make-skill/scripts/prose_rules.py --check '<笔记目录>/index.md'
-python3 .agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py check
-python3 .agents/skills/hx-note/scripts/cli/identity/hx_docs_id.py links
+uv run scripts/notes/voice/hx_voice.py lint '<笔记目录>/index.md' --profile article
+grep -A3 '^id = "<model 去掉推理强度后缀>"$' .agents/skills/hx-ai-docs/references/models.toml
+python3 scripts/notes/identity/hx_docs_id.py check
+python3 scripts/notes/identity/hx_docs_id.py links
 node scripts/generateAiDocsSidebar.js
 ```
 
 - check-kb-note 退出码必须是 0
 - prose_rules 只允许两种误报, 别的都要改: 多行 JSX 组件属性里的 P4, 和 `> [!NOTE]` 这类提示块标记上的 P2
+- voice lint 的 E 和 `writing_rules.py` 打印的 [lint] 几条同源, 只允许多行 JSX 组件属性上的 long-para-hard, 别的 E 都要改
+- grep 有输出, 且这一块里没有 `legacy = true`. 没输出就是表外取值, 按第 2 步的 model 规则改
 - hxid check 退出码 0, links 必须报 `[OK]`
 - 侧边栏重建过, `sidebarsAiDocs.ts` 里能搜到这篇的目录名
 
@@ -49,5 +53,6 @@ node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' /dev/shm/h
 ## 交付
 
 - 给用户 render_check 实际打开的那个 url
-- 说清这次删了什么, 改了什么, 哪里是示意
+- 逐条对提纲里的验收, 每条说怎么验过的
+- 说清这次删了什么, 改了什么, 哪里标了 [不确定]
 - 问用户 `ai-docs/.hx-staging/<主题>/` 留着还是删
