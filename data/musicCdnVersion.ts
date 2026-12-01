@@ -1,3 +1,3 @@
 // 由 HXLoLi-Music 仓库 GitHub Actions 自动发 PR 更新
 // Tag 格式: HX-{随机6位}-{时间戳}
-export const MUSIC_CDN_TAG = 'HX-20261130172729-r6f7Fm';
+export const MUSIC_CDN_TAG = 'HX-20261201182439-Ou9EWs';
