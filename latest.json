@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T17:35:08.126Z",
+  "generatedAt": "2026-12-01T14:16:07.377Z",
   "site": "https://HengXin666.github.io/HXLoLi",
   "blog": [
     {
@@ -86,6 +86,38 @@
   ],
   "ai": [
     {
+      "title": "Home Repo 模式: 让所有 Agent 从同一个仓库出发",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E5%B7%A5%E5%85%B7%E9%93%BE/Home-Repo%E6%A8%A1%E5%BC%8F-%E8%AE%A9Agent%E4%BB%8E%E4%B8%80%E4%B8%AA%E4%BB%93%E5%BA%93%E5%87%BA%E5%8F%91/",
+      "path": "/knowledge-base/工具链/Home-Repo模式-让Agent从一个仓库出发/",
+      "date": "2026-11-30",
+      "category": "工具链",
+      "kind": "ai"
+    },
+    {
+      "title": "代码是 Agent 的第一提示词: 三层刹车和软件工厂",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/AI/%E8%AF%84%E6%B5%8B%E4%B8%8E%E9%AA%8C%E8%AF%81/%E4%BB%A3%E7%A0%81%E6%98%AFAgent%E7%9A%84%E7%AC%AC%E4%B8%80%E6%8F%90%E7%A4%BA%E8%AF%8D-%E4%B8%89%E5%B1%82%E5%88%B9%E8%BD%A6/",
+      "path": "/knowledge-base/AI/评测与验证/代码是Agent的第一提示词-三层刹车/",
+      "date": "2026-11-30",
+      "category": "AI",
+      "kind": "ai"
+    },
+    {
+      "title": "好 skill 四查: 触发, 结构, 引导, 剪枝 (对照 hx-make-skill)",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/AI/Skill/%E5%A5%BDskill%E5%9B%9B%E6%9F%A5-%E8%A7%A6%E5%8F%91%E7%BB%93%E6%9E%84%E5%BC%95%E5%AF%BC%E5%89%AA%E6%9E%9D/",
+      "path": "/knowledge-base/AI/Skill/好skill四查-触发结构引导剪枝/",
+      "date": "2026-11-30",
+      "category": "AI",
+      "kind": "ai"
+    },
+    {
+      "title": "Matt Pocock 的 skill 流程笔记: 从想法到上线",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/AI/Skill/Matt-Pocock%E7%9A%84skill%E6%B5%81%E7%A8%8B%E7%AC%94%E8%AE%B0/",
+      "path": "/knowledge-base/AI/Skill/Matt-Pocock的skill流程笔记/",
+      "date": "2026-11-30",
+      "category": "AI",
+      "kind": "ai"
+    },
+    {
       "title": "量化和高频交易: 它们在 A 股赚的是谁的钱, 散户该怎么应对",
       "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/",
       "path": "/knowledge-base/生活/理财/量化交易/",
@@ -130,38 +162,6 @@
       "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E5%A4%A7%E5%AD%A6%E7%94%9F%E7%90%86%E8%B4%A2%E8%B7%AF%E7%BA%BF/",
       "path": "/knowledge-base/生活/理财/大学生理财路线/",
       "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "理财名词词典: 场内场外, 主板创业板, ETF 和 QDII, 一次讲成人话",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E5%90%8D%E8%AF%8D%E8%AF%8D%E5%85%B8/",
-      "path": "/knowledge-base/生活/理财/名词词典/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "大陆学生怎么合规买纳指, 美股, 港股: 2026 年只剩这几扇正门",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E5%90%88%E8%A7%84%E4%B9%B0%E6%B5%B7%E5%A4%96%E8%82%A1%E7%A5%A8/",
-      "path": "/knowledge-base/生活/理财/合规买海外股票/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "A 股入门: 规则, 费用, 指数, 以及散户为什么大多亏钱",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/A%E8%82%A1%E5%85%A5%E9%97%A8/",
-      "path": "/knowledge-base/生活/理财/A股入门/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "极客湾 2026 芯片横评: 只认零售机上的能效曲线",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E8%B4%AD%E7%89%A9/%E6%89%8B%E6%9C%BA%E9%80%89%E8%B4%AD/%E8%8A%AF%E7%89%87%E6%A8%AA%E8%AF%842026/",
-      "path": "/knowledge-base/生活/购物/手机选购/芯片横评2026/",
-      "date": "2026-11-25",
       "category": "生活",
       "kind": "ai"
     }
