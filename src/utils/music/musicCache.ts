@@ -1,7 +1,7 @@
 /** 音乐的持久缓存 (Cache Storage): 解压后的歌词, 切片下载的音频与 \1img 贴图, 每个 MUSIC_CDN_TAG 一个桶 */
 import { MUSIC_CDN_TAG } from '@site/data/musicCdnVersion';
 
-/** 歌词存解压后的文本 (.gz 只是传输形态), 音频存下载得到的 Blob, 贴图存一首歌全部贴图打成的一个包 */
+/** 歌词存解压后的文本 (.gz 只是传输形态), 音频存下载得到的 Blob, 贴图存一首歌的贴图分批打成的若干个包 */
 export type MusicCacheKind = 'lyric' | 'audio' | 'image';
 
 /** 不能用 hx-music- 前缀: static/sw.js 激活时会删掉这个前缀下不归它管的缓存 */
@@ -10,7 +10,7 @@ const CACHE_NAME = `${CACHE_PREFIX}${MUSIC_CDN_TAG}`;
 /** 键只用来命名条目, 从不请求; Cache Storage 只收 http(s) 的键 */
 const KEY_ORIGIN = 'https://music-cache.hxloli.invalid';
 
-/** 每个桶的上限, 超出时按写入先后删最旧的; 一条是一整首音频, 一份歌词或一首歌的贴图 */
+/** 每个桶的上限, 超出时按写入先后删最旧的; 一条是一整首音频, 一份歌词或一首歌的一包贴图 */
 export const MUSIC_CACHE_MAX_ENTRIES = 200;
 export const MUSIC_CACHE_MAX_BYTES = 1024 * 1024 * 1024;
 const SIZE_HEADER = 'X-HX-Size';
@@ -52,8 +52,10 @@ function openCache(): Promise<Cache | null> {
   return opening;
 }
 
-function keyOf(kind: MusicCacheKind, path: string): string {
-  return `${KEY_ORIGIN}/${kind}/${encodeURIComponent(path)}`;
+/** part 用于一份资源分几条存: 键是 <资源键>/<part>, 资源键里的 / 已被编码, 不会和别的资源撞前缀 */
+function keyOf(kind: MusicCacheKind, path: string, part?: string): string {
+  const base = `${KEY_ORIGIN}/${kind}/${encodeURIComponent(path)}`;
+  return part === undefined ? base : `${base}/${encodeURIComponent(part)}`;
 }
 
 export async function readMusicCache(kind: MusicCacheKind, path: string): Promise<Blob | null> {
@@ -65,6 +67,24 @@ export async function readMusicCache(kind: MusicCacheKind, path: string): Promis
   } catch {
     return null;
   }
+}
+
+/** 一份资源的全部条目: 不分 part 的那条和各个 part, 顺序不定 */
+export async function readMusicCacheParts(kind: MusicCacheKind, path: string): Promise<Blob[]> {
+  const cache = await openCache();
+  if (!cache) return [];
+  const base = keyOf(kind, path);
+  const out: Blob[] = [];
+  try {
+    for (const key of await cache.keys()) {
+      if (key.url !== base && !key.url.startsWith(`${base}/`)) continue;
+      const hit = await cache.match(key);
+      if (hit) out.push(await hit.blob());
+    }
+  } catch {
+    /* 读到多少用多少, 其余重新下载 */
+  }
+  return out;
 }
 
 /** 按写入时间从旧到新删, 直到条数和字节数都不超上限; 最新一条总是保留 */
@@ -89,7 +109,7 @@ let trimming: Promise<void> = Promise.resolve();
 let lastStored = 0;
 
 /** 尽力而为: 配额满或无痕窗口写不进, 代价只是下次重新下载 */
-export async function writeMusicCache(kind: MusicCacheKind, path: string, blob: Blob): Promise<void> {
+export async function writeMusicCache(kind: MusicCacheKind, path: string, blob: Blob, part?: string): Promise<void> {
   const cache = await openCache();
   if (!cache) return;
   try {
@@ -99,7 +119,7 @@ export async function writeMusicCache(kind: MusicCacheKind, path: string, blob: 
       [SIZE_HEADER]: String(blob.size),
       [STORED_HEADER]: String(lastStored),
     };
-    await cache.put(keyOf(kind, path), new Response(blob, { headers }));
+    await cache.put(keyOf(kind, path, part), new Response(blob, { headers }));
   } catch {
     return;
   }
