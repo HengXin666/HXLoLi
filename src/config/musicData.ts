@@ -72,6 +72,8 @@ export interface MusicTrackDetail {
     assImages?: string[];
     /** ASS \\1img 图片的 base64 数据, key=相对路径, value=data URI (可选, 供 SubtitlesOctopus 虚拟 FS 使用) */
     assImageData?: Record<string, string>;
+    /** 没内联的贴图在 ASS 里被用到的时间段 [开始秒, 结束秒], 按开始排序; 播放器按离播放位置的远近决定下载顺序 (可选) */
+    assImageUses?: Record<string, [number, number][]>;
     /** ASS \\1img 图片事件列表 (libass 不支持 \\1img, 需要前端自行叠加渲染) */
     assImageEvents?: Array<{
         /** 事件开始时间 (秒) */
