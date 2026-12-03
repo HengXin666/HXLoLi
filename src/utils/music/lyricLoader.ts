@@ -1,6 +1,6 @@
 /** 歌词下载: 从音乐 CDN 取预压缩的 .gz, 浏览器里解压, 结果存进音乐缓存 */
 import type { DownloadProgress } from 'hx-cdn-forge';
-import { reqMusicByCDN, toMusicCdnUrl } from '@site/src/utils/cdn/linkJsDelivr';
+import { fetchMusic, reqMusicByCDN } from '@site/src/utils/cdn/linkJsDelivr';
 import { readMusicCache, writeMusicCache } from './musicCache';
 
 /** 已传输的比例, 0 到 1 */
@@ -15,12 +15,12 @@ interface GzipLyric {
 const SIDECAR_ATTEMPTS = 3;
 const SIDECAR_RETRY_MS = 800;
 
-async function fetchSidecar(url: string): Promise<string | null> {
+async function fetchSidecar(path: string): Promise<string | null> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < SIDECAR_ATTEMPTS; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, SIDECAR_RETRY_MS * attempt));
     try {
-      const resp = await fetch(url, { mode: 'cors' });
+      const resp = await fetchMusic(path);
       if (resp.status === 404) return null;
       if (resp.ok) return await resp.text();
       lastErr = new Error(`HTTP ${resp.status}`);
@@ -28,7 +28,7 @@ async function fetchSidecar(url: string): Promise<string | null> {
       lastErr = err;
     }
   }
-  throw new Error(`info-zip.yaml 下载失败: ${url}: ${String(lastErr)}`);
+  throw new Error(`info-zip.yaml 下载失败: ${path}: ${String(lastErr)}`);
 }
 
 /**
@@ -38,7 +38,7 @@ async function fetchSidecar(url: string): Promise<string | null> {
 async function findGzip(assPath: string): Promise<GzipLyric | null> {
   if (!assPath.startsWith('/static/') || typeof DecompressionStream === 'undefined') return null;
   const dir = `/static/cdn/gzip/${assPath.slice('/static/'.length)}`;
-  const yaml = await fetchSidecar(toMusicCdnUrl(`${dir}/info-zip.yaml`));
+  const yaml = await fetchSidecar(`${dir}/info-zip.yaml`);
   if (yaml === null) return null;
   const { parseInfoZipYaml } = require('hx-cdn-forge') as typeof import('hx-cdn-forge');
   const info = parseInfoZipYaml(yaml);

@@ -464,6 +464,23 @@ export function toMusicCdnUrl(relativePath: string): string {
   return `${MUSIC_CF_ORIGIN}${p}${cfWorkerQueryMap['HXLoLi-Music']}`;
 }
 
+/** 音乐的备用节点: jsDelivr 只托管得了音乐库的一部分文件, 其余回 403, 所以只在 CF 出错时用 */
+function toMusicBackupUrl(relativePath: string): string {
+  return directUrl(GITHUB_CONFIG.USER, 'HXLoLi-Music', MUSIC_CDN_TAG, relativePath);
+}
+
+/** GET 一个音乐库文件. CF 网络出错或回 5xx 时改从 jsDelivr 取; 404 等其它状态原样交给调用方 */
+export async function fetchMusic(relativePath: string): Promise<Response> {
+  try {
+    const resp = await fetch(toMusicCdnUrl(relativePath), { mode: 'cors' });
+    if (resp.status < 500) return resp;
+    console.warn(`[CDN] CF 回 HTTP ${resp.status}, 改走 jsDelivr: ${relativePath}`);
+  } catch (err) {
+    console.warn(`[CDN] CF 请求失败, 改走 jsDelivr: ${relativePath}`, err);
+  }
+  return fetch(toMusicBackupUrl(relativePath), { mode: 'cors' });
+}
+
 // ============================================================
 // 大文件透明请求
 // ============================================================
@@ -471,7 +488,37 @@ export function toMusicCdnUrl(relativePath: string): string {
 export type { DownloadProgress, DownloadResult } from 'hx-cdn-forge';
 
 /**
- * 音乐库文件下载: 有预切片 (info.yaml) 时切片并行, 否则整文件 GET.
+ * 引擎在 CF 上失败时整文件从 jsDelivr 取一次. 引擎对 4xx 抛 "HTTP 4xx", 文件不存在不换节点;
+ * 网络错误, 超时, 5xx 和切片失败都换.
+ */
+async function withMusicBackup(
+  path: string,
+  viaCf: () => Promise<import('hx-cdn-forge').DownloadResult>,
+): Promise<import('hx-cdn-forge').DownloadResult> {
+  try {
+    return await viaCf();
+  } catch (cfErr) {
+    if (/^HTTP 4\d\d/.test(String((cfErr as Error)?.message))) throw cfErr;
+    console.warn(`[CDN] CF 下载失败, 改走 jsDelivr: ${path}`, cfErr);
+    const t0 = performance.now();
+    const resp = await fetch(toMusicBackupUrl(path), { mode: 'cors' });
+    if (!resp.ok) throw new Error(`CF: ${String(cfErr)}; jsDelivr: HTTP ${resp.status}`);
+    const blob = await resp.blob();
+    return {
+      blob,
+      arrayBuffer: () => blob.arrayBuffer(),
+      totalSize: blob.size,
+      totalTime: performance.now() - t0,
+      contentType: resp.headers.get('Content-Type') ?? blob.type,
+      usedSplitMode: false,
+      usedParallelMode: false,
+      nodeContributions: new Map([['jsdelivr', { bytes: blob.size, chunks: 1, avgSpeed: 0 }]]),
+    };
+  }
+}
+
+/**
+ * 音乐库文件下载: 有预切片 (info.yaml) 时切片并行, 否则整文件 GET; CF 失败时走 jsDelivr.
  * 适用于歌词 .gz, 音频, 字体等各类文件
  */
 export async function reqMusicByCDN(
@@ -480,11 +527,11 @@ export async function reqMusicByCDN(
 ) {
   await ensureInit();
   if (!musicEngine) throw new Error('musicEngine not available');
-  return musicEngine.reqByCDNAuto(path, onProgress);
+  return withMusicBackup(path, () => musicEngine.reqByCDNAuto(path, onProgress));
 }
 
 /**
- * 多 CDN 竞速下载 — 同一文件从所有节点并发请求, 最快的赢
+ * 多 CDN 竞速下载 — 同一文件从所有节点并发请求, 最快的赢; 音乐引擎只有 CF 一个节点, 等于整文件 GET.
  * 适用于字体等较小非切片文件
  */
 export async function reqMusicRace(
@@ -492,7 +539,7 @@ export async function reqMusicRace(
 ): Promise<import('hx-cdn-forge').DownloadResult> {
   await ensureInit();
   if (!musicEngine) throw new Error('musicEngine not available');
-  return musicEngine.reqByCDNRace(path);
+  return withMusicBackup(path, () => musicEngine.reqByCDNRace(path));
 }
 
 export async function reqAnimeByCDN(

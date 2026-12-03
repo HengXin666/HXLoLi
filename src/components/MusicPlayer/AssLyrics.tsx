@@ -20,6 +20,7 @@
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import type { MusicTrackDetail } from '@site/src/config/musicData';
 import { toMusicLocalUrl, reqMusicByCDN, reqMusicRace } from '@site/src/utils/cdn/linkJsDelivr';
+import { loadAssImages } from '@site/src/utils/music/assImageLoader';
 import { loadLyricText } from '@site/src/utils/music/lyricLoader';
 import { loadTrackDetail, pickLyric, shouldUseLocal } from '@site/src/utils/music/musicDataLoader';
 import { useMusicStore } from '@site/src/utils/music/musicStore';
@@ -714,6 +715,10 @@ export default function AssLyrics(): React.ReactElement | null {
         const fallbackJobs = fallbackFonts.map((f) => primaryDone.then(() => fetchFontRetry(f)).then((buf) => ({ f, buf })));
         if (fontItems.length) console.log(`[JSO] 开始后台加载 ${fontItems.length} 个字体 (专用 ${primaryFonts.length}, 兜底 ${fallbackFonts.length})`);
 
+        // ── \1img 贴图: 与字体同时开始取. 内联的直接解码, 没内联的按 ASS 目录从音乐 CDN 取 (贴图多的歌不内联) ──
+        const imageJob = loadAssImages(trackDetail, lyric.assRelativePath, useLocal, () => disposed)
+          .catch((err) => { console.error('[JSO] 贴图加载失败', err); return { files: [], missing: [] }; });
+
         // 加载 ASS 字幕内容 — 通过 ForgeEngine 切片并行下载 (最高优先级)
         console.log('[JSO] 正在加载 ASS 文件...');
         let subContent: string;
@@ -772,30 +777,16 @@ export default function AssLyrics(): React.ReactElement | null {
           onReady: () => {
             console.log('[JSO] Worker 就绪 ✅ (使用内置字体, 字体后台加载中...)');
 
-            // 写入图片到 Worker FS
-            let hasImages = false;
-            if (trackDetail?.assImageData) {
-              for (const [filePath, dataUri] of Object.entries(trackDetail.assImageData)) {
-                try {
-                  const base64 = dataUri.split(',')[1];
-                  const binary = atob(base64);
-                  const data = new Uint8Array(binary.length);
-                  for (let i = 0; i < binary.length; i++) {
-                    data[i] = binary.charCodeAt(i);
-                  }
-                  jso.writeFile(filePath, data);
-                  hasImages = true;
-                  console.log(`[JSO] 写入图片到 Worker FS: ${filePath} (${data.length} bytes)`);
-                } catch (imgErr) {
-                  console.error(`[JSO] 图片写入失败: ${filePath}`, imgErr);
-                }
+            // 贴图写进 Worker 虚拟 FS 后要 setTrack 重载, libass 才会去找图
+            void imageJob.then(({ files, missing }) => {
+              if (disposed) return;
+              for (const f of files) jso.writeFile(f.path, f.data);
+              if (missing.length) console.warn(`[JSO] 贴图缺 ${missing.length} 张:`, missing);
+              if (files.length && subContent) {
+                console.log(`[JSO] 贴图已写入 ${files.length} 张, 重新加载 track 以使 \\1img 生效`);
+                jso.setTrack(subContent);
               }
-            }
-
-            if (hasImages && subContent) {
-              console.log('[JSO] 图片已写入, 重新加载 track 以使 \\1img 生效...');
-              jso.setTrack(subContent);
-            }
+            });
 
             jso.resize(pixelW, pixelH);
 

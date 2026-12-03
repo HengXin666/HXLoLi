@@ -25,12 +25,13 @@ Decision-ID: music-player-v2
 - 播放列表条目可带 `audioWebUrl` (音乐库以后为大无损文件生成的网页版)。有它时默认播它, 面板上的 "无损" 开关改播原文件 (`reload` 命令保持进度)。
 - 切片下载的音频存进 `src/utils/music/musicCache.ts` (Cache Storage, 每个 `MUSIC_CDN_TAG` 一个桶, 只删时间戳比当前 tag 旧的桶; 每桶至多 200 条且 1GiB, 超出按写入先后删最旧的), 切回来直接读; 同一首重新加载 (单曲循环下的上一首/下一首, `reload`) 且 Blob URL 还在时直接复用, 不回收不重下. 直链播放的音频靠 HTTP 缓存.
 - 歌词由 `src/utils/music/lyricLoader.ts` 下载: 读 `static/cdn/gzip/<路径>/info-zip.yaml`, 用 `reqMusicByCDN` 下 `.gz` (音乐库给 .gz 切了 1MB 的片时并行下载, 下完的片留在 HTTP 缓存, 中断后只补缺的), `DecompressionStream` 解压并按 `totalSize` 校验, 文本存进 musicCache; 只有 info-zip.yaml 返回 404 或浏览器不支持解压时才下原 .ass, 其它失败重试 3 次后报错 (大歌词在 CF 上没有原 .ass). 引擎下原 .ass 失败时直接 GET 歌词 URL, 同样报进度并写缓存. 歌词悬浮窗中央显示下载百分比 (`AssLyrics.module.css`, 只用 `--hx-*` / `--ifm-*` 令牌).
+- `\1img` 贴图由 `src/utils/music/assImageLoader.ts` 取: 详细配置里内联的 `assImageData` 直接解码; 音乐库在一首歌的贴图合计超过 2MB 时不内联, 只给 `assImages` 路径 (音乐库 `ass-images-by-url` 记录), 这里按 ASS 所在目录拼成 `/static/...` 用 `fetchMusic` 取 (同时最多 6 张, 逐张独立, 缺的打一条警告), 全部取到后打成一条存进 musicCache, 重播直接读. 拿到详细配置就开始取, 与 ASS 和字体并行; `AssLyrics.tsx` 在 Worker 就绪后把贴图写进虚拟 FS, 再 `setTrack` 重载一次. 例: 華鳥風月的 95 张贴图原始 25.5MB, 内联成 base64 后详细配置有 35.7MB, 超过 CF 静态资源的 25MB 上限, 字体和贴图会一起失效.
 - 歌词悬浮窗锁定时右上角显示一个不挡点击的 `FaLock` 角标; 解锁在播放器面板的锁按钮.
 - 多份歌词: `MusicTrack.lyrics: [{ key, label, assUrl, detailId? }]`。旧数据只有 `assUrl` 时派生一份 `default`。选择按歌存 localStorage (`hxloli-music-lyric`), 各 Tab 通过 storage 事件同步。`AssLyrics` 用 `pickLyric` 取当前歌词, 详细配置读 `static/info/<detailId 或歌曲 id>.json`。
 - 状态额外存 `trackId`, 恢复时先按 id 找。
 - Media Session: 锁屏, 耳机按键和键盘媒体键能播放, 暂停, 切歌和拖进度。
 - 面板: 64px 封面, 歌名和 "歌手 · 番剧" 自动滚动, 格式标签和加载状态; 自绘拖动条 (已缓冲段, 悬停时间提示, 拖动时只改本地值松手再跳); 歌词分段选择; 音量; 播放列表加搜索, 正在播放的一行显示跳动小条, 打开时滚到当前歌。全部颜色走 `--ifm-*` 令牌, 亮色下文字用压暗的粉。
-- `static/sw.js` 的音乐规则只匹配 jsDelivr 的 `HXLoLi-Music@<tag>` URL, 音乐只走 CF (见 music-cf-worker-quota 记录) 后不生效: 歌词和切片音频由 musicCache 缓存, 字体, 封面, 详细配置和直链音频靠 HTTP 缓存 (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
+- `static/sw.js` 不碰音乐: 歌词, 切片音频和贴图由 musicCache 缓存, 字体, 封面, 详细配置和直链音频靠 HTTP 缓存 (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
 
 验证: tsc 对改动文件无报错; 面板用 esbuild 单独打包, 在用户机器的 headless chromium 截图看过亮暗两套和分片下载状态。
 
@@ -41,6 +42,9 @@ Decision-ID: music-player-v2
 - 歌词继续让 hx-cdn-forge 的 `enablePreCompression` 处理 .gz: 它对 .gz 只会走 Range 分段, CF 静态资源不认 Range, 而且拿不到切片和进度.
 - 缓存放 IndexedDB: 能存 Blob, 但 Cache Storage 按桶整删旧 tag 更简单, 也不用建表.
 - 用 MediaSource 流式播放切片: FLAC 原始流在 MSE 里支持不一, 收益要等音乐库出网页版才明显。
+- 贴图多的歌什么都不做 (继续内联): 点兔这类小歌一直正常, 但贴图多的 kfx 成品会让整份详细配置超过 CDN 单文件上限.
+- 贴图复用切片方案, 在音乐库把详细配置 JSON 切片: 每次播放仍要下 35MB 再解码 base64, 比按需取原图慢.
+- 贴图每张一条缓存: 一首歌上百张会挤掉按条数封顶的音乐缓存里的音频和歌词.
 - 多份歌词用单独的 playlist 条目: 同一首歌会在列表里出现多次, 播放进度和收藏都要拆开。
 
 ## Consequences

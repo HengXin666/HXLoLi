@@ -39,5 +39,5 @@ Decision-ID: image-cache-sw
 
 - 新增或替换立绘后要重跑 `bash scripts/catgirl-webp.sh`, 否则页面请求的 WebP 不存在, 立绘不显示。
 - 数据仓库若替换某部番的海报但文件名不变, 最多 30 天后才在已缓存的浏览器上更新。
-- 改 `sw.js` 的缓存规则时把 `VERSION` 加一, 旧桶在 activate 时清掉。
+- `sw.js` 某个桶的键或内容格式变了时把 `VERSION` 加一, 旧桶在 activate 时清掉。只删规则不用加, 不在 `KEEP` 里的 `hx-img-*` / `hx-music-*` 桶 activate 时照样清掉, 加一反而会清空海报缓存。
 - 海报本身仍是 700 px 左右的原图。要再省流量, 得在数据仓库生成缩略图, 那是跨仓库改动。

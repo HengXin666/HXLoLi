@@ -404,8 +404,8 @@ export const useMusicStore = create<MusicStore>((set, get) => {
 
     /**
      * 加载并播放指定曲目 (仅 Leader 调用).
-     * 先播直链 (有网页版且没开无损时播网页版); 直链失败 (jsDelivr 对 20MB 以上文件回 403) 时
-     * 走 reqMusicByCDN 切片下载, 得到 Blob 再播, Blob 存进音乐缓存; 同一首的 Blob URL 还在时直接复用.
+     * 先播直链 (有网页版且没开无损时播网页版); 直链失败 (CF 上没有 25MB 以上的原文件, 或 CF 出错) 时
+     * 走 reqMusicByCDN 切片下载 (CF 出错时它整文件改走 jsDelivr), 得到 Blob 再播, Blob 存进音乐缓存; 同一首的 Blob URL 还在时直接复用.
      * 每次调用带 token, 连切时旧的回调全部作废.
      * .agents/notes/implemented/feature/2026-11-24-music-player-v2.md
      */

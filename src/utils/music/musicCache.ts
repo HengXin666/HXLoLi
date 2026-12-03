@@ -1,8 +1,8 @@
-/** 音乐的持久缓存 (Cache Storage): 解压后的歌词与切片下载的音频, 每个 MUSIC_CDN_TAG 一个桶 */
+/** 音乐的持久缓存 (Cache Storage): 解压后的歌词, 切片下载的音频与 \1img 贴图, 每个 MUSIC_CDN_TAG 一个桶 */
 import { MUSIC_CDN_TAG } from '@site/data/musicCdnVersion';
 
-/** 歌词存解压后的文本 (.gz 只是传输形态), 音频存下载得到的 Blob */
-export type MusicCacheKind = 'lyric' | 'audio';
+/** 歌词存解压后的文本 (.gz 只是传输形态), 音频存下载得到的 Blob, 贴图存一首歌全部贴图打成的一个包 */
+export type MusicCacheKind = 'lyric' | 'audio' | 'image';
 
 /** 不能用 hx-music- 前缀: static/sw.js 激活时会删掉这个前缀下不归它管的缓存 */
 const CACHE_PREFIX = 'hxloli-music-cache-';
@@ -10,7 +10,7 @@ const CACHE_NAME = `${CACHE_PREFIX}${MUSIC_CDN_TAG}`;
 /** 键只用来命名条目, 从不请求; Cache Storage 只收 http(s) 的键 */
 const KEY_ORIGIN = 'https://music-cache.hxloli.invalid';
 
-/** 每个桶的上限, 超出时按写入先后删最旧的; 一条是一整首音频或一份歌词 */
+/** 每个桶的上限, 超出时按写入先后删最旧的; 一条是一整首音频, 一份歌词或一首歌的贴图 */
 export const MUSIC_CACHE_MAX_ENTRIES = 200;
 export const MUSIC_CACHE_MAX_BYTES = 1024 * 1024 * 1024;
 const SIZE_HEADER = 'X-HX-Size';
