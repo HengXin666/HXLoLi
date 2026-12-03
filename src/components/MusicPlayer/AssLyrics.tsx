@@ -732,22 +732,15 @@ export default function AssLyrics(): React.ReactElement | null {
             const relativePath = lyric.assRelativePath ?? lyric.assUrl;
             console.log('[JSO] loadLyricText ASS:', relativePath);
             const t0 = performance.now();
-            try {
-              setLyricPercent(0);
-              subContent = await loadLyricText(relativePath, (r) => {
+            setLyricPercent(0);
+            subContent = await loadLyricText(
+              relativePath,
+              (r) => {
                 if (!disposed) setLyricPercent(Math.round(r * 100));
-              });
-              console.log(`[JSO] ASS 加载完成: ${subContent.length} 字符, 耗时: ${(performance.now() - t0).toFixed(0)}ms`);
-            } catch (rangeErr) {
-              console.warn('[JSO] loadLyricText 失败, fallback 到直接 fetch:', rangeErr);
-              const cdnUrl = lyric.assUrl;
-              const fetchUrl = cdnUrl.startsWith('http') ? cdnUrl : safeUrl(cdnUrl);
-              console.log('[JSO] 直接 fetch ASS:', fetchUrl);
-              const resp = await fetch(safeUrl(fetchUrl), { mode: 'cors' });
-              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-              subContent = await resp.text();
-              console.log(`[JSO] ASS fallback 加载完成: ${subContent.length} 字符`);
-            }
+              },
+              safeUrl(lyric.assUrl),
+            );
+            console.log(`[JSO] ASS 加载完成: ${subContent.length} 字符, 耗时: ${(performance.now() - t0).toFixed(0)}ms`);
           }
         } catch (fetchErr) {
           console.error('[JSO] ASS 文件加载失败:', fetchErr);

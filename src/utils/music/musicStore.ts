@@ -461,6 +461,7 @@ export const useMusicStore = create<MusicStore>((set, get) => {
         };
 
         const downloadAudio = async (path: string): Promise<Blob> => {
+            set({ audioStatus: 'downloading', downloadProgress: 0 });
             const res = await reqMusicByCDN(path, (p) => {
                 if (stale()) return;
                 const pct = p.total > 0 ? p.loaded / p.total : p.percentage / 100;
@@ -472,10 +473,11 @@ export const useMusicStore = create<MusicStore>((set, get) => {
         };
 
         const downloadSplit = async (): Promise<void> => {
-            set({ audioStatus: 'downloading', downloadProgress: 0 });
             try {
                 const path = track.audioRelativePath!;
-                const blob = (await readMusicCache('audio', path)) ?? (await downloadAudio(path));
+                const cached = await readMusicCache('audio', path);
+                if (stale()) return;
+                const blob = cached ?? (await downloadAudio(path));
                 if (stale()) return;
                 const url = URL.createObjectURL(blob);
                 objectUrl = url;
