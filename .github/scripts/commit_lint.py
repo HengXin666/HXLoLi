@@ -72,6 +72,7 @@ class Convention:
     baseline: str = ""
     pr_commits: str = "warn"
     skip_bot_commits: bool = True
+    bot_prefixes: tuple[str, ...] = ()
 
 
 @dataclass
@@ -115,6 +116,7 @@ def parse_convention(text: str) -> Convention:
         baseline=str(data.get("baseline") or ""),
         pr_commits=pr_commits,
         skip_bot_commits=str(data.get("skip_bot_commits", "true")).lower() != "false",
+        bot_prefixes=tuple(data["bot_prefixes"]) if isinstance(data.get("bot_prefixes"), list) else (),
     )
 
 
@@ -172,7 +174,7 @@ def detect_style(headers: list[str], min_share: float = 0.3, min_count: int = 1)
 def validate(header: str, convention: Convention) -> list[str]:
     if not header.strip():
         return ["提交信息为空"]
-    if is_ignored(header):
+    if is_ignored(header) or header.startswith(convention.bot_prefixes):
         return []
     pattern = CONVENTIONAL if convention.style == "conventional" else BRACKET
     match = pattern.match(header)
