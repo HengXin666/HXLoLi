@@ -31,7 +31,7 @@ Decision-ID: music-player-v2
 - 状态额外存 `trackId`, 恢复时先按 id 找。
 - Media Session: 锁屏, 耳机按键和键盘媒体键能播放, 暂停, 切歌和拖进度。
 - 面板: 64px 封面, 歌名和 "歌手 · 番剧" 自动滚动, 格式标签和加载状态; 自绘拖动条 (已缓冲段, 悬停时间提示, 拖动时只改本地值松手再跳); 歌词分段选择; 音量; 播放列表加搜索, 正在播放的一行显示跳动小条, 打开时滚到当前歌。全部颜色走 `--ifm-*` 令牌, 亮色下文字用压暗的粉。
-- `static/sw.js` 不碰音乐: 歌词, 切片音频和贴图由 musicCache 缓存, 字体, 封面, 详细配置和直链音频靠 HTTP 缓存 (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
+- `static/sw.js` 不拦截音乐请求, 只在 activate 时清掉不再使用的 `hx-music-*` 桶: 歌词, 切片音频和贴图由 musicCache 缓存, 字体, 封面, 详细配置和直链音频靠 HTTP 缓存 (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
 
 验证: tsc 对改动文件无报错; 面板用 esbuild 单独打包, 在用户机器的 headless chromium 截图看过亮暗两套和分片下载状态。
 

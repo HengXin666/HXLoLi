@@ -469,14 +469,21 @@ function toMusicBackupUrl(relativePath: string): string {
   return directUrl(GITHUB_CONFIG.USER, 'HXLoLi-Music', MUSIC_CDN_TAG, relativePath);
 }
 
-/** GET 一个音乐库文件. CF 网络出错或回 5xx 时改从 jsDelivr 取; 404 等其它状态原样交给调用方 */
+/** CF 迟迟不回响应头时放弃, 改走 jsDelivr; 只限到响应头为止, 不限正文下载 */
+const MUSIC_CF_HEADERS_TIMEOUT_MS = 10000;
+
+/** GET 一个音乐库文件. CF 网络出错, 超时或回 5xx 时改从 jsDelivr 取; 404 等其它状态原样交给调用方 */
 export async function fetchMusic(relativePath: string): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), MUSIC_CF_HEADERS_TIMEOUT_MS);
   try {
-    const resp = await fetch(toMusicCdnUrl(relativePath), { mode: 'cors' });
+    const resp = await fetch(toMusicCdnUrl(relativePath), { mode: 'cors', signal: ctrl.signal });
     if (resp.status < 500) return resp;
     console.warn(`[CDN] CF 回 HTTP ${resp.status}, 改走 jsDelivr: ${relativePath}`);
   } catch (err) {
     console.warn(`[CDN] CF 请求失败, 改走 jsDelivr: ${relativePath}`, err);
+  } finally {
+    clearTimeout(timer);
   }
   return fetch(toMusicBackupUrl(relativePath), { mode: 'cors' });
 }
