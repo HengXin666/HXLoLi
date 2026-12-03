@@ -5,7 +5,7 @@
  * 本地开发时优先从本地文件服务器 (serve.py) 加载, 自动 fallback 到 CDN
  */
 import type { MusicLyric, MusicTrack, MusicTrackDetail } from '@site/src/config/musicData';
-import { isLocalDev, LOCAL_MUSIC_SERVER, toMusicCdnUrl, toMusicLocalUrl } from '@site/src/utils/cdn/linkJsDelivr';
+import { fetchMusic, isLocalDev, LOCAL_MUSIC_SERVER, toMusicCdnUrl, toMusicLocalUrl } from '@site/src/utils/cdn/linkJsDelivr';
 
 let cachedPlaylist: MusicTrack[] | null = null;
 let loadingPromise: Promise<MusicTrack[]> | null = null;
@@ -102,11 +102,7 @@ export function loadPlaylist(): Promise<MusicTrack[]> {
     loadingPromise = (async () => {
         const useLocal = await shouldUseLocal();
 
-        const url = useLocal
-            ? toMusicLocalUrl('/playlist.json')
-            : toMusicCdnUrl('/playlist.json');
-
-        const resp = await fetch(url);
+        const resp = useLocal ? await fetch(toMusicLocalUrl('/playlist.json')) : await fetchMusic('/playlist.json');
         if (!resp.ok) throw new Error(`加载播放列表失败: ${resp.statusText}`);
         const data: MusicTrack[] = await resp.json();
 
@@ -145,12 +141,10 @@ export async function loadTrackDetail(trackId: string): Promise<MusicTrackDetail
     if (cached) return cached;
 
     const useLocal = await shouldUseLocal();
-    const url = useLocal
-        ? toMusicLocalUrl(`/static/info/${trackId}.json`)
-        : toMusicCdnUrl(`/static/info/${trackId}.json`);
+    const path = `/static/info/${trackId}.json`;
 
     try {
-        const resp = await fetch(url);
+        const resp = useLocal ? await fetch(toMusicLocalUrl(path)) : await fetchMusic(path);
         if (!resp.ok) {
             // 404 表示该歌曲没有详细配置 (纯音频无 ASS), 不是错误
             if (resp.status === 404) {

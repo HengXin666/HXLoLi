@@ -5,21 +5,14 @@
  *    URL 里带 CDN tag 且 CDN 节点会自动切换, 同一张图换 tag / 换节点就是新 URL, HTTP 缓存全部失效.
  *    这里按 "data/ 之后的路径" 做缓存键, 与节点和 tag 无关; 缓存优先, 30 天后重新拉.
  * 2. 立绘: 同源 /img/catgirl/ 下的图片. 先给缓存, 后台再拉一次更新 (stale-while-revalidate).
- * 3. 音乐库 HXLoLi-Music@<tag>/static/... (不带 Range 的整文件请求):
- *    字体和封面按路径缓存 (与 tag 无关, 30 天); 歌词 / 详细配置 / 切片按 "tag + 路径" 缓存 (同 tag 内容不变).
- *    带 Range 的请求 (音频流, 分段下载) 不碰, 交给浏览器.
+ * 音乐不经这里, 由 src/utils/music/musicCache.ts 和 HTTP 缓存负责; 不再使用的 hx-music-* 桶在 activate 时清掉.
  *
- * 改这个文件后把 VERSION 加一, 旧缓存会在 activate 时清掉.
+ * 某个桶的键或内容格式变了时把 VERSION 加一, 旧桶会在 activate 时清掉.
  */
 const VERSION = 1;
 const ANIME_CACHE = `hx-img-anime-v${VERSION}`;
 const NEKO_CACHE = `hx-img-neko-v${VERSION}`;
-const MUSIC_CACHE = `hx-music-v${VERSION}`;
-const KEEP = new Set([ANIME_CACHE, NEKO_CACHE, MUSIC_CACHE]);
-const MUSIC_MAX_ENTRIES = 800;
-const MUSIC_RE = /\/HXLoLi-Music@([^/]+)\/(static\/[^?#]+)$/;
-const MUSIC_STABLE_RE = /\.(?:ttf|otf|ttc|woff2?|jpe?g|png|webp|avif)$/i;
-const MUSIC_SKIP_RE = /\.(?:mp3|flac|m4a|aac|ogg|opus|wav|webm)$/i;
+const KEEP = new Set([ANIME_CACHE, NEKO_CACHE]);
 const ANIME_MAX_ENTRIES = 2000;
 const ANIME_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
 const ANIME_RE = /\/HXLoLi-ANiMe@[^/]+\/(data\/(?:anime|kyara)\/[^?#]+\.(?:jpe?g|png|webp|avif|gif))$/i;
@@ -43,16 +36,6 @@ self.addEventListener('fetch', (event) => {
     const anime = url.pathname.match(ANIME_RE);
     if (anime) {
         event.respondWith(animeImage(req, anime[1]));
-        return;
-    }
-    const music = url.pathname.match(MUSIC_RE);
-    // 带查询串的 (测速, 防缓存探测) 不碰
-    if (music && !url.search && !req.headers.has('range')) {
-        const path = decodeURIComponent(music[2]);
-        if (MUSIC_SKIP_RE.test(path)) return;
-        const stable = MUSIC_STABLE_RE.test(path);
-        const key = stable ? `music/${path}` : `music@${music[1]}/${path}`;
-        event.respondWith(cacheFirst(req, MUSIC_CACHE, key, stable ? ANIME_MAX_AGE_MS : Infinity, MUSIC_MAX_ENTRIES));
         return;
     }
     if (url.origin === self.location.origin && NEKO_RE.test(url.pathname)) {
