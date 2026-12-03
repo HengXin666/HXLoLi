@@ -23,12 +23,16 @@ HXLoLi-Music (以及 HXLoLi-ANiMe) 的部署 workflow 用 heredoc 生成的 `wra
 ## Decision
 
 - 本仓库: 测速对 CF Worker 节点改打真实存在的 `/playlist.json` (HEAD), 不再打 `/` (`probeUrl`).
+- 音乐只走 CF 静态资源 (`musicEngine` 的节点表只有 CF 一个): jsDelivr 对整个 HXLoLi-Music 包回 403 "Package size exceeded the configured limit of 50 MB", 每个节点随机拒掉一部分文件 (2026-12-03 实测 cdn.jsdelivr 57 个文件里 15 个), 而 no-cors 测速看不到 403, 会选中 jsDelivr. 面板测速改用单独的 `probeEngine` (节点全集, 只测不下), 选中的节点只同步给 main 和 anime 引擎.
+- CF 节点 `supportsRange: false`, 不开 turbo 与预压缩: Workers 静态资源忽略 Range 总是 200 整文件, hx-cdn-forge 的 Range 下载遇到 200 会把节点拉黑. 大文件走 `static/cdn/all` 的切片, 每片一次整文件 GET. 请求不带会触发预检的头 (CF 部署后对 OPTIONS 回 405).
+- CF 音乐 URL 追加 `?v=<MUSIC_CDN_TAG>`: CF 忽略查询串, 音乐库给 `/static/*` 配了 `Cache-Control: public, max-age=604800`, 换 tag 后 URL 变化, 旧缓存自然失效.
 - 子仓库 (不在本工作区, 需要在 HXLoLi-Music 与 HXLoLi-ANiMe 的 `deploy-cf-worker.yaml` 里改): 去掉 `run_worker_first = true`, CORS 头改由静态资源的 `_headers` 文件提供 (`/*` 加 `Access-Control-Allow-Origin: *` 与 `Access-Control-Expose-Headers`). 脚本保留, 只兜底 OPTIONS 预检和未命中的路径.
 
 ## Alternatives considered
 
 - **什么都不做 / 复用现有。** 最强理由是现在功能正常. 但每个音频分段都计一次 Workers 请求, 额度随播放量线性消耗, 否决.
 - **从节点表里删掉 CF Worker 节点, 只用 jsDelivr**: 不再消耗额度, 但国内访问失去最快的直连节点. 否决.
+- **音乐继续让 jsDelivr 参与, 只在 403 时换 CF**: 最强理由是保留多节点. 但 403 是按文件随机的, 每个文件都要先失败一次, 测速也分辨不出, 否决.
 - **删掉 Worker 脚本, 纯静态资源部署**: 匹配的文件同样免费, 但 OPTIONS 预检没有人处理; 目前的请求都是简单请求 (Range 是安全列表头), 风险不大, 但保留脚本兜底更稳.
 
 ## Consequences
@@ -36,3 +40,5 @@ HXLoLi-Music (以及 HXLoLi-ANiMe) 的部署 workflow 用 heredoc 生成的 `wra
 - 子仓库改完之后, 命中文件的请求 (音频, 歌词, 封面, 番剧图片) 不再执行脚本, 不计额度; 只有 404 与 OPTIONS 仍计.
 - `_headers` 额外暴露 `Content-Range` / `Accept-Ranges`, 与 jsDelivr 行为一致, hx-cdn-forge 的 Range 探测能读到它们.
 - 测速改打 `/playlist.json`, 只是 HEAD, 不下载正文.
+- 音乐不再受面板节点选择影响; CF 宕机时音乐没有备用节点, 这是 jsDelivr 无法托管该仓库后的代价.
+- `static/sw.js` 的音乐缓存规则只匹配 jsDelivr 的 `HXLoLi-Music@<tag>` URL, 对 CF URL 不再生效; 歌词和切片音频改由 `src/utils/music/musicCache.ts` 缓存, 其余靠 HTTP 缓存.

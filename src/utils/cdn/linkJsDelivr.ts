@@ -4,13 +4,12 @@
  * 3 个仓库:
  * - HXLoLi       → 博客静态资源 (branch ref)
  * - HXLoLi-ANiMe → 番剧数据 + 图片 (tag ref) + CF Worker: hxloli-anime.woa.qzz.io
- * - HXLoLi-Music → 音乐/ASS/字体 (tag ref, 大文件自动切片 + 预压缩) + CF Worker: hxloli-music.woa.qzz.io
+ * - HXLoLi-Music → 音乐/ASS/字体 (tag ref), 只走 CF 静态资源: hxloli-music.woa.qzz.io
  *
- * Music 下载策略 (reqByCDNAuto):
- * - ★ 有预压缩 (info-zip.yaml) → Range 并行下载 .gz + DecompressionStream 解压 (最优)
- * - 有预切片 (info.yaml) → split 并行
- * - 二进制文件 → Range 多节点分段并行
- * - 文本文件 → direct (CDN gzip)
+ * Music 下载策略 (reqByCDNAuto, 只有 CF 一个节点, CF 静态资源不认 Range):
+ * - 有预切片 (info.yaml) → 各切片整文件 GET 并行
+ * - 否则 → 整文件 GET
+ * - 歌词的 .gz 由 src/utils/music/lyricLoader.ts 下载解压
  *
  * CDN 节点同步策略:
  * - 所有 engine 设 autoTest: false, 测速统一由 ensureInit 用 probeEngine (节点全集) 执行, 结果写进同一个 store
@@ -99,9 +98,7 @@ function getSavedSource(): CdnNodeSource {
 let _source: CdnNodeSource = savedNodeId ? getSavedSource() : 'auto';
 
 /**
- * CF Worker 直连节点 — 静态文件从 Workers 直接提供
- *
- * 仅用于子仓库 (主站已部署在 km.woa.qzz.io):
+ * CF 直连节点 — 文件由 Workers 静态资源提供, 仅用于子仓库 (主站已部署在 km.woa.qzz.io):
  * - HXLoLi-ANiMe → hxloli-anime.woa.qzz.io
  * - HXLoLi-Music → hxloli-music.woa.qzz.io
  */
@@ -110,9 +107,20 @@ const cfWorkerDomainMap: Record<string, string> = {
   'HXLoLi-Music': 'hxloli-music.woa.qzz.io',
 };
 
+const MUSIC_CF_ORIGIN = `https://${cfWorkerDomainMap['HXLoLi-Music']}`;
+
+/**
+ * CF 不看查询串, 静态文件按 Cache-Control 长期缓存; 带上 tag, 换 tag 后浏览器缓存自然失效.
+ * jsDelivr 的 URL 自带 @tag, 不需要这一段.
+ */
+const cfWorkerQueryMap: Record<string, string> = {
+  'HXLoLi-Music': `?v=${encodeURIComponent(MUSIC_CDN_TAG)}`,
+};
+
 function buildCfWorkerNode(repo: string) {
   const domain = cfWorkerDomainMap[repo];
   if (!domain) return null; // 主站不需要 CF Worker 节点
+  const query = cfWorkerQueryMap[repo] ?? '';
   return {
     id: 'cf-worker',
     name: 'CF Worker',
@@ -120,11 +128,11 @@ function buildCfWorkerNode(repo: string) {
     region: 'china' as const,
     buildUrl: (_ctx: any, filePath: string) => {
       const path = filePath.startsWith('/') ? filePath : `/${filePath}`;
-      return `https://${domain}${path}`;
+      return `https://${domain}${path}${query}`;
     },
-    maxFileSize: -1, // Workers 响应体上限 100MB
-    supportsRange: true,
-    description: `Cloudflare Workers 直连 (${domain})`,
+    maxFileSize: 25 * 1024 * 1024, // Workers 静态资源单文件上限, 更大的文件有切片
+    supportsRange: false, // 静态资源忽略 Range, 总是 200 整文件
+    description: `Cloudflare Workers 静态资源 (${domain})`,
   };
 }
 
@@ -157,32 +165,30 @@ const animeEngine = createEngine({
   user: GITHUB_CONFIG.USER, repo: 'HXLoLi-ANiMe', ref: ANIME_CDN_TAG,
 });
 
+/**
+ * 音乐只走 CF: jsDelivr 对 HXLoLi-Music 整个包超过 50MB 上限, 随机一部分文件回 403.
+ * 节点表只有 CF 一个, 面板选什么节点都不影响音乐; 预压缩由 lyricLoader 自己处理, 这里不开.
+ */
 const musicEngine = createEngine(
   { user: GITHUB_CONFIG.USER, repo: 'HXLoLi-Music', ref: MUSIC_CDN_TAG },
   {
-    splitStoragePath: 'static/cdn/all',               // 切片 (info.yaml)
-    preCompressionStoragePath: 'static/cdn/gzip',      // 预压缩 (info-zip.yaml + .gz)
+    defaultNodeId: 'cf-worker',
+    nodes: [buildCfWorkerNode('HXLoLi-Music')],
+    splitStoragePath: 'static/cdn/all', // 切片 (info.yaml)
     mappingPrefix: 'static',
-    turboMode: true,
-    turboConcurrentCDNs: 3,
-    // hx-cdn-forge 2.3 的 enablePreCompression 默认是 false (以前这里的注释写成了默认 true),
-    // 不开就从不读 info-zip.yaml, 16MB 的 kfx 歌词按原文件下载; 开了走 .gz (约 1/10) + DecompressionStream 解压
-    enablePreCompression: true,
-    // 分块超时默认 30s: 一个连不上的节点 (jsdelivr-testing, zstatic 等) 会把整份 .gz 拖到 20s 以上才被拉黑.
-    // 歌词 .gz 每块不到 2MB, 8s 没回来就换节点 (work stealing)
-    chunkTimeout: 8000,
   },
 );
 
-/** 所有引擎列表 (方便同步操作) */
-const allEngines = [mainEngine, mainCommitEngine, animeEngine, musicEngine].filter(Boolean);
-
 /**
- * 测速与展示用同一个引擎: musicEngine 的节点表是全集 (CF Worker + 全部 jsDelivr),
- * mainEngine 只有 jsDelivr. 以前测速跑在 mainEngine, UI 却读 musicEngine 的延迟表,
- * 两张表不是同一个对象, 于是首屏永远读到空表.
+ * 测速与面板展示用的引擎: 节点表是全集 (CF + 全部 jsDelivr), 只测速不下载.
+ * 选中的节点经 _selectOnEngines 同步给 main 和 anime 引擎.
  */
-const probeEngine: any = musicEngine || mainEngine;
+const probeEngine: any = createEngine({ user: GITHUB_CONFIG.USER, repo: 'HXLoLi-Music', ref: MUSIC_CDN_TAG }) || mainEngine;
+
+/** 所有引擎列表 (方便同步操作) */
+const allEngines = [mainEngine, mainCommitEngine, animeEngine, musicEngine, probeEngine].filter(
+  (e, i, list) => e && list.indexOf(e) === i,
+);
 
 // ============================================================
 // CDN 状态 — 单一来源, 供 Navbar 按钮与面板订阅 (useSyncExternalStore)
@@ -454,7 +460,8 @@ export function toAnimeCdnUrl(relativePath: string): string {
 export function toMusicCdnUrl(relativePath: string): string {
   if (!relativePath) return '';
   if (musicEngine) return musicEngine.buildUrl(relativePath);
-  return directUrl(GITHUB_CONFIG.USER, 'HXLoLi-Music', MUSIC_CDN_TAG, relativePath);
+  const p = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
+  return `${MUSIC_CF_ORIGIN}${p}${cfWorkerQueryMap['HXLoLi-Music']}`;
 }
 
 // ============================================================
@@ -464,13 +471,8 @@ export function toMusicCdnUrl(relativePath: string): string {
 export type { DownloadProgress, DownloadResult } from 'hx-cdn-forge';
 
 /**
- * 智能模式下载 — 自动选择最优策略:
- * 1. 有预切片 (info.yaml) → split 并行
- * 2. 有预压缩 (info-zip.yaml) → Range 并行下载 .gz + DecompressionStream 解压
- * 3. 二进制文件 → Range 多节点分段并行
- * 4. 文本文件 → direct (CDN gzip)
- *
- * 适用于 ASS 字幕、音频、字体等各类文件
+ * 音乐库文件下载: 有预切片 (info.yaml) 时切片并行, 否则整文件 GET.
+ * 适用于歌词 .gz, 音频, 字体等各类文件
  */
 export async function reqMusicByCDN(
   path: string,

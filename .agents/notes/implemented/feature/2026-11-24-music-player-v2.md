@@ -23,6 +23,9 @@ Decision-ID: music-player-v2
 
 - `loadTrack` 每次带 token, 过期回调全部作废。直链 `error` 时 (非本地服务) 改用 `reqMusicByCDN(audioRelativePath)` 切片下载, 得到 Blob URL 再播, 下载进度写进 `downloadProgress`, 换歌时回收旧 Blob URL。
 - 播放列表条目可带 `audioWebUrl` (音乐库以后为大无损文件生成的网页版)。有它时默认播它, 面板上的 "无损" 开关改播原文件 (`reload` 命令保持进度)。
+- 切片下载的音频存进 `src/utils/music/musicCache.ts` (Cache Storage, 每个 `MUSIC_CDN_TAG` 一个桶, 旧 tag 的桶自动删除), 切回来直接读; 同一首重新加载 (单曲循环下的上一首/下一首, `reload`) 且 Blob URL 还在时直接复用, 不回收不重下. 直链播放的音频靠 HTTP 缓存.
+- 歌词由 `src/utils/music/lyricLoader.ts` 下载: 读 `static/cdn/gzip/<路径>/info-zip.yaml`, 用 `reqMusicByCDN` 下 `.gz` (音乐库给 .gz 切了 1MB 的片时并行下载, 下完的片留在 HTTP 缓存, 中断后只补缺的), `DecompressionStream` 解压并按 `totalSize` 校验, 文本存进 musicCache; 没有 info-zip.yaml 或浏览器不支持解压时下原 .ass. 歌词悬浮窗中央显示下载百分比 (`AssLyrics.module.css`, 只用 `--hx-*` / `--ifm-*` 令牌).
+- 歌词悬浮窗锁定时右上角显示一个不挡点击的 `FaLock` 角标; 解锁在播放器面板的锁按钮.
 - 多份歌词: `MusicTrack.lyrics: [{ key, label, assUrl, detailId? }]`。旧数据只有 `assUrl` 时派生一份 `default`。选择按歌存 localStorage (`hxloli-music-lyric`), 各 Tab 通过 storage 事件同步。`AssLyrics` 用 `pickLyric` 取当前歌词, 详细配置读 `static/info/<detailId 或歌曲 id>.json`。
 - 状态额外存 `trackId`, 恢复时先按 id 找。
 - Media Session: 锁屏, 耳机按键和键盘媒体键能播放, 暂停, 切歌和拖进度。
@@ -35,6 +38,8 @@ Decision-ID: music-player-v2
 
 - 什么都不做: 两首大 FLAC 继续放不了。
 - 复用现有方案 (只靠 `reqMusicByCDN` 下载所有音频): 小文件也要整首下完才能播, 首播更慢; 直链对 20MB 以下文件能边下边播。
+- 歌词继续让 hx-cdn-forge 的 `enablePreCompression` 处理 .gz: 它对 .gz 只会走 Range 分段, CF 静态资源不认 Range, 而且拿不到切片和进度.
+- 缓存放 IndexedDB: 能存 Blob, 但 Cache Storage 按桶整删旧 tag 更简单, 也不用建表.
 - 用 MediaSource 流式播放切片: FLAC 原始流在 MSE 里支持不一, 收益要等音乐库出网页版才明显。
 - 多份歌词用单独的 playlist 条目: 同一首歌会在列表里出现多次, 播放进度和收藏都要拆开。
 

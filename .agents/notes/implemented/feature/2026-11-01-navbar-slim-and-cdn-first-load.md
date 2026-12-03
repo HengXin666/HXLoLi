@@ -20,7 +20,7 @@ Bug: 直接进站时按钮一直是灰色 `CDN`, 点开面板后才出现延迟.
 
 面板: 复用 `src/components/common/Tooltip/index.tsx` 导出的 `FloatingLayer` (与 `common/Tooltip/Select` 同一套 fixed 定位、上下翻转、视口夹取、淡入外壳), 下方优先、无箭头、可交互; 点外部 (pointerdown 捕获) 与 Esc 关闭, 同 Select 口径. 行的悬停 / 选中色与 `Select.module.css` 的选项一致. 字符图标换 SVG: `✓` → `FaCheck`, `🇨🇳` → `FaEarthAsia` (国内节点), `🌐` → `FaGlobe` (全球节点), `🔄` / `⏳` → `FaRotateRight` (测速中旋转). 内联样式移到 CSS module.
 
-修复: 测速与读数统一用节点全集的 probeEngine (musicEngine, 回退 mainEngine). `linkJsDelivr.ts` 自己持有延迟表和一个不可变快照, 经 `onCdnReady` / `getCdnSnapshot` / `getCdnServerSnapshot` 给 `useSyncExternalStore`. 模块加载即在浏览器端初始化: 新访客全量测速并选最优; 已有持久化节点则不改选择, 只后台探测当前节点一次. 面板打开不再触发测速. `selectNodeAll` 对缺少该节点的引擎改选其自身测得最快的节点, 再退到默认节点.
+修复: 测速与读数统一用节点全集的 probeEngine (一个只测不下的 HXLoLi-Music 引擎, 节点为 CF + 全部 jsDelivr, 回退 mainEngine; 下载音乐的 musicEngine 只有 CF 节点, 见 music-cf-worker-quota 记录). `linkJsDelivr.ts` 自己持有延迟表和一个不可变快照, 经 `onCdnReady` / `getCdnSnapshot` / `getCdnServerSnapshot` 给 `useSyncExternalStore`. 模块加载即在浏览器端初始化: 新访客全量测速并选最优; 已有持久化节点则不改选择, 只后台探测当前节点一次. 面板打开不再触发测速. `selectNodeAll` 对缺少该节点的引擎改选其自身测得最快的节点, 再退到默认节点.
 
 ## Alternatives considered
 

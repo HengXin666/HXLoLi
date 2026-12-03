@@ -12,6 +12,7 @@ import type { MusicTrack } from '@site/src/config/musicData';
 import { create } from 'zustand';
 import { CrossTabMusicSync, type MusicCommand, type MusicState } from './crossTabSync';
 import { reqMusicByCDN } from '@site/src/utils/cdn/linkJsDelivr';
+import { readMusicCache, writeMusicCache } from './musicCache';
 import { loadPlaylist } from './musicDataLoader';
 
 /** 音频加载阶段: loading = 直链缓冲中; downloading = 直链被拒 (超过 20MB), 正在切片下载 */
@@ -117,6 +118,8 @@ let broadcastWorker: Worker | null = null;
 let loadToken = 0;
 /** 切片下载得到的 Blob URL, 换歌时回收 */
 let objectUrl: string | null = null;
+/** objectUrl 对应的 audioRelativePath; 同一首重新加载 (单曲循环切歌, reload) 时直接复用 */
+let objectUrlPath: string | null = null;
 
 const LYRIC_KEY = 'hxloli-music-lyric';
 const LOSSLESS_KEY = 'hxloli-music-lossless';
@@ -402,7 +405,8 @@ export const useMusicStore = create<MusicStore>((set, get) => {
     /**
      * 加载并播放指定曲目 (仅 Leader 调用).
      * 先播直链 (有网页版且没开无损时播网页版); 直链失败 (jsDelivr 对 20MB 以上文件回 403) 时
-     * 走 reqMusicByCDN 切片下载, 得到 Blob 再播. 每次调用带 token, 连切时旧的回调全部作废.
+     * 走 reqMusicByCDN 切片下载, 得到 Blob 再播, Blob 存进音乐缓存; 同一首的 Blob URL 还在时直接复用.
+     * 每次调用带 token, 连切时旧的回调全部作废.
      * .agents/notes/implemented/feature/2026-11-24-music-player-v2.md
      */
     function loadTrack(index: number, autoPlay: boolean = false, seekTo?: number): void {
@@ -452,23 +456,30 @@ export const useMusicStore = create<MusicStore>((set, get) => {
             el.src = src;
             if (prevObject && prevObject !== src) {
                 URL.revokeObjectURL(prevObject);
-                if (objectUrl === prevObject) objectUrl = null;
+                if (objectUrl === prevObject) { objectUrl = null; objectUrlPath = null; }
             }
+        };
+
+        const downloadAudio = async (path: string): Promise<Blob> => {
+            const res = await reqMusicByCDN(path, (p) => {
+                if (stale()) return;
+                const pct = p.total > 0 ? p.loaded / p.total : p.percentage / 100;
+                set({ downloadProgress: Math.max(0, Math.min(1, pct)) });
+            });
+            const blob = res.blob.type.startsWith('audio/') ? res.blob : new Blob([res.blob], { type: mimeOf(path) });
+            void writeMusicCache('audio', path, blob);
+            return blob;
         };
 
         const downloadSplit = async (): Promise<void> => {
             set({ audioStatus: 'downloading', downloadProgress: 0 });
             try {
                 const path = track.audioRelativePath!;
-                const res = await reqMusicByCDN(path, (p) => {
-                    if (stale()) return;
-                    const pct = p.total > 0 ? p.loaded / p.total : p.percentage / 100;
-                    set({ downloadProgress: Math.max(0, Math.min(1, pct)) });
-                });
+                const blob = (await readMusicCache('audio', path)) ?? (await downloadAudio(path));
                 if (stale()) return;
-                const blob = res.blob.type.startsWith('audio/') ? res.blob : new Blob([res.blob], { type: mimeOf(path) });
                 const url = URL.createObjectURL(blob);
                 objectUrl = url;
+                objectUrlPath = path;
                 set({ downloadProgress: 1 });
                 start(url, true);
             } catch (err) {
@@ -479,6 +490,10 @@ export const useMusicStore = create<MusicStore>((set, get) => {
         };
 
         const preferWeb = !!track.audioWebUrl && !loadLossless();
+        if (!preferWeb && objectUrl && objectUrlPath === track.audioRelativePath) {
+            start(objectUrl, true);
+            return;
+        }
         start(preferWeb ? track.audioWebUrl! : track.audioUrl, false);
     }
 
@@ -892,7 +907,7 @@ export const useMusicStore = create<MusicStore>((set, get) => {
                 audio.src = '';
                 audio = null;
             }
-            if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+            if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; objectUrlPath = null; }
         },
     };
 });
