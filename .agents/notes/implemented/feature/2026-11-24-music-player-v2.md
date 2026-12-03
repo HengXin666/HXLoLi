@@ -23,11 +23,14 @@ Decision-ID: music-player-v2
 
 - `loadTrack` 每次带 token, 过期回调全部作废。直链 `error` 时 (非本地服务) 改用 `reqMusicByCDN(audioRelativePath)` 切片下载, 得到 Blob URL 再播, 下载进度写进 `downloadProgress`, 换歌时回收旧 Blob URL。
 - 播放列表条目可带 `audioWebUrl` (音乐库以后为大无损文件生成的网页版)。有它时默认播它, 面板上的 "无损" 开关改播原文件 (`reload` 命令保持进度)。
+- 切片下载的音频存进 `src/utils/music/musicCache.ts` (Cache Storage, 每个 `MUSIC_CDN_TAG` 一个桶, 只删时间戳比当前 tag 旧的桶; 每桶至多 200 条且 1GiB, 超出按写入先后删最旧的), 切回来直接读; 同一首重新加载 (单曲循环下的上一首/下一首, `reload`) 且 Blob URL 还在时直接复用, 不回收不重下. 直链播放的音频靠 HTTP 缓存.
+- 歌词由 `src/utils/music/lyricLoader.ts` 下载: 读 `static/cdn/gzip/<路径>/info-zip.yaml`, 用 `reqMusicByCDN` 下 `.gz` (音乐库给 .gz 切了 1MB 的片时并行下载, 下完的片留在 HTTP 缓存, 中断后只补缺的), `DecompressionStream` 解压并按 `totalSize` 校验, 文本存进 musicCache; 只有 info-zip.yaml 返回 404 或浏览器不支持解压时才下原 .ass, 其它失败重试 3 次后报错 (大歌词在 CF 上没有原 .ass). 引擎下原 .ass 失败时直接 GET 歌词 URL, 同样报进度并写缓存. 歌词悬浮窗中央显示下载百分比 (`AssLyrics.module.css`, 只用 `--hx-*` / `--ifm-*` 令牌).
+- 歌词悬浮窗锁定时右上角显示一个不挡点击的 `FaLock` 角标; 解锁在播放器面板的锁按钮.
 - 多份歌词: `MusicTrack.lyrics: [{ key, label, assUrl, detailId? }]`。旧数据只有 `assUrl` 时派生一份 `default`。选择按歌存 localStorage (`hxloli-music-lyric`), 各 Tab 通过 storage 事件同步。`AssLyrics` 用 `pickLyric` 取当前歌词, 详细配置读 `static/info/<detailId 或歌曲 id>.json`。
 - 状态额外存 `trackId`, 恢复时先按 id 找。
 - Media Session: 锁屏, 耳机按键和键盘媒体键能播放, 暂停, 切歌和拖进度。
 - 面板: 64px 封面, 歌名和 "歌手 · 番剧" 自动滚动, 格式标签和加载状态; 自绘拖动条 (已缓冲段, 悬停时间提示, 拖动时只改本地值松手再跳); 歌词分段选择; 音量; 播放列表加搜索, 正在播放的一行显示跳动小条, 打开时滚到当前歌。全部颜色走 `--ifm-*` 令牌, 亮色下文字用压暗的粉。
-- `static/sw.js` 增加音乐库缓存: 字体和封面按路径缓存, 歌词, 详细配置和切片按 tag 加路径缓存, 带 Range 或查询串的请求不碰 (见 image-cache-sw 记录)。
+- `static/sw.js` 的音乐规则只匹配 jsDelivr 的 `HXLoLi-Music@<tag>` URL, 音乐只走 CF (见 music-cf-worker-quota 记录) 后不生效: 歌词和切片音频由 musicCache 缓存, 字体, 封面, 详细配置和直链音频靠 HTTP 缓存 (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
 
 验证: tsc 对改动文件无报错; 面板用 esbuild 单独打包, 在用户机器的 headless chromium 截图看过亮暗两套和分片下载状态。
 
@@ -35,12 +38,14 @@ Decision-ID: music-player-v2
 
 - 什么都不做: 两首大 FLAC 继续放不了。
 - 复用现有方案 (只靠 `reqMusicByCDN` 下载所有音频): 小文件也要整首下完才能播, 首播更慢; 直链对 20MB 以下文件能边下边播。
+- 歌词继续让 hx-cdn-forge 的 `enablePreCompression` 处理 .gz: 它对 .gz 只会走 Range 分段, CF 静态资源不认 Range, 而且拿不到切片和进度.
+- 缓存放 IndexedDB: 能存 Blob, 但 Cache Storage 按桶整删旧 tag 更简单, 也不用建表.
 - 用 MediaSource 流式播放切片: FLAC 原始流在 MSE 里支持不一, 收益要等音乐库出网页版才明显。
 - 多份歌词用单独的 playlist 条目: 同一首歌会在列表里出现多次, 播放进度和收藏都要拆开。
 
 ## Consequences
 
-- 大 FLAC 第一次要整首下完才开始播 (56MB 要等下载)。之后切片走 Service Worker 缓存。真正解决要等音乐库生成 `audioWebUrl`。
+- 大 FLAC 第一次要整首下完才开始播 (56MB 要等下载)。之后从 musicCache 读。真正解决要等音乐库生成 `audioWebUrl`。
 - 音乐库要支持多歌词, `gen_music_playlist.py` 需要按 `歌名.标签.ass` 产出 `lyrics` 数组; 每份歌词的字体和边界框不同时, 另出 `static/info/<id>.<key>.json` 并在 `detailId` 里写明。
 - Follower Tab 看不到加载进度和缓冲段, 只显示 Leader 同步来的时间。
 

@@ -20,6 +20,7 @@
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import type { MusicTrackDetail } from '@site/src/config/musicData';
 import { toMusicLocalUrl, reqMusicByCDN, reqMusicRace } from '@site/src/utils/cdn/linkJsDelivr';
+import { loadLyricText } from '@site/src/utils/music/lyricLoader';
 import { loadTrackDetail, pickLyric, shouldUseLocal } from '@site/src/utils/music/musicDataLoader';
 import { useMusicStore } from '@site/src/utils/music/musicStore';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -39,6 +40,7 @@ import {
   FaTimes,
   FaUndo,
 } from 'react-icons/fa';
+import styles from './AssLyrics.module.css';
 
 // ========== SubtitlesOctopus 类型声明 (Worker 模式) ==========
 interface SubtitlesOctopusInstance {
@@ -395,6 +397,8 @@ export default function AssLyrics(): React.ReactElement | null {
   const [rebuildToken, setRebuildToken] = useState(0);
   const [preprocessAss, setPreprocessAss] = useState(loadPreprocessAss);
   const [initError, setInitError] = useState<string | null>(null);
+  /** 歌词下载进度 0-100, null 表示没在下载 */
+  const [lyricPercent, setLyricPercent] = useState<number | null>(null);
   const cachedBoundsRef = useRef<TwoBlockBounds | null>(null);
   const timelineRef = useRef<BoundsTimelinePoint[] | null>(null);
   const isDragging = useRef(false);
@@ -653,7 +657,7 @@ export default function AssLyrics(): React.ReactElement | null {
         const toRel = (url: string): string => {
           const i = url.indexOf('/static/');
           if (i < 0 || !/^https?:\/\//.test(url)) return url;
-          const rel = url.slice(i);
+          const rel = url.slice(i).split('?')[0];
           try { return decodeURI(rel); } catch { return rel; }
         };
         const CJK_FALLBACK = '/static/music/fonts/NotoSansSC-Regular.ttf';
@@ -726,28 +730,24 @@ export default function AssLyrics(): React.ReactElement | null {
             subContent = await resp.text();
           } else {
             const relativePath = lyric.assRelativePath ?? lyric.assUrl;
-            console.log('[JSO] reqMusicByCDN ASS:', relativePath);
-            try {
-              const result = await reqMusicByCDN(relativePath);
-              subContent = await result.blob.text();
-              console.log(`[JSO] ASS 加载完成: ${subContent.length} 字符, 切片模式: ${result.usedSplitMode}, 耗时: ${result.totalTime.toFixed(0)}ms`);
-            } catch (rangeErr) {
-              // Range 下载失败 (常见于 CORS preflight 拦截 Range 头)
-              // fallback: 直接 fetch CDN URL (不带 Range 头, 绕过 preflight)
-              console.warn('[JSO] reqMusicByCDN (Range) 失败, fallback 到直接 fetch:', rangeErr);
-              const cdnUrl = lyric.assUrl;
-              const fetchUrl = cdnUrl.startsWith('http') ? cdnUrl : safeUrl(cdnUrl);
-              console.log('[JSO] 直接 fetch ASS:', fetchUrl);
-              const resp = await fetch(safeUrl(fetchUrl), { mode: 'cors' });
-              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-              subContent = await resp.text();
-              console.log(`[JSO] ASS fallback 加载完成: ${subContent.length} 字符`);
-            }
+            console.log('[JSO] loadLyricText ASS:', relativePath);
+            const t0 = performance.now();
+            setLyricPercent(0);
+            subContent = await loadLyricText(
+              relativePath,
+              (r) => {
+                if (!disposed) setLyricPercent(Math.round(r * 100));
+              },
+              safeUrl(lyric.assUrl),
+            );
+            console.log(`[JSO] ASS 加载完成: ${subContent.length} 字符, 耗时: ${(performance.now() - t0).toFixed(0)}ms`);
           }
         } catch (fetchErr) {
           console.error('[JSO] ASS 文件加载失败:', fetchErr);
           setInitError(`加载 ASS 文件失败: ${fetchErr}`);
           return;
+        } finally {
+          if (!disposed) setLyricPercent(null);
         }
         if (disposed) return;
 
@@ -886,6 +886,7 @@ export default function AssLyrics(): React.ReactElement | null {
 
     return () => {
       disposed = true;
+      setLyricPercent(null);
       cachedBoundsRef.current = null;
       timelineRef.current = null;
       if (rendererRef.current) {
@@ -1003,6 +1004,15 @@ export default function AssLyrics(): React.ReactElement | null {
     </div>
   ) : null;
 
+  const progressBadge = lyricPercent !== null && !initError ? (
+    <div className={`${styles.badge} ${styles.progress}`} role="progressbar" aria-label="歌词下载进度" aria-valuenow={lyricPercent}>
+      <span>歌词 {lyricPercent}%</span>
+      <span className={styles.track}>
+        <span className={styles.fill} style={{ transform: `scaleX(${lyricPercent / 100})` }} />
+      </span>
+    </div>
+  ) : null;
+
   // 全屏模式
   if (lyricsFullscreen) {
     return (
@@ -1015,6 +1025,7 @@ export default function AssLyrics(): React.ReactElement | null {
           <canvas ref={preprocessAss ? displayCanvasRef : renderCanvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
           {preprocessAss && <canvas ref={renderCanvasRef} style={{ display: 'none' }} />}
           {errorOverlay}
+          {progressBadge}
         </div>
       </div>
     );
@@ -1038,6 +1049,7 @@ export default function AssLyrics(): React.ReactElement | null {
         <canvas ref={preprocessAss ? displayCanvasRef : renderCanvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
         {preprocessAss && <canvas ref={renderCanvasRef} style={{ display: 'none' }} />}
         {errorOverlay}
+        {progressBadge}
       </div>
       {!locked && (
         <div data-drag-handle="true" onPointerDown={handlePointerDown}
@@ -1052,13 +1064,9 @@ export default function AssLyrics(): React.ReactElement | null {
         </div>
       )}
       {locked && (
-        <button onClick={toggleLock}
-          style={{ ...toolbarBtnStyle, position: 'absolute', top: 4, right: 4, pointerEvents: 'auto', opacity: 0.15, zIndex: 10, width: 28, height: 28 }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.15'; }}
-          title="解锁">
-          <FaLock size={12} />
-        </button>
+        <span className={`${styles.badge} ${styles.lock}`} role="img" aria-label="歌词悬浮窗已锁定">
+          <FaLock size={10} />
+        </span>
       )}
       {!locked && (
         <div onPointerDown={handleResizePointerDown}
