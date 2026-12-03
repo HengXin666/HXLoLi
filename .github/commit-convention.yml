@@ -10,3 +10,5 @@ baseline: 6a957c9714f8ad36a2d3eca30c411893aca1d925
 # PR 里单个提交不合规时: warn 只提示, error 让检查失败, off 不检查. squash 合并只保留 PR 标题.
 pr_commits: warn
 skip_bot_commits: true
+# 以这些前缀开头的 PR 标题和提交是自家机器人写的, 不检查. 前缀里不能有逗号.
+bot_prefixes: ["[LoLi-Bot]"]
