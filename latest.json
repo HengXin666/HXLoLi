@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T23:36:18.805Z",
+  "generatedAt": "2026-12-07T15:53:15.011Z",
   "site": "https://HengXin666.github.io/HXLoLi",
   "blog": [
     {
@@ -86,6 +86,14 @@
   ],
   "ai": [
     {
+      "title": "笔记本为什么涨价: 产品经理和经销商的两本账",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E8%B4%AD%E7%89%A9/%E7%AC%94%E8%AE%B0%E6%9C%AC%E6%B6%A8%E4%BB%B7%E7%9A%84%E4%BE%9B%E5%BA%94%E9%93%BE%E8%A7%86%E8%A7%92/",
+      "path": "/knowledge-base/生活/购物/笔记本涨价的供应链视角/",
+      "date": "2026-12-07",
+      "category": "生活",
+      "kind": "ai"
+    },
+    {
       "title": "Home Repo 模式: 让所有 Agent 从同一个仓库出发",
       "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E5%B7%A5%E5%85%B7%E9%93%BE/Home-Repo%E6%A8%A1%E5%BC%8F-%E8%AE%A9Agent%E4%BB%8E%E4%B8%80%E4%B8%AA%E4%BB%93%E5%BA%93%E5%87%BA%E5%8F%91/",
       "path": "/knowledge-base/工具链/Home-Repo模式-让Agent从一个仓库出发/",
@@ -153,14 +161,6 @@
       "title": "新手避坑: 最大的坑一半是骗子, 一半是你自己",
       "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E6%96%B0%E6%89%8B%E9%81%BF%E5%9D%91/",
       "path": "/knowledge-base/生活/理财/新手避坑/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "大学生理财路线: 从零到第一笔定投, 以及往后怎么看这件事",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E5%A4%A7%E5%AD%A6%E7%94%9F%E7%90%86%E8%B4%A2%E8%B7%AF%E7%BA%BF/",
-      "path": "/knowledge-base/生活/理财/大学生理财路线/",
       "date": "2026-11-26",
       "category": "生活",
       "kind": "ai"
