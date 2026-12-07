@@ -784,6 +784,54 @@ const aiDocsSidebar = [
           "icon": "icons/ai-trending-up.svg",
           "tags": []
         }
+      },
+      {
+        "type": "category",
+        "label": "常见小病",
+        "collapsible": true,
+        "collapsed": true,
+        "items": [
+          {
+            "type": "doc",
+            "id": "生活/常见小病/发烧先量准再吃药/index",
+            "label": "发烧先量准再吃药",
+            "customProps": {
+              "icon": "default-icons/ai-doc.svg",
+              "tags": []
+            }
+          },
+          {
+            "type": "doc",
+            "id": "生活/常见小病/感冒咳嗽和痰/index",
+            "label": "感冒咳嗽和痰",
+            "customProps": {
+              "icon": "default-icons/ai-doc.svg",
+              "tags": []
+            }
+          },
+          {
+            "type": "doc",
+            "id": "生活/常见小病/肚子疼先看位置和走向/index",
+            "label": "肚子疼先看位置和走向",
+            "customProps": {
+              "icon": "default-icons/ai-doc.svg",
+              "tags": []
+            }
+          },
+          {
+            "type": "doc",
+            "id": "生活/常见小病/家庭用药按成分不按牌子/index",
+            "label": "家庭用药按成分不按牌子",
+            "customProps": {
+              "icon": "default-icons/ai-doc.svg",
+              "tags": []
+            }
+          }
+        ],
+        "customProps": {
+          "icon": "icons/ai-shield-half.svg",
+          "tags": []
+        }
       }
     ],
     "customProps": {
