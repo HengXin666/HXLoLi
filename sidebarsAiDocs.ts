@@ -676,6 +676,15 @@ const aiDocsSidebar = [
               "icon": "icons/ai-smartphone.svg",
               "tags": []
             }
+          },
+          {
+            "type": "doc",
+            "id": "生活/购物/笔记本涨价的供应链视角/index",
+            "label": "笔记本涨价的供应链视角",
+            "customProps": {
+              "icon": "icons/ai-trending-up.svg",
+              "tags": []
+            }
           }
         ],
         "customProps": {
