@@ -2,6 +2,13 @@
 
 禁止主动启动博客程序, 永远只能用户启动
 
+# 提交
+
+PR 标题和提交标题写成 `[类型(范围)]: 描述`, 不超过 72 个字符 (squash 追加的 ` (#123)` 不算). 类型以 `.github/commit-convention.yml` 为准
+
+- ai-docs 下的笔记: `[ai-docs]: 新增笔记本涨价的供应链视角笔记`. 不要写成 `[docs(ai-docs)]` 或 `[docs] ai-docs: ...`
+- 其它文档: `[docs]: ...`; 代码: `[feat(music)]: ...`, `[fix(ci)]: ...` 这类
+
 <!-- agent-notes:start -->
 ## Agent Notes 红线
 
