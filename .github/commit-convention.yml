@@ -3,7 +3,7 @@
 # 本地启用钩子: git config core.hooksPath .github/hooks
 # style: conventional = type(scope): 描述 ; bracket = [type]: 描述
 style: bracket
-types: [feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert]
+types: [feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert, ai-docs]
 max_header_length: 72
 # 接入时默认分支的最新提交. 它和它之前的提交都不检查.
 baseline: 6a957c9714f8ad36a2d3eca30c411893aca1d925
