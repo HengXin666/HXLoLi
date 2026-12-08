@@ -97,6 +97,8 @@ function loadLocked(): boolean {
 }
 function saveLocked(locked: boolean) {
   try { localStorage.setItem(LOCK_KEY, JSON.stringify(locked)); } catch {}
+  // Same-tab listeners (the top bar lock button) never get a native storage event
+  window.dispatchEvent(new StorageEvent('storage', { key: LOCK_KEY, newValue: JSON.stringify(locked) }));
 }
 function loadSubtitleOffset(): number {
   try { const raw = localStorage.getItem(SUBTITLE_OFFSET_KEY); if (raw) return parseFloat(raw) || 0; } catch {}
@@ -416,8 +418,10 @@ export default function AssLyrics(): React.ReactElement | null {
   }, []);
 
   const toggleLock = useCallback(() => {
-    setLocked((prev) => { const next = !prev; saveLocked(next); return next; });
-  }, []);
+    // saveLocked notifies other components, so it must run outside the state updater
+    const next = !locked;
+    setLocked(next); saveLocked(next);
+  }, [locked]);
 
   const subtitleSlower = useCallback(() => {
     setSubtitleOffset((prev) => { const next = +(prev - 0.5).toFixed(1); globalSubtitleOffset = next; saveSubtitleOffset(next); return next; });
@@ -1058,9 +1062,10 @@ export default function AssLyrics(): React.ReactElement | null {
         </div>
       )}
       {locked && (
-        <span className={`${styles.badge} ${styles.lock}`} role="img" aria-label="歌词悬浮窗已锁定">
+        <button type="button" onClick={toggleLock} className={`${styles.badge} ${styles.lock}`}
+          title="解锁歌词悬浮窗" aria-label="解锁歌词悬浮窗">
           <FaLock size={10} />
-        </span>
+        </button>
       )}
       {!locked && (
         <div onPointerDown={handleResizePointerDown}
