@@ -118,8 +118,18 @@ let broadcastWorker: Worker | null = null;
 let loadToken = 0;
 /** 切片下载得到的 Blob URL, 换歌时回收 */
 let objectUrl: string | null = null;
-/** objectUrl 对应的 audioRelativePath; 同一首重新加载 (单曲循环切歌, reload) 时直接复用 */
+/** objectUrl 对应的缓存键; 同一首重新加载 (单曲循环切歌, reload) 时直接复用 */
 let objectUrlPath: string | null = null;
+/** 正在进行的后台整首下载 */
+let filling: Promise<void> | null = null;
+/** 最近一次正常推进的播放位置; 断流时从这里续播 */
+let lastGoodTime = 0;
+/** 断流续播的曲目和已续播次数, 每首至多 MAX_RESUMES 次, 防止死循环 */
+let resumeIndex = -1;
+let resumeCount = 0;
+const MAX_RESUMES = 3;
+/** timeupdate 间隔远小于这个值, 超过视为跳变而不是正常推进 */
+const MAX_PROGRESS_STEP = 5;
 
 const LYRIC_KEY = 'hxloli-music-lyric';
 const LOSSLESS_KEY = 'hxloli-music-lossless';
@@ -417,6 +427,8 @@ export const useMusicStore = create<MusicStore>((set, get) => {
         const el = audio;
         const token = ++loadToken;
         const stale = (): boolean => token !== loadToken || audio !== el;
+        if (index !== resumeIndex) { resumeIndex = index; resumeCount = 0; }
+        lastGoodTime = seekTo ?? 0;
 
         el.pause();
         set({
@@ -431,6 +443,8 @@ export const useMusicStore = create<MusicStore>((set, get) => {
                 el.removeEventListener('canplay', onCanPlay);
                 el.removeEventListener('error', onError);
                 if (stale()) return;
+                el.addEventListener('error', onDrop);
+                if (!viaSplit) fillCache(src);
                 set({ duration: el.duration || 0, audioStatus: 'ready' });
                 if (seekTo !== undefined && seekTo > 0) el.currentTime = seekTo;
                 if (autoPlay) {
@@ -449,6 +463,11 @@ export const useMusicStore = create<MusicStore>((set, get) => {
                 }
                 console.error('[MusicPlayer] 加载音频失败:', src);
                 set({ isPlaying: false, audioStatus: 'error' });
+            };
+            /** 开播后连接断开: Firefox 先报 error 再提前触发 ended, 两者都由 resumeAfterDrop 处理 */
+            const onDrop = (): void => {
+                el.removeEventListener('error', onDrop);
+                if (!stale()) resumeAfterDrop(el);
             };
             el.addEventListener('canplay', onCanPlay);
             el.addEventListener('error', onError);
@@ -492,11 +511,56 @@ export const useMusicStore = create<MusicStore>((set, get) => {
         };
 
         const preferWeb = !!track.audioWebUrl && !loadLossless();
-        if (!preferWeb && objectUrl && objectUrlPath === track.audioRelativePath) {
+        const directUrl = preferWeb ? track.audioWebUrl! : track.audioUrl;
+        /** 原文件与切片下载共用 audioRelativePath 作键, 网页版用它的 URL */
+        const cacheKey = preferWeb ? directUrl : (track.audioRelativePath ?? directUrl);
+
+        /** 直链开播后在后台整首下载一次写进缓存, 切回来时从缓存播; 同时只下一首 */
+        const fillCache = (src: string): void => {
+            if (filling || !/^https?:\/\//.test(src)) return;
+            filling = (async () => {
+                try {
+                    if (await readMusicCache('audio', cacheKey)) return;
+                    const resp = await fetch(src);
+                    if (!resp.ok) return;
+                    const raw = await resp.blob();
+                    const blob = raw.type.startsWith('audio/') ? raw : new Blob([raw], { type: mimeOf(cacheKey) });
+                    await writeMusicCache('audio', cacheKey, blob);
+                } catch {
+                    /* 尽力而为, 下次再试 */
+                } finally {
+                    filling = null;
+                }
+            })();
+        };
+
+        if (objectUrl && objectUrlPath === cacheKey) {
             start(objectUrl, true);
             return;
         }
-        start(preferWeb ? track.audioWebUrl! : track.audioUrl, false);
+        void (async () => {
+            const cached = await readMusicCache('audio', cacheKey);
+            if (stale()) return;
+            if (!cached) {
+                start(directUrl, false);
+                return;
+            }
+            const url = URL.createObjectURL(cached);
+            objectUrl = url;
+            objectUrlPath = cacheKey;
+            start(url, true);
+        })();
+    }
+
+    /** 断流导致的 error 或提前 ended: 从最近的正常位置重新加载同一首, 每首至多 MAX_RESUMES 次 */
+    function resumeAfterDrop(el: HTMLAudioElement): boolean {
+        if (audio !== el || resumeCount >= MAX_RESUMES) return false;
+        const index = get().trackIndex;
+        resumeIndex = index;
+        resumeCount++;
+        console.warn('[MusicPlayer] 播放中断, 从', lastGoodTime, '秒续播');
+        loadTrack(index, true, lastGoodTime);
+        return true;
     }
 
     /** 系统媒体控件 (锁屏 / 耳机按键 / 键盘媒体键) 显示的曲目信息 */
@@ -705,6 +769,9 @@ export const useMusicStore = create<MusicStore>((set, get) => {
                             const el = e.target as HTMLAudioElement;
                             if (!el || audio !== el) return;
                             const s = get();
+                            if (s.audioStatus === 'loading') return;
+                            const dropped = !!el.error || (Number.isFinite(el.duration) && el.duration - lastGoodTime > MAX_PROGRESS_STEP);
+                            if (dropped && resumeAfterDrop(el)) return;
                             if (s.playlist.length > 0) {
                                 if (s.playMode === 'single-loop') {
                                     el.currentTime = 0;
@@ -718,6 +785,17 @@ export const useMusicStore = create<MusicStore>((set, get) => {
                                     loadTrack(next, true);
                                 }
                             }
+                        });
+
+                        // 记录正常推进的位置; 拖动后以新位置为准
+                        audio.addEventListener('timeupdate', (e) => {
+                            const el = e.target as HTMLAudioElement;
+                            if (audio !== el || el.error || el.seeking) return;
+                            if (Math.abs(el.currentTime - lastGoodTime) <= MAX_PROGRESS_STEP) lastGoodTime = el.currentTime;
+                        });
+                        audio.addEventListener('seeked', (e) => {
+                            const el = e.target as HTMLAudioElement;
+                            if (audio === el && !el.error) lastGoodTime = el.currentTime;
                         });
 
                         // 监听 duration 变化
