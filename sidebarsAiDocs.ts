@@ -826,6 +826,15 @@ const aiDocsSidebar = [
               "icon": "default-icons/ai-doc.svg",
               "tags": []
             }
+          },
+          {
+            "type": "doc",
+            "id": "生活/常见小病/柜台买药先问成分/index",
+            "label": "柜台买药先问成分",
+            "customProps": {
+              "icon": "default-icons/ai-doc.svg",
+              "tags": []
+            }
           }
         ],
         "customProps": {
