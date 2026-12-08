@@ -1,4 +1,4 @@
-/* 歌词悬浮窗上的角标: 歌词下载进度, 锁定状态. 只用站点令牌, 不挡点击 */
+/* 歌词悬浮窗上的角标: 歌词下载进度, 锁定状态. 只用站点令牌; 只有锁定角标可点 (点了解锁), 其余不挡点击 */
 
 .badge {
     position: absolute;
@@ -43,6 +43,13 @@
     right: 6px;
     padding: 4px;
     opacity: 0.7;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.lock:hover,
+.lock:focus-visible {
+    opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
