@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T15:53:15.011Z",
+  "generatedAt": "2026-12-08T14:17:00.254Z",
   "site": "https://HengXin666.github.io/HXLoLi",
   "blog": [
     {
@@ -86,9 +86,49 @@
   ],
   "ai": [
     {
+      "title": "柜台买药: 付钱前问清成分和理由",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E5%B8%B8%E8%A7%81%E5%B0%8F%E7%97%85/%E6%9F%9C%E5%8F%B0%E4%B9%B0%E8%8D%AF%E5%85%88%E9%97%AE%E6%88%90%E5%88%86/",
+      "path": "/knowledge-base/生活/常见小病/柜台买药先问成分/",
+      "date": "2026-12-08",
+      "category": "生活",
+      "kind": "ai"
+    },
+    {
       "title": "笔记本为什么涨价: 产品经理和经销商的两本账",
       "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E8%B4%AD%E7%89%A9/%E7%AC%94%E8%AE%B0%E6%9C%AC%E6%B6%A8%E4%BB%B7%E7%9A%84%E4%BE%9B%E5%BA%94%E9%93%BE%E8%A7%86%E8%A7%92/",
       "path": "/knowledge-base/生活/购物/笔记本涨价的供应链视角/",
+      "date": "2026-12-07",
+      "category": "生活",
+      "kind": "ai"
+    },
+    {
+      "title": "肚子疼: 先看伴随症状, 再看痛点会不会移动",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E5%B8%B8%E8%A7%81%E5%B0%8F%E7%97%85/%E8%82%9A%E5%AD%90%E7%96%BC%E5%85%88%E7%9C%8B%E4%BD%8D%E7%BD%AE%E5%92%8C%E8%B5%B0%E5%90%91/",
+      "path": "/knowledge-base/生活/常见小病/肚子疼先看位置和走向/",
+      "date": "2026-12-07",
+      "category": "生活",
+      "kind": "ai"
+    },
+    {
+      "title": "感冒与咳嗽: 看起病快慢分流感, 痰多半是鼻涕倒流",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E5%B8%B8%E8%A7%81%E5%B0%8F%E7%97%85/%E6%84%9F%E5%86%92%E5%92%B3%E5%97%BD%E5%92%8C%E7%97%B0/",
+      "path": "/knowledge-base/生活/常见小病/感冒咳嗽和痰/",
+      "date": "2026-12-07",
+      "category": "生活",
+      "kind": "ai"
+    },
+    {
+      "title": "家庭用药: 按成分算剂量, 别按牌子算",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E5%B8%B8%E8%A7%81%E5%B0%8F%E7%97%85/%E5%AE%B6%E5%BA%AD%E7%94%A8%E8%8D%AF%E6%8C%89%E6%88%90%E5%88%86%E4%B8%8D%E6%8C%89%E7%89%8C%E5%AD%90/",
+      "path": "/knowledge-base/生活/常见小病/家庭用药按成分不按牌子/",
+      "date": "2026-12-07",
+      "category": "生活",
+      "kind": "ai"
+    },
+    {
+      "title": "发烧: 先用同一支体温计量准, 再按难受程度吃退烧药",
+      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E5%B8%B8%E8%A7%81%E5%B0%8F%E7%97%85/%E5%8F%91%E7%83%A7%E5%85%88%E9%87%8F%E5%87%86%E5%86%8D%E5%90%83%E8%8D%AF/",
+      "path": "/knowledge-base/生活/常见小病/发烧先量准再吃药/",
       "date": "2026-12-07",
       "category": "生活",
       "kind": "ai"
@@ -123,46 +163,6 @@
       "path": "/knowledge-base/AI/Skill/Matt-Pocock的skill流程笔记/",
       "date": "2026-11-30",
       "category": "AI",
-      "kind": "ai"
-    },
-    {
-      "title": "量化和高频交易: 它们在 A 股赚的是谁的钱, 散户该怎么应对",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E9%87%8F%E5%8C%96%E4%BA%A4%E6%98%93/",
-      "path": "/knowledge-base/生活/理财/量化交易/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "纳指与美股: 过去十年涨得最猛的市场, 也是跌得最狠的那个",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E7%BA%B3%E6%8C%87%E4%B8%8E%E7%BE%8E%E8%82%A1/",
-      "path": "/knowledge-base/生活/理财/纳指与美股/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "理财第一课: 先把地基打好, 再弄懂股票到底在买什么",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E7%90%86%E8%B4%A2%E7%AC%AC%E4%B8%80%E8%AF%BE/",
-      "path": "/knowledge-base/生活/理财/理财第一课/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "港股: 便宜不等于安全, 没有涨跌停的市场一天就能教做人",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E6%B8%AF%E8%82%A1/",
-      "path": "/knowledge-base/生活/理财/港股/",
-      "date": "2026-11-26",
-      "category": "生活",
-      "kind": "ai"
-    },
-    {
-      "title": "新手避坑: 最大的坑一半是骗子, 一半是你自己",
-      "url": "https://HengXin666.github.io/HXLoLi/knowledge-base/%E7%94%9F%E6%B4%BB/%E7%90%86%E8%B4%A2/%E6%96%B0%E6%89%8B%E9%81%BF%E5%9D%91/",
-      "path": "/knowledge-base/生活/理财/新手避坑/",
-      "date": "2026-11-26",
-      "category": "生活",
       "kind": "ai"
     }
   ],
