@@ -23,7 +23,7 @@ Decision-ID: music-player-v2
 
 - `loadTrack` 每次带 token, 过期回调全部作废。直链 `error` 时 (非本地服务) 改用 `reqMusicByCDN(audioRelativePath)` 切片下载, 得到 Blob URL 再播, 下载进度写进 `downloadProgress`, 换歌时回收旧 Blob URL。
 - 播放列表条目可带 `audioWebUrl` (音乐库以后为大无损文件生成的网页版)。有它时默认播它, 面板上的 "无损" 开关改播原文件 (`reload` 命令保持进度)。
-- 切片下载的音频存进 `src/utils/music/musicCache.ts` (Cache Storage, 每个 `MUSIC_CDN_TAG` 一个桶, 只删时间戳比当前 tag 旧的桶; 每桶至多 200 条且 1GiB, 超出按写入先后删最旧的), 切回来直接读; 同一首重新加载 (单曲循环下的上一首/下一首, `reload`) 且 Blob URL 还在时直接复用, 不回收不重下. 直链播放的音频靠 HTTP 缓存.
+- 切片下载的音频存进 `src/utils/music/musicCache.ts` (Cache Storage, 每个 `MUSIC_CDN_TAG` 一个桶, 只删时间戳比当前 tag 旧的桶; 每桶至多 200 条且 1GiB, 超出按写入先后删最旧的), 切回来直接读; 同一首重新加载 (单曲循环下的上一首/下一首, `reload`) 且 Blob URL 还在时直接复用, 不回收不重下. 直链播放时先查 musicCache (原文件键为 audioRelativePath, 网页版键为其 URL), 命中就播 Blob; 未命中则直链开播后在后台整首 fetch 一次写进缓存 (同时只下一首), 因为音乐源站不支持 Range, 浏览器断开或切走后只能从 0 重下. 开播后断流 (Firefox 先报 error code 2 再提前 ended, currentTime 跳到结尾) 不切下一首: 记录 timeupdate 中正常推进的位置, `ended` 时若 `el.error` 已置或离结尾还差 5 秒以上, 从该位置重新加载同一首, 每首至多 3 次.
 - 歌词由 `src/utils/music/lyricLoader.ts` 下载: 读 `static/cdn/gzip/<路径>/info-zip.yaml`, 用 `reqMusicByCDN` 下 `.gz` (音乐库给 .gz 切了 1MB 的片时并行下载, 下完的片留在 HTTP 缓存, 中断后只补缺的), `DecompressionStream` 解压并按 `totalSize` 校验, 文本存进 musicCache; 只有 info-zip.yaml 返回 404 或浏览器不支持解压时才下原 .ass, 其它失败重试 3 次后报错 (大歌词在 CF 上没有原 .ass). 引擎下原 .ass 失败时直接 GET 歌词 URL, 同样报进度并写缓存. 歌词悬浮窗中央显示下载百分比 (`AssLyrics.module.css`, 只用 `--hx-*` / `--ifm-*` 令牌).
 - `\1img` 贴图由 `src/utils/music/assImageLoader.ts` 取: 详细配置里内联的 `assImageData` 直接解码; 音乐库在一首歌的贴图合计超过 2MB 时不内联, 只给 `assImages` 路径 (音乐库 `ass-images-by-url` 记录), 这里按 ASS 所在目录拼成 `/static/...` 用 `fetchMusic` 逐张取 (同时 4 张, 逐张独立, 缺的打一条警告). 每次挑下一张时按离当前播放位置的远近排: 音乐库给出每张图的使用时间段 `assImageUses`, 正在用的最先, 之后要用的按还差几秒, 不再用的最后; 没有这个字段时按 `assImages` 顺序 (ASS 文本顺序, kfx 成品即首次使用顺序). 拖动进度后跟着变. 取到的每攒够 4MB 打成一包存进 musicCache (键为 `<ASS 路径>/<包名>`, 一首歌几条, 不占满 200 条上限), 中途离开也留下已取到的, 下次只补缺的. 拿到详细配置就开始取, 与 ASS 和字体并行; 每到一张交给 `AssLyrics.tsx`, Worker 就绪前先攒着, 就绪后立刻写进虚拟 FS, 不 `setTrack`: 定制 libass (`HengXin666/JavascriptSubtitlesOctopus` 的 `src/SubtitleOctopus.cpp`) 在 `renderBlend` 每次合成时对每个带 `\1img` 的图层调 `vsfmod_image_load`, 缓存只存加载成功的图, 失败只打一行 `[vsfiltermod] Failed to load image` 并返回 NULL, 所以写进去的下一帧就用上, 那行日志也随之停止; 而 `setTrack` 要重新解析整份 ASS (華鳥風月 81MB), 并清空贴图缓存. 例: 華鳥風月的 95 张贴图原始 25.5MB, 内联成 base64 后详细配置有 35.7MB, 超过 CF 静态资源的 25MB 上限, 字体和贴图会一起失效.
 - 歌词悬浮窗锁定时整窗点击穿透, 只有右上角的 `FaLock` 角标可点, 点了解锁, 之后可直接拖动; 播放器面板的锁按钮也能锁定和解锁, 两边经 localStorage `hxloli-lyrics-locked` 与同页手动派发的 storage 事件同步
@@ -31,7 +31,7 @@ Decision-ID: music-player-v2
 - 状态额外存 `trackId`, 恢复时先按 id 找。
 - Media Session: 锁屏, 耳机按键和键盘媒体键能播放, 暂停, 切歌和拖进度。
 - 面板: 64px 封面, 歌名和 "歌手 · 番剧" 自动滚动, 格式标签和加载状态; 自绘拖动条 (已缓冲段, 悬停时间提示, 拖动时只改本地值松手再跳); 歌词分段选择; 音量; 播放列表加搜索, 正在播放的一行显示跳动小条, 打开时滚到当前歌。全部颜色走 `--ifm-*` 令牌, 亮色下文字用压暗的粉。
-- `static/sw.js` 不拦截音乐请求, 只在 activate 时清掉不再使用的 `hx-music-*` 桶: 歌词, 切片音频和贴图由 musicCache 缓存, 字体, 封面, 详细配置和直链音频靠 HTTP 缓存 (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
+- `static/sw.js` 不拦截音乐请求, 只在 activate 时清掉不再使用的 `hx-music-*` 桶: 歌词, 切片音频和贴图由 musicCache 缓存, 字体, 封面和详细配置靠 HTTP 缓存, 直链音频开播后也写进 musicCache (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
 
 验证: tsc 对改动文件无报错; 面板用 esbuild 单独打包, 在用户机器的 headless chromium 截图看过亮暗两套和分片下载状态。
 
