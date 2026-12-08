@@ -642,9 +642,18 @@ export const useMusicStore = create<MusicStore>((set, get) => {
                 break;
             }
             case 'seek':
-                audio.currentTime = cmd.time;
-                set({ currentTime: cmd.time });
-                flushSharedState();
+                {
+                    const el = audio;
+                    // Firefox clamps a seek past the buffered range, so the requested time is only provisional
+                    el.addEventListener('seeked', () => {
+                        if (audio !== el) return;
+                        set({ currentTime: el.currentTime });
+                        flushSharedState();
+                    }, { once: true });
+                    el.currentTime = cmd.time;
+                    set({ currentTime: cmd.time });
+                    flushSharedState();
+                }
                 break;
             case 'setTrack':
                 loadTrack(cmd.trackIndex, true);
