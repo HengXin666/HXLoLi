@@ -338,6 +338,11 @@ desc = "笔记本电脑的选购, 价格与供应链"
 parent = "选购指标"
 aliases = []
 
+[tags."健康"]
+desc = "常见小病的判别, 就医信号与家庭用药"
+parent = "生活杂谈"
+aliases = []
+
 [tags."理财"]
 desc = "个人理财: 先后顺序, 资产配置, 投资纪律"
 parent = "生活杂谈"
@@ -420,10 +425,10 @@ aliases = ["动效设计"]
 # >>> hx-tags:generated begin (由 hxloli_tags.py generate 重建, 请勿手改) >>>
 [generated]
 schema_version = 1
-source_digest = "sha256:86aeecea5f50c0bf"
-generated_at = "2026-12-07T15:36:42Z"
-notes_scanned = 63
-tags_in_use = 69
+source_digest = "sha256:6ac869e2139703a3"
+generated_at = "2026-12-07T16:17:11Z"
+notes_scanned = 67
+tags_in_use = 70
 
 [generated.usage]
 "AI Agent" = 25
@@ -435,6 +440,7 @@ tags_in_use = 69
 "上下文工程" = 6
 "选购指标" = 6
 "DSH" = 4
+"健康" = 4
 "多智能体" = 4
 "字幕特效" = 4
 "手机" = 4
