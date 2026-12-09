@@ -41,7 +41,10 @@ function formatTime(seconds: number): string {
 
 /** 文件扩展名 -> 展示用格式名 */
 function formatOf(url: string | undefined): string {
-    const ext = url?.split(/[?#]/)[0].split('.').pop()?.toLowerCase() ?? '';
+    const path = url?.split(/[?#]/)[0] ?? '';
+    // 音乐库把 VBR MP3 码流原样拷进 MP4 (x.mp3.m4a), 编码仍是 MP3
+    if (/\.mp3\.m4a$/i.test(path)) return 'MP3';
+    const ext = path.split('.').pop()?.toLowerCase() ?? '';
     return ({ flac: 'FLAC', mp3: 'MP3', m4a: 'AAC', aac: 'AAC', ogg: 'OGG', opus: 'OPUS', wav: 'WAV', webm: 'OPUS' } as Record<string, string>)[ext] ?? '';
 }
 
