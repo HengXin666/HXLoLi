@@ -30,7 +30,7 @@ Decision-ID: music-player-v2
 - 多份歌词: `MusicTrack.lyrics: [{ key, label, assUrl, detailId? }]`。旧数据只有 `assUrl` 时派生一份 `default`。选择按歌存 localStorage (`hxloli-music-lyric`), 各 Tab 通过 storage 事件同步。`AssLyrics` 用 `pickLyric` 取当前歌词, 详细配置读 `static/info/<detailId 或歌曲 id>.json`。
 - 状态额外存 `trackId`, 恢复时先按 id 找。
 - Media Session: 锁屏, 耳机按键和键盘媒体键能播放, 暂停, 切歌和拖进度。
-- 面板: 64px 封面, 歌名和 "歌手 · 番剧" 自动滚动, 格式标签和加载状态; 自绘拖动条 (已缓冲段, 悬停时间提示, 拖动时只改本地值松手再跳); 歌词分段选择; 音量; 播放列表加搜索, 正在播放的一行显示跳动小条, 打开时滚到当前歌。全部颜色走 `--ifm-*` 令牌, 亮色下文字用压暗的粉。
+- 面板: 64px 封面, 歌名和 "歌手 · 番剧" 自动滚动, 格式标签 (按扩展名; 音乐库把 VBR MP3 码流直拷进 MP4 的 `.mp3.m4a` 标 MP3, 见 HXLoLi-Music 的 music-vbr-mp3-remux) 和加载状态; 自绘拖动条 (已缓冲段, 悬停时间提示, 拖动时只改本地值松手再跳); 歌词分段选择; 音量; 播放列表加搜索, 正在播放的一行显示跳动小条, 打开时滚到当前歌。全部颜色走 `--ifm-*` 令牌, 亮色下文字用压暗的粉。
 - `static/sw.js` 不拦截音乐请求, 只在 activate 时清掉不再使用的 `hx-music-*` 桶: 歌词, 切片音频和贴图由 musicCache 缓存, 字体, 封面和详细配置靠 HTTP 缓存, 直链音频开播后也写进 musicCache (CF 对 `/static/*` 回 7 天 max-age, URL 带 `?v=<tag>`)。
 
 验证: tsc 对改动文件无报错; 面板用 esbuild 单独打包, 在用户机器的 headless chromium 截图看过亮暗两套和分片下载状态。
