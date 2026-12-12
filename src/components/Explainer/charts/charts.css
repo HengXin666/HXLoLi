@@ -1,0 +1,115 @@
+/*
+  HX-UI 2 图表 (chart.tsx, bar-compare.tsx, bullet.tsx) 的样式, 把原版的 Tailwind v4 类逐条翻成普通 CSS.
+  HX-UI 的令牌名 (--muted, --muted-foreground, --foreground, --background, --border, --success, --chart-1..5) 在 .hxc 里
+  接到 Explainer 的 --hxe-* (它们本来就取自 HX-UI theme.css 的同一组数值), 强调色用博客粉. 只在 .hxc 下生效
+*/
+.hxc {
+  --background: var(--hxe-card, oklch(0.995 0 0));
+  --foreground: var(--hxe-fg, oklch(0.17 0.005 270));
+  --muted: var(--hxe-muted, oklch(0.967 0.002 270));
+  --muted-foreground: var(--hxe-muted-fg, oklch(0.52 0.012 270));
+  --border: var(--hxe-border, oklch(0.92 0.004 270));
+  --success: var(--hxe-success, oklch(0.63 0.16 152));
+  --chart-1: var(--hxe-brand, oklch(0.6 0.18 330));
+  --chart-2: oklch(0.7 0.14 190);
+  --chart-3: oklch(0.75 0.15 75);
+  --chart-4: oklch(0.65 0.2 330);
+  --chart-5: oklch(0.6 0.12 150);
+}
+.hxc p { margin: 0; }
+.hxc-w-full { width: 100%; }
+
+/* ---------- ChartContainer ---------- */
+.hxc-container { display: flex; aspect-ratio: 16 / 9; justify-content: center; font-size: 0.75rem; line-height: 1rem; }
+.hxc-container .recharts-cartesian-axis-tick text { fill: var(--muted-foreground); }
+.hxc-container .recharts-cartesian-grid line[stroke='#ccc'] { stroke: color-mix(in oklch, var(--border) 50%, transparent); }
+.hxc-container .recharts-curve.recharts-tooltip-cursor { stroke: var(--border); }
+.hxc-container .recharts-dot[stroke='#fff'] { stroke: transparent; }
+.hxc-container .recharts-layer, .hxc-container .recharts-sector, .hxc-container .recharts-surface { outline: none; }
+.hxc-container .recharts-rectangle.recharts-tooltip-cursor { fill: var(--muted); }
+.hxc-container .recharts-reference-line [stroke='#ccc'] { stroke: var(--border); }
+.hxc-container .hxc-vlabel, .hxc-container .recharts-label-list text { fill: var(--foreground); font: 600 13px var(--ifm-font-family-base, sans-serif); font-variant-numeric: tabular-nums; }
+/* 横向图的类目刻度 (bar-compare.tsx 的 CatTick): 正文色, 主角加粗 */
+.hxc-container .hxc-cat text { fill: var(--hxe-fg-2, var(--foreground)); font: 13px var(--ifm-font-family-base, sans-serif); }
+.hxc-container .hxc-cat text.strong { fill: var(--foreground); font-weight: 600; }
+
+/* ---------- ChartTooltipContent ---------- */
+.hxc-tooltip {
+  display: grid; min-width: 8rem; align-items: start; gap: 0.375rem; border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklch, var(--border) 50%, transparent); background: var(--background);
+  padding: 0.375rem 0.625rem; font-size: 0.75rem; line-height: 1rem;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+.hxc-tt-label { font-weight: 500; }
+.hxc-tt-items { display: grid; gap: 0.375rem; }
+.hxc-tt-row { display: flex; width: 100%; flex-wrap: wrap; align-items: stretch; gap: 0.5rem; }
+.hxc-tt-row.dot { align-items: center; }
+.hxc-tt-row > svg { width: 0.625rem; height: 0.625rem; color: var(--muted-foreground); }
+.hxc-ind { flex-shrink: 0; border-radius: 2px; border-color: var(--color-border); background: var(--color-bg); }
+.hxc-ind.dot { width: 0.625rem; height: 0.625rem; }
+.hxc-ind.line { width: 0.25rem; }
+.hxc-ind.dashed { width: 0; border: 1.5px dashed var(--color-border); background: transparent; }
+.hxc-ind.nest { margin: 0.125rem 0; }
+.hxc-tt-main { display: flex; flex: 1; justify-content: space-between; line-height: 1; }
+.hxc-tt-main.end { align-items: flex-end; }
+.hxc-tt-main.center { align-items: center; }
+.hxc-muted { color: var(--muted-foreground); }
+.hxc-tt-val { font-family: var(--hxe-mono, ui-monospace, monospace); font-weight: 500; color: var(--foreground); font-variant-numeric: tabular-nums; }
+
+/* ---------- ChartLegendContent ---------- */
+.hxc-legend { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.hxc-legend.bottom { padding-top: 0.75rem; }
+.hxc-legend.top { padding-bottom: 0.75rem; }
+.hxc-legend-item { display: flex; align-items: center; gap: 0.375rem; }
+.hxc-legend-item > svg { width: 0.75rem; height: 0.75rem; color: var(--muted-foreground); }
+.hxc-legend-sw { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border-radius: 2px; }
+
+/* ---------- Bullet ---------- */
+.hxc-bullet { width: 100%; }
+.hxc-bullet .rows { list-style: none; margin: 0 !important; padding: 0 !important; }
+.hxc-bullet .rows > li { margin: 0; overflow: hidden; }
+.hxc-bullet .rows > li + li { border-top: 1px solid var(--border); }
+/* 行容器叫 brow 不叫 grid: 站点全局有 .grid 规则 (上边框 + 外边距) */
+.hxc-bullet .brow {
+  display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 6.5rem; align-items: center; column-gap: 1rem;
+  padding: 0.875rem 0;
+}
+.hxc-bullet.sm .brow { padding: 0.625rem 0; }
+.hxc-bullet .name { min-width: 0; }
+.hxc-bullet .lb, .hxc-bullet .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hxc-bullet .lb { font-size: 14px; line-height: 1.25rem; font-weight: 500; }
+.hxc-bullet .sub { font-size: 12.5px; line-height: 1.1rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.hxc-bullet .track { position: relative; width: 100%; overflow: hidden; border-radius: 0.25rem; height: 1.75rem; }
+.hxc-bullet.sm .track { height: 1.25rem; }
+.hxc-bullet .band, .hxc-bullet .val, .hxc-bullet .mark { transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.hxc-bullet .band { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform-origin: left; }
+.hxc-bullet .val { position: absolute; top: 50%; left: 0; width: 100%; transform-origin: left; border-radius: 2px; height: 0.875rem; }
+.hxc-bullet.sm .val { height: 0.625rem; }
+.hxc-bullet .mark { position: absolute; left: 0; width: 100%; }
+.hxc-bullet .mark.prior { top: 28%; bottom: 28%; }
+.hxc-bullet .mark.target { top: 0.25rem; bottom: 0.25rem; }
+.hxc-bullet .mark span { position: absolute; top: 0; bottom: 0; left: -1px; width: 0.125rem; border-radius: 999px; }
+.hxc-bullet .mark.prior span { background: var(--chart-1); box-shadow: 0 0 0 1px var(--background); }
+.hxc-bullet .mark.target span { background: var(--foreground); box-shadow: 0 0 0 1.5px var(--background); }
+.hxc-bullet .num { text-align: right; font-variant-numeric: tabular-nums; }
+.hxc-bullet .num .v { font: 600 15px/1.25rem var(--ifm-font-family-base, sans-serif); font-variant-numeric: tabular-nums; }
+.hxc-bullet .num .st { font: 12.5px/1.1rem var(--ifm-font-family-base, sans-serif); font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.hxc-bullet .num .st.met { color: var(--success); }
+.hxc-bullet .muted { color: var(--muted-foreground); }
+.hxc-bullet .more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease-out, opacity 200ms ease-out; }
+.hxc-bullet .more.open { grid-template-rows: 1fr; opacity: 1; }
+.hxc-bullet .more > div { min-height: 0; overflow: hidden; }
+.hxc-bullet .more p { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0 0 0.75rem calc(7.5rem + 1rem); font-size: 12.5px; color: var(--muted-foreground); }
+.hxc-bullet .more span { display: inline-flex; align-items: center; gap: 0.25rem; }
+.hxc-bullet .more .sw { width: 0.5rem; height: 0.5rem; border-radius: 2px; }
+.hxc-bullet .more .tl { width: 0.125rem; height: 0.625rem; background: var(--foreground); }
+.hxc-bullet .more .pl { width: 0.125rem; height: 0.5rem; background: var(--chart-1); }
+@media (max-width: 639.98px) {
+  .hxc-bullet .brow { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.5rem; }
+  .hxc-bullet .track { grid-column: span 2 / span 2; grid-row-start: 2; }
+  .hxc-bullet .num { grid-row-start: 1; grid-column-start: 2; }
+  .hxc-bullet .more p { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hxc-bullet .band, .hxc-bullet .val, .hxc-bullet .mark, .hxc-bullet .more { transition: none; }
+}
