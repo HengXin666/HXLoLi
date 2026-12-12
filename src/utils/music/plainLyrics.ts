@@ -306,7 +306,7 @@ export function parsePlainLyrics(ass: string): PlainLyrics {
         const segs = toSegs(c);
         const text = segs.map((s) => s.text).join('').trim();
         const hasRuby = segs.some((s) => s.ruby);
-        const kind = KANA.test(text) || hasRuby ? 'jp' : HAN.test(text) ? 'tr' : 'other';
+        const kind: Built['kind'] = KANA.test(text) || hasRuby ? 'jp' : HAN.test(text) ? 'tr' : 'other';
         return { start: c.t0, end: c.t1, segs, kind, text, hasRuby };
     }).filter((l) => l.text.length > 0).sort((a, b) => a.start - b.start);
 
