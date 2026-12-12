@@ -2,6 +2,7 @@
 import type { DownloadProgress } from 'hx-cdn-forge';
 import { fetchMusic, reqMusicByCDN } from '@site/src/utils/cdn/linkJsDelivr';
 import { readMusicCache, writeMusicCache } from './musicCache';
+import { ResourceMemo } from './resourceMemo';
 
 /** 已传输的比例, 0 到 1 */
 export type LyricProgress = (ratio: number) => void;
@@ -65,17 +66,36 @@ async function fetchTextDirect(url: string, onProgress: LyricProgress): Promise<
   return new Blob(parts as BlobPart[]).text();
 }
 
+/** 最近几首的歌词文本留在内存: 缩放, 切换显示面重建渲染器时直接拿, 不再读缓存也不报进度 */
+const lyricMemo = new ResourceMemo<string>(6);
+const lyricListeners = new Map<string, Set<LyricProgress>>();
+
 /**
- * 取一份 ASS 的文本. .gz 走 reqMusicByCDN: 音乐库有切片时各切片并行下载,
+ * 取一份 ASS 的文本, 每个路径只取一次: 并发的调用共用同一次下载, 各自收到进度;
+ * 只有真的走网络时才报进度, 内存或音乐缓存命中时不报, 调用方据此不显示进度条
+ */
+export function loadLyricText(assPath: string, onProgress: LyricProgress, directUrl?: string): Promise<string> {
+  const listeners = lyricListeners.get(assPath) ?? new Set<LyricProgress>();
+  lyricListeners.set(assPath, listeners);
+  listeners.add(onProgress);
+  const fanOut: LyricProgress = (r) => lyricListeners.get(assPath)?.forEach((f) => f(r));
+  const job = lyricMemo.get(assPath, () => downloadLyricText(assPath, fanOut, directUrl));
+  const done = (): void => {
+    listeners.delete(onProgress);
+    if (listeners.size === 0 && lyricListeners.get(assPath) === listeners) lyricListeners.delete(assPath);
+  };
+  job.then(done, done);
+  return job;
+}
+
+/**
+ * 下载一份 ASS 的文本. .gz 走 reqMusicByCDN: 音乐库有切片时各切片并行下载,
  * 下完的切片留在 HTTP 缓存里, 中断后重来只补缺的切片. 没有 .gz 时下载原文件,
  * 引擎失败且给了 directUrl 时直接 GET 它. 拿到的文本都存进音乐缓存.
  */
-export async function loadLyricText(assPath: string, onProgress: LyricProgress, directUrl?: string): Promise<string> {
+async function downloadLyricText(assPath: string, onProgress: LyricProgress, directUrl?: string): Promise<string> {
   const cached = await readMusicCache('lyric', assPath);
-  if (cached) {
-    onProgress(1);
-    return cached.text();
-  }
+  if (cached) return cached.text();
   const report = (p: DownloadProgress): void => {
     onProgress(p.total > 0 ? Math.min(1, p.loaded / p.total) : p.percentage / 100);
   };
