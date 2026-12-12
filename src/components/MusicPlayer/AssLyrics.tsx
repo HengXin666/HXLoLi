@@ -44,6 +44,7 @@ import {
   FaWindowRestore,
 } from 'react-icons/fa';
 import styles from './AssLyrics.module.css';
+import { useLyricsDock } from '@site/src/utils/music/lyricsDock';
 import { useLyricsPip } from './lyricsPip';
 import { ResourceMemo } from '@site/src/utils/music/resourceMemo';
 
@@ -365,24 +366,31 @@ function createJSOInstance(options: {
 }
 
 /** 歌词画在哪: 页面悬浮窗, 页面全屏, 桌面置顶窗; 置顶窗优先于全屏 */
-type LyricsSurface = 'float' | 'fullscreen' | 'pip';
+/**
+ * 显示面; dock = 播放器页面的停靠位 (src/utils/music/lyricsDock.ts), 在页面上时优先于悬浮窗
+ * .agents/notes/implemented/feature/2026-12-12-music-player-page.md
+ */
+type LyricsSurface = 'float' | 'fullscreen' | 'pip' | 'dock';
 
 interface CanvasLayout {
   surface: LyricsSurface;
   size: { w: number; h: number };
   preprocessAss: boolean;
   pipWindow: Window | null;
+  dock: HTMLElement | null;
 }
 
 /**
- * 两块画布该有的像素尺寸: 全屏和置顶窗铺满所在窗口, 悬浮窗跟随自身大小; 裁剪模式渲染固定 1080p, 再裁到显示画布
+ * 两块画布该有的像素尺寸: 全屏和置顶窗铺满所在窗口, 停靠位跟随停靠元素, 悬浮窗跟随自身大小; 裁剪模式渲染固定 1080p, 再裁到显示画布
  * .agents/notes/implemented/feature/2026-12-12-music-lyrics-fetch-once.md
  */
 function canvasSizes(l: CanvasLayout): { render: { w: number; h: number }; display: { w: number; h: number } | null } {
   const win = l.pipWindow ?? window;
-  const view = l.surface !== 'float'
-    ? { w: win.innerWidth, h: win.innerHeight }
-    : { w: Math.round(l.size.w), h: Math.round(l.size.h) };
+  const view = l.surface === 'dock' && l.dock
+    ? { w: l.dock.clientWidth, h: l.dock.clientHeight }
+    : l.surface !== 'float'
+      ? { w: win.innerWidth, h: win.innerHeight }
+      : { w: Math.round(l.size.w), h: Math.round(l.size.h) };
   return l.preprocessAss ? { render: { w: 1920, h: 1080 }, display: view } : { render: view, display: null };
 }
 
@@ -396,7 +404,9 @@ let globalSubtitleOffset = loadSubtitleOffset();
 
 // ========== 组件 ==========
 export default function AssLyrics(): React.ReactElement | null {
-  const showLyrics = useMusicStore((s) => s.showLyrics);
+  const dock = useLyricsDock();
+  // 停靠位在时总是显示; 离开播放器页面后回到用户自己的开关
+  const showLyrics = useMusicStore((s) => s.showLyrics) || dock !== null;
   const lyricsFullscreen = useMusicStore((s) => s.lyricsFullscreen);
   const trackIndex = useMusicStore((s) => s.trackIndex);
   const pl = useMusicStore((s) => s.playlist);
@@ -416,7 +426,7 @@ export default function AssLyrics(): React.ReactElement | null {
   const lyric = pickLyric(currentTrack, lyricChoice);
   const pip = useLyricsPip();
   const pipWindow = pip.pipWindow;
-  const surface: LyricsSurface = pipWindow ? 'pip' : lyricsFullscreen ? 'fullscreen' : 'float';
+  const surface: LyricsSurface = pipWindow ? 'pip' : lyricsFullscreen ? 'fullscreen' : dock ? 'dock' : 'float';
 
   const containerRef = useRef<HTMLDivElement>(null);
   // 主渲染 canvas (SubtitlesOctopus Worker 渲染到此)
@@ -444,8 +454,8 @@ export default function AssLyrics(): React.ReactElement | null {
   const rafIdRef = useRef<number | null>(null);
   /** 缩放后要求循环补画一帧: 改画布尺寸会清空画面, 暂停时时间不动, 循环不会自己重画 */
   const forceDrawRef = useRef(false);
-  const layoutRef = useRef<CanvasLayout>({ surface, size, preprocessAss, pipWindow });
-  layoutRef.current = { surface, size, preprocessAss, pipWindow };
+  const layoutRef = useRef<CanvasLayout>({ surface, size, preprocessAss, pipWindow, dock });
+  layoutRef.current = { surface, size, preprocessAss, pipWindow, dock };
   const toolbarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const resetPosition = useCallback(() => {
@@ -926,7 +936,7 @@ export default function AssLyrics(): React.ReactElement | null {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // 尺寸不在依赖里: 缩放只改画布尺寸, 重建会销毁 Worker, 重取歌词和字体, 闪进度条
-    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, rebuildToken, preprocessAss]);
+    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, dock, rebuildToken, preprocessAss]);
 
   // ========== 缩放: 只改画布尺寸, 同一帧内多次缩放合并成一次 ==========
   const resizeFrameRef = useRef<{ win: Window; id: number } | null>(null);
@@ -964,9 +974,17 @@ export default function AssLyrics(): React.ReactElement | null {
     if (showLyrics && surface === 'float') applyCanvasSize();
   }, [showLyrics, surface, size.w, size.h, applyCanvasSize]);
 
+  // 停靠位跟着元素尺寸 (页面布局变化不一定伴随窗口 resize)
+  useEffect(() => {
+    if (!showLyrics || surface !== 'dock' || !dock) return;
+    const ro = new ResizeObserver(applyCanvasSize);
+    ro.observe(dock);
+    return () => ro.disconnect();
+  }, [showLyrics, surface, dock, applyCanvasSize]);
+
   // 全屏和置顶窗跟着所在窗口的尺寸
   useEffect(() => {
-    if (!showLyrics || surface === 'float') return;
+    if (!showLyrics || surface === 'float' || surface === 'dock') return;
     const win = pipWindow ?? window;
     win.addEventListener('resize', applyCanvasSize);
     return () => win.removeEventListener('resize', applyCanvasSize);
@@ -1115,6 +1133,11 @@ export default function AssLyrics(): React.ReactElement | null {
       </div>,
       pipWindow.document.body,
     );
+  }
+
+  // 停靠位: 画布 portal 进播放器页面的歌词面板, 工具栏由页面提供
+  if (surface === 'dock' && dock) {
+    return createPortal(<div style={{ position: 'absolute', inset: 0 }}>{canvasLayer}</div>, dock);
   }
 
   // 全屏模式

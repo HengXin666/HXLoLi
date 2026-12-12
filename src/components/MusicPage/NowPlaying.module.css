@@ -1,0 +1,229 @@
+/* 播放器页面左栏; 复用的 Scrubber / VolumeControl 读 --mp-* 变量, 由页面根 (src/pages/music/music.module.css) 提供 */
+
+.now {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.coverBox {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--hx-radius-lg);
+    overflow: hidden;
+    background: var(--hx-surface-2);
+    box-shadow: var(--hx-shadow-md);
+    transform: scale(0.97);
+    transition: transform var(--hx-dur-slow) var(--hx-ease-out), box-shadow var(--hx-dur-slow);
+}
+
+.coverBox[data-playing] {
+    transform: scale(1);
+    box-shadow: var(--hx-shadow-lg);
+}
+
+.cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.coverEmpty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--hx-text-faint);
+}
+
+.meta {
+    min-width: 0;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.artist,
+.anime {
+    margin: 4px 0 0;
+    color: var(--hx-text-dim);
+    font-size: 0.92rem;
+}
+
+.anime {
+    color: var(--hx-text-faint);
+    font-size: 0.85rem;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.tag,
+.tagBtn {
+    padding: 1px 8px;
+    border: 1px solid var(--hx-border-strong);
+    border-radius: var(--hx-radius-pill);
+    background: transparent;
+    color: var(--hx-text-dim);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+}
+
+.tagBtn {
+    cursor: pointer;
+}
+
+.tagBtn[data-on] {
+    border-color: var(--ifm-color-primary);
+    color: var(--mp-accent-ink);
+}
+
+.busy {
+    color: var(--mp-accent-ink);
+    font-size: 12px;
+}
+
+.err {
+    color: var(--ifm-color-danger);
+    font-size: 12px;
+}
+
+.progress {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.times {
+    display: flex;
+    justify-content: space-between;
+    color: var(--hx-text-faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.times button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ctl,
+.ctlMain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background var(--hx-dur-fast), transform var(--hx-dur-fast) var(--hx-ease-spring), color var(--hx-dur-fast);
+}
+
+.ctl {
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    color: var(--hx-text-dim);
+}
+
+.ctl:hover {
+    background: var(--hx-surface-2);
+    color: var(--hx-text);
+}
+
+.ctl[data-on] {
+    color: var(--mp-accent-ink);
+}
+
+.ctlMain {
+    width: 60px;
+    height: 60px;
+    background: var(--ifm-color-primary);
+    color: var(--mp-ink-on-primary);
+    box-shadow: var(--hx-shadow-sm);
+}
+
+.ctlMain:hover {
+    transform: scale(1.06);
+}
+
+.ctl:focus-visible,
+.ctlMain:focus-visible,
+.chip:focus-visible {
+    outline: none;
+    box-shadow: var(--hx-focus);
+}
+
+.versions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.label {
+    margin-right: 4px;
+    color: var(--hx-text-faint);
+    font-size: 11px;
+}
+
+.chip {
+    padding: 3px 10px;
+    border: 1px solid var(--hx-border);
+    border-radius: var(--hx-radius-pill);
+    background: var(--hx-surface-1);
+    color: var(--hx-text-dim);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chip[data-on] {
+    border-color: var(--ifm-color-primary);
+    background: var(--hx-accent-soft);
+    color: var(--mp-accent-ink);
+}
+
+@media (max-width: 996px) {
+    .now {
+        display: grid;
+        grid-template-columns: 112px 1fr;
+        gap: 12px 16px;
+    }
+
+    .coverBox {
+        grid-row: span 1;
+    }
+
+    .progress,
+    .controls,
+    .versions {
+        grid-column: 1 / -1;
+    }
+
+    .title {
+        font-size: 1.1rem;
+    }
+}
