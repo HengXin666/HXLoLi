@@ -21,7 +21,7 @@ issue #241: 歌词悬浮窗 (`AssLyrics.tsx`) 只是页面里的 fixed 层, 浏�
 
 - `src/components/MusicPlayer/lyricsPip.ts` 的 `useLyricsPip` 管窗口: 用户点击里调 `documentPictureInPicture.requestWindow`, 尺寸取当前悬浮窗; 复制 `document.styleSheets` (跨域的改用 link) 和 html 上的属性 (`data-theme` 等), CSS Modules 与 `--hx-*` 令牌在窗内照常生效; 窗口 `pagehide` 时回到悬浮窗
 - 跨标签页用独立的 BroadcastChannel `hxloli-lyrics-pip`, 消息只有 `PIP_OPENED` 和 `PIP_CLOSED {reason: user | owner-unload}`; 收到别处的 `PIP_OPENED` 就关掉自己的, 所以新开的那个总是唯一的; 主人标签页 `beforeunload` / `pagehide` 时广播 `owner-unload`, 其余标签页在悬浮窗左上角显示「恢复置顶」, 歌词没开就先打开歌词; 不自动重开: 浏览器要求用户点击
-- `AssLyrics.tsx` 派生 `LyricsSurface = float | fullscreen | pip` (置顶窗优先), 渲染, 尺寸和重建都按它分支; 置顶窗内容经 `createPortal` 渲染进 PiP 文档, 画布换了文档, 所以渲染器跟全屏切换一样重建; 控制条 (上一首, 播放暂停, 下一首, 回到悬浮窗) 按 store 的 `prev` / `toggle` / `next`, 即 COMMAND 发给 Leader, 主人不必是 Leader; 控制条用 CSS 悬停显示, 不靠主窗口计时器
+- `AssLyrics.tsx` 派生 `LyricsSurface = float | fullscreen | pip` (置顶窗优先), 渲染, 尺寸和重建都按它分支; 置顶窗内容经 `createPortal` 渲染进 PiP 文档, 画布换了文档, 所以渲染器跟全屏切换一样重建 (同一显示面内缩放不重建, 见 `.agents/notes/implemented/feature/2026-12-12-music-lyrics-fetch-once.md`); 控制条 (上一首, 播放暂停, 下一首, 回到悬浮窗) 按 store 的 `prev` / `toggle` / `next`, 即 COMMAND 发给 Leader, 主人不必是 Leader; 控制条用 CSS 悬停显示, 不靠主窗口计时器
 - 主页面隐藏时置顶窗仍要走: 歌词循环用 `pipWindow.requestAnimationFrame`, 可见性暂停对 `pip` 不生效; `musicStore.ts` 的 `getInterpolatedTime` 对 Leader 直接读 `audio.currentTime`, 不读靠主窗口 rAF 更新的 store 值; `subtitles-octopus.js` 在画布所在窗口 (`canvas.ownerDocument.defaultView`) 的 rAF 里画帧
 
 ## Alternatives considered
