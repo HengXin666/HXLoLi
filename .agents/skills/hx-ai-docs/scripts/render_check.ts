@@ -1,17 +1,18 @@
-// 打开笔记页, 报渲染错误, 把每张图和组件截成 <前缀>-<主题>-<n>.png
+// 打开笔记页, 报渲染错误, 把每个块级组件截成 <前缀>-<主题>-<宽>-<n>.png, 每个 ## 节截成 <前缀>-<主题>-<宽>-s<n>.png
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { captureSections, countBlocks, findClipped, formatConsole } from "./render_sections.ts";
 
 // 全站已知误报: Markdown 图片落在 <p> 里, MDXImg 渲染出 <div>. 只认组件栈里被标记的 <p> 直接包着 MDXImg 的那条
 const IMG_IN_P = /cannot be a descendant of <p>[\s\S]*\n>\s*<p>\n\s*<MDXImg\b/;
 // React 紧跟着报的配对警告, 自身不带组件栈, 只在上一条是 IMG_IN_P 时忽略
 const IMG_IN_P_PAIR = /^<p> cannot contain a nested <div>/;
-// KBNote 块级组件都带 hxkb 类, Red 和 Gold 不带
-const PANELS = ".hxkb";
-const BLOCKS =
-  "Lead|Stats|Layers|Fork|Flow|Compare|Evidence|Apply|Boundary|Figure|Chart";
+// 块级组件: KBNote 带 hxkb 类 (Red 和 Gold 不带), Explainer 带 hxe 类, 它的图表带 hxc 类. 只数最外层
+const PANELS = ".hxkb, .hxe, .hxc";
+// 视口宽: 1440 桌面, 390 手机 (按移动端模拟)
+const WIDTH = Number(process.env.WIDTH ?? 1440);
 const TIMEOUT_MS = 90_000;
 
 const [url, prefix, theme = "dark", mdxFile] = process.argv.slice(2);
@@ -44,23 +45,6 @@ function findChrome(): string {
   throw new Error(`no chromium-* under ${root}; set CHROME=/path/to/chrome`);
 }
 
-// React 用 %s 格式串报警告, 先代入参数再匹配, 组件栈在参数里, 不截断
-function formatConsole(args: any[]): string {
-  const vals = args.map((a) => String(a.value ?? a.description ?? ""));
-  let first = vals.shift() ?? "";
-  first = first.replace(/%[sdoOi]/g, () => vals.shift() ?? "");
-  return [first, ...vals].join(" ");
-}
-
-// index.md 里块级组件的开标签数, 代码块和行内代码里的不算
-function countBlocks(file: string): number {
-  const src = fs
-    .readFileSync(file, "utf8")
-    .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
-    .replace(/`[^`\n]*`/g, "");
-  return src.match(new RegExp(`<(${BLOCKS})\\b`, "g"))?.length ?? 0;
-}
-
 async function startChrome(): Promise<string> {
   const exe = findChrome();
   const proc = spawn(
@@ -72,7 +56,7 @@ async function startChrome(): Promise<string> {
       "--hide-scrollbars",
       "--remote-debugging-port=0",
       `--user-data-dir=${profileDir}`,
-      "--window-size=1280,1000",
+      `--window-size=${WIDTH},1000`,
       "about:blank",
     ],
     { env: { ...process.env, TMPDIR: profileDir }, stdio: "ignore" },
@@ -104,7 +88,7 @@ async function startChrome(): Promise<string> {
 
 async function main(): Promise<number> {
   fs.mkdirSync(path.dirname(prefix), { recursive: true });
-  const stale = `${path.basename(prefix)}-${theme}-`;
+  const stale = `${path.basename(prefix)}-${theme}-${WIDTH}-`;
   for (const f of fs.readdirSync(path.dirname(prefix))) {
     if (f.startsWith(stale) && f.endsWith(".png"))
       fs.rmSync(path.join(path.dirname(prefix), f));
@@ -163,6 +147,12 @@ async function main(): Promise<number> {
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Log.enable");
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: WIDTH,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: WIDTH < 600,
+  });
   // 主题在页面脚本运行前写进 localStorage, React 的 colorMode 状态才会跟着变
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `try { localStorage.setItem('theme', '${theme}') } catch {}`,
@@ -196,7 +186,7 @@ async function main(): Promise<number> {
         .filter((e) => /Syntax error|error-text|Parse error/.test(e.outerHTML)).length,
       kinds: [...document.querySelectorAll('${PANELS}')]
         .filter((e) => !e.parentElement?.closest('${PANELS}'))
-        .map((e) => [...e.classList].find((c) => c.startsWith('hxkb-') && c !== 'hxkb-panel') ?? 'hxkb'),
+        .map((e) => [...e.classList].find((c) => /^(hxkb|hxe|hxc)-/.test(c) && !['hxkb-panel', 'hxe-card'].includes(c)) ?? e.classList[0]),
     };
   })()`);
 
@@ -227,10 +217,15 @@ async function main(): Promise<number> {
       clip: { x, y, width, height, scale: 1 },
     });
     fs.writeFileSync(
-      `${prefix}-${theme}-${n++}.png`,
+      `${prefix}-${theme}-${WIDTH}-${n++}.png`,
       Buffer.from(shot.data, "base64"),
     );
   }
+
+  const s = await captureSections(evaluate, send, (k, png) =>
+    fs.writeFileSync(`${prefix}-${theme}-${WIDTH}-s${k}.png`, png),
+  );
+  const clipped = await findClipped(evaluate, PANELS);
 
   const ignored: string[] = [];
   const rest: string[] = [];
@@ -249,6 +244,7 @@ async function main(): Promise<number> {
       ? []
       : [`theme is ${appliedTheme}, wanted ${theme}`]),
     ...(skipped.length ? [`skipped panels: ${skipped.join(", ")}`] : []),
+    ...(clipped.length ? [`clipped labels: ${clipped.join(" | ")}`] : []),
     ...(expected !== null && expected !== panels
       ? [`panels ${panels}, index.md has ${expected} block components`]
       : []),
@@ -261,7 +257,9 @@ async function main(): Promise<number> {
       theme: appliedTheme,
       panels,
       expected,
+      width: WIDTH,
       shots: n,
+      sections: s,
       kinds: page.kinds,
       skipped,
       errors,

@@ -1,6 +1,7 @@
 import MDXComponents from '@theme-original/MDXComponents';
 import NoteReferences from '@site/src/components/NoteReferences';
 import { kbNoteComponents } from '@site/src/components/KBNote';
+import { explainerComponents } from '@site/src/components/Explainer';
 
 /**
  * 站点自己的 MDX 组件表。
@@ -11,6 +12,8 @@ import { kbNoteComponents } from '@site/src/components/KBNote';
  *
  * 这份文件是 theme swizzle: `@theme-original/MDXComponents` 指向被包装的原版
  * (theme-classic 的那张内置表), 展开它再覆盖, 才不会丢掉 h1/a/img/admonition 等内置映射。
+ *
+ * Explainer 组件为什么全局注册而不在笔记里 import: .agents/notes/implemented/feature/2026-12-12-explainer-component-kit.md
  */
 const components = {
     ...MDXComponents,
@@ -30,6 +33,11 @@ const components = {
      * 范例: src/components/KBNote/CATALOG.md, 检查: scripts/check-kb-note.mjs
      */
     ...kbNoteComponents,
+    /**
+     * 图解笔记组件 (Hook / Takeaway / AnalogyCard / Fold / Stepper / CompareMatrix / BarCompare ...), 和 KBNote 不重名.
+     * 范例: src/components/Explainer/CATALOG.md
+     */
+    ...explainerComponents,
 };
 
 export default components;
