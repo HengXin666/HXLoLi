@@ -25,6 +25,7 @@ import { loadLyricText } from '@site/src/utils/music/lyricLoader';
 import { loadTrackDetail, pickLyric, shouldUseLocal } from '@site/src/utils/music/musicDataLoader';
 import { useMusicStore } from '@site/src/utils/music/musicStore';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FaAlignCenter,
   FaBackward,
@@ -40,8 +41,10 @@ import {
   FaStepForward,
   FaTimes,
   FaUndo,
+  FaWindowRestore,
 } from 'react-icons/fa';
 import styles from './AssLyrics.module.css';
+import { useLyricsPip } from './lyricsPip';
 
 // ========== SubtitlesOctopus 类型声明 (Worker 模式) ==========
 interface SubtitlesOctopusInstance {
@@ -360,6 +363,9 @@ function createJSOInstance(options: {
   return instance;
 }
 
+/** 歌词画在哪: 页面悬浮窗, 页面全屏, 桌面置顶窗; 置顶窗优先于全屏 */
+type LyricsSurface = 'float' | 'fullscreen' | 'pip';
+
 // ========== 全局偏移 ==========
 let globalSubtitleOffset = loadSubtitleOffset();
 
@@ -383,6 +389,9 @@ export default function AssLyrics(): React.ReactElement | null {
   const lyricChoice = useMusicStore((s) => s.lyricChoice);
   // 当前歌词: 一首歌可有多份 (MusicTrack.lyrics), 按用户选择取, 默认第一份
   const lyric = pickLyric(currentTrack, lyricChoice);
+  const pip = useLyricsPip();
+  const pipWindow = pip.pipWindow;
+  const surface: LyricsSurface = pipWindow ? 'pip' : lyricsFullscreen ? 'fullscreen' : 'float';
 
   const containerRef = useRef<HTMLDivElement>(null);
   // 主渲染 canvas (SubtitlesOctopus Worker 渲染到此)
@@ -504,10 +513,12 @@ export default function AssLyrics(): React.ReactElement | null {
   }, []);
 
   // ========== RAF 渲染循环: 驱动 SubtitlesOctopus 的 setCurrentTime 并处理裁剪 ==========
-  const shouldRender = showLyrics && pageVisible;
+  // 置顶窗在主页面隐藏时仍可见, 循环跟着画布所在窗口的 rAF 走
+  const shouldRender = showLyrics && (pageVisible || surface === 'pip');
 
   useEffect(() => {
     if (!shouldRender) return;
+    const win = pipWindow ?? window;
 
     let lastTime = -1;
     let debugCounter = 0;
@@ -519,7 +530,7 @@ export default function AssLyrics(): React.ReactElement | null {
           console.log('[JSO] RAF: 实例为 null, 等待初始化...');
         }
         debugCounter++;
-        rafIdRef.current = requestAnimationFrame(tick);
+        rafIdRef.current = win.requestAnimationFrame(tick);
         return;
       }
       const ct = useMusicStore.getState().getInterpolatedTime() + globalSubtitleOffset;
@@ -562,17 +573,17 @@ export default function AssLyrics(): React.ReactElement | null {
           lastTime = adjustedCt;
         }
       debugCounter++;
-      rafIdRef.current = requestAnimationFrame(tick);
+      rafIdRef.current = win.requestAnimationFrame(tick);
     };
 
-    rafIdRef.current = requestAnimationFrame(tick);
+    rafIdRef.current = win.requestAnimationFrame(tick);
     return () => {
       if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
+        win.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
       }
     };
-  }, [shouldRender, preprocessAss]);
+  }, [shouldRender, preprocessAss, pipWindow]);
 
   // ========== 初始化 / 切换曲目时重建 SubtitlesOctopus 实例 ==========
   useEffect(() => {
@@ -595,14 +606,15 @@ export default function AssLyrics(): React.ReactElement | null {
           rendererRef.current = null;
         }
 
-        // 计算渲染尺寸
+        // 计算渲染尺寸: 全屏和置顶窗铺满所在窗口
+        const viewWin = pipWindow ?? window;
         let pixelW: number, pixelH: number;
         if (preprocessAss) {
           pixelW = 1920;
           pixelH = 1080;
-        } else if (lyricsFullscreen) {
-          pixelW = window.innerWidth;
-          pixelH = window.innerHeight;
+        } else if (surface !== 'float') {
+          pixelW = viewWin.innerWidth;
+          pixelH = viewWin.innerHeight;
         } else {
           pixelW = Math.round(size.w);
           pixelH = Math.round(size.h);
@@ -624,9 +636,9 @@ export default function AssLyrics(): React.ReactElement | null {
 
         // 设置 display canvas 尺寸 (预处理模式)
         if (preprocessAss && displayCanvasRef.current) {
-          if (lyricsFullscreen) {
-            displayCanvasRef.current.width = window.innerWidth;
-            displayCanvasRef.current.height = window.innerHeight;
+          if (surface !== 'float') {
+            displayCanvasRef.current.width = viewWin.innerWidth;
+            displayCanvasRef.current.height = viewWin.innerHeight;
           } else {
             displayCanvasRef.current.width = Math.round(size.w);
             displayCanvasRef.current.height = Math.round(size.h);
@@ -893,26 +905,31 @@ export default function AssLyrics(): React.ReactElement | null {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, lyricsFullscreen, rebuildToken, preprocessAss,
+    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, rebuildToken, preprocessAss,
         preprocessAss ? 0 : size.w, preprocessAss ? 0 : size.h]);
 
-  // 全屏 resize 监听
+  // 全屏和置顶窗跟着所在窗口的尺寸重建
   useEffect(() => {
-    if (!showLyrics) return;
-    const handleResize = () => {
-      if (useMusicStore.getState().lyricsFullscreen) setRebuildToken((n) => n + 1);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [showLyrics]);
+    if (!showLyrics || surface === 'float') return;
+    const win = pipWindow ?? window;
+    const handleResize = () => setRebuildToken((n) => n + 1);
+    win.addEventListener('resize', handleResize);
+    return () => win.removeEventListener('resize', handleResize);
+  }, [showLyrics, surface, pipWindow]);
 
-  const prevFullscreen = useRef(lyricsFullscreen);
+  // 隐藏歌词时一并关掉置顶窗
+  const closePip = pip.close;
+  useEffect(() => { if (!showLyrics) closePip(); }, [showLyrics, closePip]);
+
+  // 别的标签页的置顶窗随其关闭: 歌词没开就打开, 让「恢复置顶」看得见
   useEffect(() => {
-    if (prevFullscreen.current !== lyricsFullscreen) {
-      prevFullscreen.current = lyricsFullscreen;
-      setRebuildToken((n) => n + 1);
-    }
-  }, [lyricsFullscreen]);
+    if (pip.restorable && !useMusicStore.getState().showLyrics) toggleLyrics();
+  }, [pip.restorable, toggleLyrics]);
+
+  const openPip = useCallback(() => {
+    if (lyricsFullscreen) toggleLyricsFullscreen();
+    pip.open(size).catch((err) => console.error('[PiP] 打开置顶窗失败:', err));
+  }, [lyricsFullscreen, toggleLyricsFullscreen, pip.open, size]);
 
   // 拖拽逻辑
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
@@ -954,7 +971,7 @@ export default function AssLyrics(): React.ReactElement | null {
     return () => { if (toolbarTimerRef.current) clearTimeout(toolbarTimerRef.current); };
   }, []);
 
-  if (!showLyrics || !currentTrack || !lyric) return null;
+  if (!showLyrics || !currentTrack || (!lyric && surface !== 'pip')) return null;
 
   // 工具栏
   const toolbarContent = (
@@ -986,6 +1003,7 @@ export default function AssLyrics(): React.ReactElement | null {
       <button onClick={togglePreprocessAss} style={{ ...toolbarBtnStyle, background: preprocessAss ? 'rgba(0, 200, 100, 0.4)' : toolbarBtnStyle.background }} title={preprocessAss ? '关闭裁剪' : '开启裁剪'}>
         <FaCrop size={11} />
       </button>
+      {pip.supported && <button onClick={openPip} style={toolbarBtnStyle} title="置顶到桌面"><FaWindowRestore size={11} /></button>}
       <button onClick={() => toggleLyricsFullscreen()} style={toolbarBtnStyle} title="全屏"><FaExpand size={11} /></button>
       <button onClick={toggleLyrics} style={toolbarBtnStyle} title="关闭"><FaTimes size={11} /></button>
     </div>
@@ -1011,20 +1029,48 @@ export default function AssLyrics(): React.ReactElement | null {
     </div>
   ) : null;
 
+  const canvasLayer = (
+    <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+      <canvas ref={preprocessAss ? displayCanvasRef : renderCanvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
+      {preprocessAss && <canvas ref={renderCanvasRef} style={{ display: 'none' }} />}
+      {errorOverlay}
+      {progressBadge}
+      {!lyric && <div className={`${styles.badge} ${styles.progress}`}>这首歌没有歌词</div>}
+      {pip.supported && pip.restorable && (
+        <button type="button" onClick={openPip} className={`${styles.badge} ${styles.restore}`} title="恢复置顶到桌面">
+          <FaWindowRestore size={10} /> 恢复置顶
+        </button>
+      )}
+    </div>
+  );
+
+  // 置顶窗: 画布渲染进 PiP 文档, 悬停显示控制条; 按钮走与工具栏相同的 store 命令
+  if (surface === 'pip' && pipWindow) {
+    return createPortal(
+      <div className={styles.pipRoot}>
+        {canvasLayer}
+        <div className={styles.pipControls}>
+          <button onClick={prev} style={toolbarBtnStyle} title="上一首"><FaStepBackward size={11} /></button>
+          <button onClick={toggle} style={toolbarBtnStyle} title={isPlaying ? '暂停' : '播放'}>
+            {isPlaying ? <FaPause size={11} /> : <FaPlay size={11} />}
+          </button>
+          <button onClick={next} style={toolbarBtnStyle} title="下一首"><FaStepForward size={11} /></button>
+          <button onClick={closePip} style={toolbarBtnStyle} title="回到页面悬浮窗"><FaTimes size={11} /></button>
+        </div>
+      </div>,
+      pipWindow.document.body,
+    );
+  }
+
   // 全屏模式
-  if (lyricsFullscreen) {
+  if (surface === 'fullscreen') {
     return (
       <div ref={containerRef} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         onMouseEnter={showToolbar} onMouseMove={showToolbar} onMouseLeave={hideToolbar}>
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10001, display: 'flex', justifyContent: 'center', padding: '8px 12px', background: 'linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%)', opacity: toolbarVisible ? 1 : 0, transition: 'opacity 0.3s', pointerEvents: toolbarVisible ? 'auto' : 'none' }}>
           {toolbarContent}
         </div>
-        <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-          <canvas ref={preprocessAss ? displayCanvasRef : renderCanvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
-          {preprocessAss && <canvas ref={renderCanvasRef} style={{ display: 'none' }} />}
-          {errorOverlay}
-          {progressBadge}
-        </div>
+        {canvasLayer}
       </div>
     );
   }
@@ -1043,12 +1089,7 @@ export default function AssLyrics(): React.ReactElement | null {
         userSelect: 'none', pointerEvents: locked ? 'none' : 'auto',
         transition: 'background 0.2s, box-shadow 0.2s, border 0.2s',
       }}>
-      <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-        <canvas ref={preprocessAss ? displayCanvasRef : renderCanvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
-        {preprocessAss && <canvas ref={renderCanvasRef} style={{ display: 'none' }} />}
-        {errorOverlay}
-        {progressBadge}
-      </div>
+      {canvasLayer}
       {!locked && (
         <div data-drag-handle="true" onPointerDown={handlePointerDown}
           style={{

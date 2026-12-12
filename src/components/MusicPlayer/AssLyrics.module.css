@@ -1,4 +1,4 @@
-/* 歌词悬浮窗上的角标: 歌词下载进度, 锁定状态. 只用站点令牌; 只有锁定角标可点 (点了解锁), 其余不挡点击 */
+/* 歌词悬浮窗上的角标与置顶窗控制条. 角标只用站点令牌; 只有锁定和恢复置顶角标可点, 其余不挡点击 */
 
 .badge {
     position: absolute;
@@ -49,6 +49,41 @@
 
 .lock:hover,
 .lock:focus-visible {
+    opacity: 1;
+}
+
+.restore {
+    top: 6px;
+    left: 6px;
+    color: var(--hx-text);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* 置顶窗 (Document PiP) 没有工具栏计时器: 悬停或键盘聚焦时显示控制条 */
+.pipRoot {
+    position: fixed;
+    inset: 0;
+    background: #000;
+}
+
+.pipControls {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    background: linear-gradient(to top, rgb(0 0 0 / 70%), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.pipRoot:hover .pipControls,
+.pipControls:focus-within {
     opacity: 1;
 }
 
