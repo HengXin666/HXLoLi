@@ -44,6 +44,7 @@ import {
   FaWindowRestore,
 } from 'react-icons/fa';
 import styles from './AssLyrics.module.css';
+import { useLyricsDock } from '@site/src/utils/music/lyricsDock';
 import { useLyricsPip } from './lyricsPip';
 
 // ========== SubtitlesOctopus 类型声明 (Worker 模式) ==========
@@ -364,14 +365,20 @@ function createJSOInstance(options: {
 }
 
 /** 歌词画在哪: 页面悬浮窗, 页面全屏, 桌面置顶窗; 置顶窗优先于全屏 */
-type LyricsSurface = 'float' | 'fullscreen' | 'pip';
+/**
+ * 显示面; dock = 播放器页面的停靠位 (src/utils/music/lyricsDock.ts), 在页面上时优先于悬浮窗
+ * .agents/notes/implemented/feature/2026-12-12-music-player-page.md
+ */
+type LyricsSurface = 'float' | 'fullscreen' | 'pip' | 'dock';
 
 // ========== 全局偏移 ==========
 let globalSubtitleOffset = loadSubtitleOffset();
 
 // ========== 组件 ==========
 export default function AssLyrics(): React.ReactElement | null {
-  const showLyrics = useMusicStore((s) => s.showLyrics);
+  const dock = useLyricsDock();
+  // 停靠位在时总是显示; 离开播放器页面后回到用户自己的开关
+  const showLyrics = useMusicStore((s) => s.showLyrics) || dock !== null;
   const lyricsFullscreen = useMusicStore((s) => s.lyricsFullscreen);
   const trackIndex = useMusicStore((s) => s.trackIndex);
   const pl = useMusicStore((s) => s.playlist);
@@ -391,7 +398,7 @@ export default function AssLyrics(): React.ReactElement | null {
   const lyric = pickLyric(currentTrack, lyricChoice);
   const pip = useLyricsPip();
   const pipWindow = pip.pipWindow;
-  const surface: LyricsSurface = pipWindow ? 'pip' : lyricsFullscreen ? 'fullscreen' : 'float';
+  const surface: LyricsSurface = pipWindow ? 'pip' : lyricsFullscreen ? 'fullscreen' : dock ? 'dock' : 'float';
 
   const containerRef = useRef<HTMLDivElement>(null);
   // 主渲染 canvas (SubtitlesOctopus Worker 渲染到此)
@@ -612,6 +619,9 @@ export default function AssLyrics(): React.ReactElement | null {
         if (preprocessAss) {
           pixelW = 1920;
           pixelH = 1080;
+        } else if (surface === 'dock' && dock) {
+          pixelW = dock.clientWidth;
+          pixelH = dock.clientHeight;
         } else if (surface !== 'float') {
           pixelW = viewWin.innerWidth;
           pixelH = viewWin.innerHeight;
@@ -636,7 +646,10 @@ export default function AssLyrics(): React.ReactElement | null {
 
         // 设置 display canvas 尺寸 (预处理模式)
         if (preprocessAss && displayCanvasRef.current) {
-          if (surface !== 'float') {
+          if (surface === 'dock' && dock) {
+            displayCanvasRef.current.width = dock.clientWidth;
+            displayCanvasRef.current.height = dock.clientHeight;
+          } else if (surface !== 'float') {
             displayCanvasRef.current.width = viewWin.innerWidth;
             displayCanvasRef.current.height = viewWin.innerHeight;
           } else {
@@ -905,12 +918,28 @@ export default function AssLyrics(): React.ReactElement | null {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, rebuildToken, preprocessAss,
+    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, dock, rebuildToken, preprocessAss,
         preprocessAss ? 0 : size.w, preprocessAss ? 0 : size.h]);
+
+  // 停靠位跟着元素尺寸重建 (页面布局变化不一定伴随窗口 resize), 停稳 250ms 再重建
+  useEffect(() => {
+    if (!showLyrics || surface !== 'dock' || !dock) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let last = `${dock.clientWidth}x${dock.clientHeight}`;
+    const ro = new ResizeObserver(() => {
+      const now = `${dock.clientWidth}x${dock.clientHeight}`;
+      if (now === last) return;
+      last = now;
+      clearTimeout(timer);
+      timer = setTimeout(() => setRebuildToken((n) => n + 1), 250);
+    });
+    ro.observe(dock);
+    return () => { ro.disconnect(); clearTimeout(timer); };
+  }, [showLyrics, surface, dock]);
 
   // 全屏和置顶窗跟着所在窗口的尺寸重建
   useEffect(() => {
-    if (!showLyrics || surface === 'float') return;
+    if (!showLyrics || surface === 'float' || surface === 'dock') return;
     const win = pipWindow ?? window;
     const handleResize = () => setRebuildToken((n) => n + 1);
     win.addEventListener('resize', handleResize);
@@ -1060,6 +1089,11 @@ export default function AssLyrics(): React.ReactElement | null {
       </div>,
       pipWindow.document.body,
     );
+  }
+
+  // 停靠位: 画布 portal 进播放器页面的歌词面板, 工具栏由页面提供
+  if (surface === 'dock' && dock) {
+    return createPortal(<div style={{ position: 'absolute', inset: 0 }}>{canvasLayer}</div>, dock);
   }
 
   // 全屏模式
