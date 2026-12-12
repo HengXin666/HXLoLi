@@ -263,6 +263,11 @@ var SubtitlesOctopus = function (options) {
         self.subUrl = subUrl;
     };
 
+    // 在画布所在窗口的 rAF 里画: 画布可能在歌词置顶窗 (Document PiP) 里, 主窗口隐藏时它的 rAF 会停
+    function frameWindow() {
+        return (self.canvas && self.canvas.ownerDocument && self.canvas.ownerDocument.defaultView) || window;
+    }
+
     self.renderFrameData = null;
     function renderFrames() {
         var data = self.renderFramesData;
@@ -371,7 +376,7 @@ var SubtitlesOctopus = function (options) {
                         if (self.lastRenderTime < data.time) {
                             self.lastRenderTime = data.time;
                             self.renderFramesData = data;
-                            window.requestAnimationFrame(renderFrames);
+                            frameWindow().requestAnimationFrame(renderFrames);
                         }
                         break;
                     }
@@ -379,7 +384,7 @@ var SubtitlesOctopus = function (options) {
                         if (self.lastRenderTime < data.time) {
                             self.lastRenderTime = data.time;
                             self.renderFramesData = data;
-                            window.requestAnimationFrame(renderFastFrames);
+                            frameWindow().requestAnimationFrame(renderFastFrames);
                         }
                         break;
                     }

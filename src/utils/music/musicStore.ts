@@ -305,7 +305,10 @@ function getPrevIndex(current: number, total: number, mode: PlayMode): number {
 }
 
 export const useMusicStore = create<MusicStore>((set, get) => {
-    /** 更新时间 RAF 循环 (仅 Leader) */
+    /**
+     * 更新时间 RAF 循环 (仅 Leader); 标签页隐藏时会停, 所以 getInterpolatedTime 对 Leader 直接读 audio
+     * .agents/notes/implemented/feature/2026-12-12-music-lyrics-pip.md
+     */
     function startTimeUpdate(): void {
         stopTimeUpdate();
         const tick = () => {
@@ -923,16 +926,13 @@ export const useMusicStore = create<MusicStore>((set, get) => {
 
         /**
          * 获取插值后的当前播放时间 (秒)
-         * - Leader: 直接返回 store 中的 currentTime (由 RAF 循环从 audio.currentTime 更新)
+         * - Leader: 直接读 audio.currentTime; store 的 currentTime 靠主窗口 rAF 更新, 标签页隐藏时停, 歌词置顶窗仍要走
          * - Follower: 基于上次同步的 currentTime + (now - lastSyncTimestamp) 推算
          *   这样 ASS 歌词渲染在 Follower 上也是流畅的，不受 BroadcastChannel 同步间隔限制
          */
         getInterpolatedTime: () => {
             const s = get();
-            if (s.isLeader) {
-                // Leader 有本地 audio，currentTime 由 RAF 循环实时更新
-                return s.currentTime;
-            }
+            if (s.isLeader) return audio ? audio.currentTime : s.currentTime;
             // Follower: 在两次 STATE_SYNC 之间做线性插值
             // currentTime 是上次收到的 Leader 真值
             // lastSyncTimestamp 是收到时的 performance.now()
