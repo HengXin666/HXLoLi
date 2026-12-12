@@ -1,20 +1,35 @@
-# 3 figures: 画结构图
+# 3 figures: 配图
 
-只做一件事: 给提纲里标了配图的节配图. 产物是笔记同目录的 `fig-<名字>.svg`, 正文用 `<Figure src={require('./fig-x.svg').default} alt=... caption=... />` 引用. 这样 Figure 会把 SVG 内联渲染, 类名才生效. 写成图片路径字符串会走 `<img>`, 图会变成没样式的黑块
+只做一件事: 给提纲里标了配图的地方配图. 每张图都要有实际作用, 给人看技术和业务的重点, 不是公众号配图
+
+## 删除测试 (每张图都过)
+
+- 写得出 "看了这张图, 读者知道了 ___", 写不出就不放
+- 把它删掉, 读者少知道什么? 什么都不少 (只是好看, 或者把旁边一句话画成了图), 就删
+- 两张图回答同一个问题, 留一张. 只有两个数的对比写成一句话
+- 不放头图, 氛围图, AI 生成的插画. 生成图只在承载参考信息时用 (例如照真实界面重画的示意, 每个元素对得上来源)
+- 图题写成它回答的问题, caption 写口径和出处
 
 ## 配什么
 
-图是真结构: 节点和边对应真实的模块, 调用, 时序
+| 要讲的 | 用什么 |
+| --- | --- |
+| 架构总览, 模块和数据流, 分层 | drawio SVG (首选) |
+| 两三个参与方按时间来回 | drawio 泳道图; 要逐步看时用 `<Stepper>` + `<SeqDiagram>` |
+| 一组可比的数, 实际值对目标 | `<BarCompare>`, `<Bullet>` (HX-UI 2 移植), 套在 `<DiagramSlot>` 里写图题 |
+| 和别的方案或 App 比 | `<CompareMatrix>` 或 Markdown 表格, 行名可用 `<App>` 真图标 |
+| 一行代码里的位置关系, 阈值色带 | `scripts/svgfig.py` 生成 `fig-*.svg` |
+| 不画图也说得清的左右对照, 线性流程, 分叉 | KBNote 的 Compare / Flow / Fork |
 
-- 谁和谁之间有数据流, 而且有一条路绕过了另一条: 结构图
-- 两个参与方之间按时间来回: 泳道时序图
-- 有阈值的时间或数量: 横向色带加刻度
-- 一行代码里的位置关系: 逐字定位的代码行
-- 不画图也说得清的, 用组件: 左右对照用 Compare, 三到五步的线性流程用 Flow, 一个起点按顺序试的几条路用 Fork. 都不合适就不配
+概念图只画真结构或真流程: 节点和边对应真实的模块, 调用, 时序. 优先 drawio SVG, 不手写内联 DOM 拼图
 
-## 怎么画
+## drawio
 
-用 `scripts/svgfig.py`. 在 `ai-docs/.hx-staging/<主题>/figs.py` 里 import 它, 写坐标, 从仓库根运行, 直接存进笔记目录
+画成笔记同目录的 `<名字>.drawio.svg` (导出时勾 "包含图表副本"), 单独一行引用: `![架构总览 ##w1100##](./overview.drawio.svg)`. 嵌法细节和暗色主题下的白底卡片见 `src/components/Explainer/CATALOG.md` 的 drawio 一节: 按白底配色, 不用接近白的浅色字
+
+## svgfig
+
+在 `ai-docs/.hx-staging/<主题>/figs.py` 里 import, 写坐标, 从仓库根运行, 直接存进笔记目录, 正文用 `<Figure src={require('./fig-x.svg').default} alt=... caption=... />` 引用 (写成图片路径字符串会走 `<img>`, 类名不生效)
 
 ```python
 import sys
@@ -22,28 +37,17 @@ import sys
 sys.path.insert(0, ".agents/skills/hx-ai-docs/scripts")
 from svgfig import Fig
 
-note = "ai-docs/<分类>/<笔记>"
 f = Fig(520, 250, "谁在改文件, 谁在回答查询")
-f.zone(6, 30, 150, 212)
-f.text(14, 20, "谁在写文件", "h")
 f.box(20, 188, 122, 36, "bash, sed", "pill pk", "pk")
-f.box(220, 184, 140, 40, "磁盘上的文件")
 f.line([(142, 206), (220, 206)], "pk")
-f.line([(400, 30), (400, 240)], "sep", head=False)
-f.save(f"{note}/fig-copy.svg")
+f.save("ai-docs/<分类>/<笔记>/fig-copy.svg")
 ```
 
-类名的含义 (样式在 `src/components/KBNote/kb-note.css`)
-
-- `box` 节点, `pill` 圆角胶囊, `ghost` 虚线框, `zone` 分组底色, `band` 色带
-- `ln` 连线, `ah` 箭头 (line() 默认加, `head=False` 不加, `both=True` 两头都加), `nd` 节点组 (box() 自动加)
-- `pk` 强调色, `gd` 次强调色, 可用在节点, 连线和文字上
-- `dash` 虚线, 作为 line() 的 cls 传入. `sep` 泳道生命线, 写成 `line(pts, "sep", head=False)`, 生命线不带箭头
-- 文字 `h` 小标题, `s` 小字, `b` 加粗
+类名 (样式在 `src/components/KBNote/kb-note.css`): `box` `pill` `ghost` `zone` `band` 节点和底色, `ln` `ah` 连线和箭头, `pk` `gd` 强调色, `dash` 虚线, `sep` 泳道生命线 (`head=False`), 文字 `h` `s` `b`
 
 ## 过关条件
 
-- 提纲里标了配图的每个机制, 都有 `fig-*.svg` 或换成了 Compare / Flow / Fork, 并写进了 index.md
+- 每张图都写得出 "读者知道了 ___", 删除测试过了; 没有装饰图和插画
 - 每个节点和每条边都对应来源里真实存在的东西
 - 一张图只用一处强调色, 标的是这一节要说的那条路
-- 手改过的 SVG 能被 `python3 -c "import xml.dom.minidom as m, sys; m.parse(sys.argv[1])" <文件>` 解析. svgfig 生成的不用查, 字是否出框留给第 4 步的截图
+- drawio 图按白底配色; 手改过的 SVG 能被 `python3 -c "import xml.dom.minidom as m, sys; m.parse(sys.argv[1])" <文件>` 解析. 字是否出框留给第 4 步的截图
