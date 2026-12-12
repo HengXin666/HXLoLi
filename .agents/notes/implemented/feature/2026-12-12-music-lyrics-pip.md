@@ -37,3 +37,5 @@ issue #241: 歌词悬浮窗 (`AssLyrics.tsx`) 只是页面里的 fixed 层, 浏�
 - `static/music/ass-worker/subtitles-octopus.js` 是从 SubtitlesOctopus 定制版拷来的, 以后整体替换时要保留按画布窗口取 rAF 的两处改动
 - 置顶窗打开后主题切换不会同步进去, 重开即可
 - 只能真实浏览器验证: Document PiP 需要用户点击, headless 无法覆盖
+- 置顶窗不能透明, 也去不掉标题栏: Chrome 的 PiP 是不透明的系统窗口, 为防伪装固定显示来源标题栏 (WICG/document-picture-in-picture#32, 透明与鼠标穿透是未实现的提案 #99); 这里只做到纯黑底 (html 与 body 都设, `color-scheme: dark`, 缩放不闪白), `disallowReturnToOpener` 去掉标题栏的「返回标签页」按钮, 文档标题固定为 `PIP_TITLE` 方便窗口管理器规则匹配
+- KDE / GNOME 的 Wayland 会话下置顶由合成器决定: Chrome 140 起默认走原生 Wayland, 而 Wayland 没有应用自己置顶的标准协议 (crbug 40688401, 409717081), 置顶窗会被别的窗口盖住; 替代: KWin 窗口规则强制「保持在上层」, 或以 `--ozone-platform=x11` 启动 Chrome 走 XWayland; 详见 issue #245

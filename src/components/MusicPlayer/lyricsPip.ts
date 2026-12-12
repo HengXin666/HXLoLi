@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface DocumentPictureInPicture {
-  requestWindow(options?: { width?: number; height?: number }): Promise<Window>;
+  requestWindow(options?: { width?: number; height?: number; disallowReturnToOpener?: boolean }): Promise<Window>;
 }
 
 type PipCloseReason = 'user' | 'owner-unload';
@@ -12,6 +12,8 @@ type PipMessage =
   | { type: 'PIP_CLOSED'; tabId: string; reason: PipCloseReason };
 
 const CHANNEL_NAME = 'hxloli-lyrics-pip';
+/** 置顶窗文档标题 */
+export const PIP_TITLE = 'HXLoLi 歌词置顶';
 
 function pipApi(): DocumentPictureInPicture | null {
   if (typeof window === 'undefined') return null;
@@ -38,9 +40,14 @@ function copyStyles(target: Window): void {
   for (const attr of Array.from(document.documentElement.attributes)) {
     doc.documentElement.setAttribute(attr.name, attr.value);
   }
+  // 置顶窗是不透明的系统窗口, 网页无法让它透明; 只能做到与歌词同色的纯黑, 缩放时也不闪白底
+  doc.documentElement.style.background = '#000';
+  doc.documentElement.style.colorScheme = 'dark';
   doc.body.style.margin = '0';
   doc.body.style.background = '#000';
-  doc.title = document.title;
+  doc.body.style.overflow = 'hidden';
+  // 固定标题: 窗口管理器规则 (如 KWin 保持在上层) 可以按它匹配
+  doc.title = PIP_TITLE;
 }
 
 export interface LyricsPip {
@@ -109,7 +116,8 @@ export function useLyricsPip(): LyricsPip {
   const open = useCallback(async (size: { w: number; h: number }) => {
     const api = pipApi();
     if (!api || pipRef.current) return;
-    const win = await api.requestWindow({ width: Math.round(size.w), height: Math.round(size.h) });
+    // 不要标题栏上的「返回标签页」按钮: 控制条里已有回到悬浮窗
+    const win = await api.requestWindow({ width: Math.round(size.w), height: Math.round(size.h), disallowReturnToOpener: true });
     copyStyles(win);
     win.addEventListener('pagehide', () => {
       if (pipRef.current !== win) return;
