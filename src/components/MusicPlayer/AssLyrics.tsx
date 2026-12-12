@@ -45,6 +45,7 @@ import {
 } from 'react-icons/fa';
 import styles from './AssLyrics.module.css';
 import { useLyricsPip } from './lyricsPip';
+import { ResourceMemo } from '@site/src/utils/music/resourceMemo';
 
 // ========== SubtitlesOctopus 类型声明 (Worker 模式) ==========
 interface SubtitlesOctopusInstance {
@@ -366,6 +367,30 @@ function createJSOInstance(options: {
 /** 歌词画在哪: 页面悬浮窗, 页面全屏, 桌面置顶窗; 置顶窗优先于全屏 */
 type LyricsSurface = 'float' | 'fullscreen' | 'pip';
 
+interface CanvasLayout {
+  surface: LyricsSurface;
+  size: { w: number; h: number };
+  preprocessAss: boolean;
+  pipWindow: Window | null;
+}
+
+/**
+ * 两块画布该有的像素尺寸: 全屏和置顶窗铺满所在窗口, 悬浮窗跟随自身大小; 裁剪模式渲染固定 1080p, 再裁到显示画布
+ * .agents/notes/implemented/feature/2026-12-12-music-lyrics-fetch-once.md
+ */
+function canvasSizes(l: CanvasLayout): { render: { w: number; h: number }; display: { w: number; h: number } | null } {
+  const win = l.pipWindow ?? window;
+  const view = l.surface !== 'float'
+    ? { w: win.innerWidth, h: win.innerHeight }
+    : { w: Math.round(l.size.w), h: Math.round(l.size.h) };
+  return l.preprocessAss ? { render: { w: 1920, h: 1080 }, display: view } : { render: view, display: null };
+}
+
+/** 字体按 URL 记在内存: 换显示面, 开关裁剪重建渲染器时不再下载; 上限 96MB, 够放下 17MB 的 CJK 兜底和几首歌的专用字体 */
+const fontMemo = new ResourceMemo<ArrayBuffer>(24, 96 * 1024 * 1024, (b) => b.byteLength);
+/** 本地音乐服务器模式下的 ASS 文本, 与 loadLyricText 的内存记忆同理 */
+const localAssMemo = new ResourceMemo<string>(6);
+
 // ========== 全局偏移 ==========
 let globalSubtitleOffset = loadSubtitleOffset();
 
@@ -417,6 +442,10 @@ export default function AssLyrics(): React.ReactElement | null {
   const isResizing = useRef(false);
   const dragOffset = useRef({ x: 0, y: 0 });
   const rafIdRef = useRef<number | null>(null);
+  /** 缩放后要求循环补画一帧: 改画布尺寸会清空画面, 暂停时时间不动, 循环不会自己重画 */
+  const forceDrawRef = useRef(false);
+  const layoutRef = useRef<CanvasLayout>({ surface, size, preprocessAss, pipWindow });
+  layoutRef.current = { surface, size, preprocessAss, pipWindow };
   const toolbarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const resetPosition = useCallback(() => {
@@ -537,7 +566,8 @@ export default function AssLyrics(): React.ReactElement | null {
       const adjustedCt = Math.max(0, ct);
 
       const delta = adjustedCt - lastTime;
-      if (delta > 0.016 || delta < -0.5 || lastTime < 0) {
+      if (delta > 0.016 || delta < -0.5 || lastTime < 0 || forceDrawRef.current) {
+          forceDrawRef.current = false;
           // SubtitlesOctopus Worker 自动渲染到 canvas，只需更新时间
           jso.setCurrentTime(adjustedCt);
 
@@ -606,26 +636,17 @@ export default function AssLyrics(): React.ReactElement | null {
           rendererRef.current = null;
         }
 
-        // 计算渲染尺寸: 全屏和置顶窗铺满所在窗口
-        const viewWin = pipWindow ?? window;
-        let pixelW: number, pixelH: number;
-        if (preprocessAss) {
-          pixelW = 1920;
-          pixelH = 1080;
-        } else if (surface !== 'float') {
-          pixelW = viewWin.innerWidth;
-          pixelH = viewWin.innerHeight;
-        } else {
-          pixelW = Math.round(size.w);
-          pixelH = Math.round(size.h);
-        }
+        // 计算渲染尺寸; 之后的缩放只改画布尺寸, 不重建 (见下方 applyCanvasSize)
+        const sizes = canvasSizes(layoutRef.current);
+        const pixelW = sizes.render.w;
+        const pixelH = sizes.render.h;
 
         if (pixelW <= 0 || pixelH <= 0) {
           if (!disposed) setTimeout(initRenderer, 200);
           return;
         }
 
-        console.log(`[JSO] 初始化 SubtitlesOctopus: ${pixelW}x${pixelH}, 预处理: ${preprocessAss}, 悬浮窗 size: ${size.w}x${size.h}`);
+        console.log(`[JSO] 初始化 SubtitlesOctopus: ${pixelW}x${pixelH}, 预处理: ${preprocessAss}, 悬浮窗 size: ${layoutRef.current.size.w}x${layoutRef.current.size.h}`);
 
         // 设置 render canvas 尺寸
         const renderCanvas = renderCanvasRef.current;
@@ -635,14 +656,9 @@ export default function AssLyrics(): React.ReactElement | null {
         }
 
         // 设置 display canvas 尺寸 (预处理模式)
-        if (preprocessAss && displayCanvasRef.current) {
-          if (surface !== 'float') {
-            displayCanvasRef.current.width = viewWin.innerWidth;
-            displayCanvasRef.current.height = viewWin.innerHeight;
-          } else {
-            displayCanvasRef.current.width = Math.round(size.w);
-            displayCanvasRef.current.height = Math.round(size.h);
-          }
+        if (sizes.display && displayCanvasRef.current) {
+          displayCanvasRef.current.width = sizes.display.w;
+          displayCanvasRef.current.height = sizes.display.h;
         }
 
         // 按需加载歌曲详细配置
@@ -717,7 +733,7 @@ export default function AssLyrics(): React.ReactElement | null {
         const fetchFontRetry = async (item: { url: string; rel: string }): Promise<ArrayBuffer | null> => {
           for (let attempt = 0; attempt < 2; attempt++) {
             if (disposed) return null;
-            try { return await fetchFont(item); } catch (err) {
+            try { return await fontMemo.get(item.url, () => fetchFont(item)); } catch (err) {
               console.warn(`[JSO] 字体加载失败 (第${attempt + 1}次): ${item.rel}`, err);
               await new Promise((r) => setTimeout(r, 1500));
             }
@@ -750,15 +766,17 @@ export default function AssLyrics(): React.ReactElement | null {
             const subFullUrl = safeUrl(
               assUrlRaw.startsWith('http') ? assUrlRaw : `${origin}${assUrlRaw}`
             );
-            console.log('[JSO] 本地 fetch ASS:', subFullUrl);
-            const resp = await fetch(subFullUrl);
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            subContent = await resp.text();
+            subContent = await localAssMemo.get(subFullUrl, async () => {
+              console.log('[JSO] 本地 fetch ASS:', subFullUrl);
+              const resp = await fetch(subFullUrl);
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              return resp.text();
+            });
           } else {
             const relativePath = lyric.assRelativePath ?? lyric.assUrl;
             console.log('[JSO] loadLyricText ASS:', relativePath);
             const t0 = performance.now();
-            setLyricPercent(0);
+            // 只有真的走网络时才回调进度, 内存或缓存命中时进度条不出现
             subContent = await loadLyricText(
               relativePath,
               (r) => {
@@ -807,7 +825,9 @@ export default function AssLyrics(): React.ReactElement | null {
               if (missing.length) console.warn(`[JSO] 贴图缺 ${missing.length} 张:`, missing);
             });
 
-            jso.resize(pixelW, pixelH);
+            // 加载期间可能已经缩放过, 按此刻的布局定尺寸
+            const ready = canvasSizes(layoutRef.current).render;
+            jso.resize(ready.w, ready.h);
 
             // 设置预处理 bounds
             if (preprocessAss) {
@@ -835,7 +855,7 @@ export default function AssLyrics(): React.ReactElement | null {
             const ct = useMusicStore.getState().getInterpolatedTime() + globalSubtitleOffset;
             const currentTime = Math.max(0, ct);
             jso.setCurrentTime(currentTime);
-            console.log(`[JSO] 开始渲染: time=${currentTime.toFixed(3)}, size=${pixelW}x${pixelH}`);
+            console.log(`[JSO] 开始渲染: time=${currentTime.toFixed(3)}, size=${ready.w}x${ready.h}`);
 
             // ── 字体写入 + 热重载 ──
             // 每次 setTrack 都要重新解析整份 ASS (特效歌词常有几 MB), 所以不每到一个字体就重载:
@@ -905,17 +925,52 @@ export default function AssLyrics(): React.ReactElement | null {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, rebuildToken, preprocessAss,
-        preprocessAss ? 0 : size.w, preprocessAss ? 0 : size.h]);
+    // 尺寸不在依赖里: 缩放只改画布尺寸, 重建会销毁 Worker, 重取歌词和字体, 闪进度条
+    }, [showLyrics, lyric?.assUrl, lyric?.detailId, baseUrl, surface, pipWindow, rebuildToken, preprocessAss]);
 
-  // 全屏和置顶窗跟着所在窗口的尺寸重建
+  // ========== 缩放: 只改画布尺寸, 同一帧内多次缩放合并成一次 ==========
+  const resizeFrameRef = useRef<{ win: Window; id: number } | null>(null);
+  const applyCanvasSize = useCallback(() => {
+    const win = layoutRef.current.pipWindow ?? window;
+    if (resizeFrameRef.current) return;
+    const id = win.requestAnimationFrame(() => {
+      resizeFrameRef.current = null;
+      const { render, display } = canvasSizes(layoutRef.current);
+      if (render.w <= 0 || render.h <= 0) return;
+      const dc = displayCanvasRef.current;
+      if (display && dc && (dc.width !== display.w || dc.height !== display.h)) {
+        dc.width = display.w;
+        dc.height = display.h;
+      }
+      const jso = rendererRef.current;
+      if (jso) jso.resize(render.w, render.h);
+      else if (renderCanvasRef.current) {
+        renderCanvasRef.current.width = render.w;
+        renderCanvasRef.current.height = render.h;
+      }
+      forceDrawRef.current = true;
+    });
+    resizeFrameRef.current = { win, id };
+  }, []);
+
+  useEffect(() => () => {
+    const f = resizeFrameRef.current;
+    if (f) f.win.cancelAnimationFrame(f.id);
+    resizeFrameRef.current = null;
+  }, []);
+
+  // 悬浮窗拖动缩放
+  useEffect(() => {
+    if (showLyrics && surface === 'float') applyCanvasSize();
+  }, [showLyrics, surface, size.w, size.h, applyCanvasSize]);
+
+  // 全屏和置顶窗跟着所在窗口的尺寸
   useEffect(() => {
     if (!showLyrics || surface === 'float') return;
     const win = pipWindow ?? window;
-    const handleResize = () => setRebuildToken((n) => n + 1);
-    win.addEventListener('resize', handleResize);
-    return () => win.removeEventListener('resize', handleResize);
-  }, [showLyrics, surface, pipWindow]);
+    win.addEventListener('resize', applyCanvasSize);
+    return () => win.removeEventListener('resize', applyCanvasSize);
+  }, [showLyrics, surface, pipWindow, applyCanvasSize]);
 
   // 隐藏歌词时一并关掉置顶窗
   const closePip = pip.close;
@@ -964,7 +1019,7 @@ export default function AssLyrics(): React.ReactElement | null {
   }, []);
 
   const handleResizePointerUp = useCallback(() => {
-    if (isResizing.current) { isResizing.current = false; saveSize(size); setRebuildToken((n) => n + 1); }
+    if (isResizing.current) { isResizing.current = false; saveSize(size); }
   }, [size]);
 
   useEffect(() => {
