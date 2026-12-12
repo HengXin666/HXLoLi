@@ -112,3 +112,15 @@
     color: rgba(255, 255, 255, 0.6);
     font-size: 14px;
 }
+
+/* 窄屏特效模式: 面板高度跟着 16:9 舞台走, 不留大片空白 (页面侧见 music.module.css 的 :has) */
+@media (max-width: 996px) {
+    .body[data-view='effect'] .dockBox {
+        height: auto;
+        container-type: normal;
+    }
+
+    .body[data-view='effect'] .dock {
+        width: 100%;
+    }
+}
