@@ -13,9 +13,9 @@ node scripts/check-kb-note.mjs <笔记目录>
 ## 先定骨架
 
 - frontmatter 加两行 `mdx:` 和缩进的 `  format: mdx` (顶层 `format:` Docusaurus 不认), 其它字段照旧
-- `# 标题` 之后紧跟一个 `<Lead>`, 再写一句来源
+- `# 标题` 之后紧跟一个 `<Lead>` (或 Explainer 的 `<Hook>`, 两个只能有一个), 再写一句来源
 - 每个 `##` 是一个论点, 标题本身就是结论, 不写 `## 0xNN`
-- 每节最多一个组件, 组件前后各一两句话把它接住. 组件负责结构, 正文负责为什么
+- 组件和图放几张由删除测试定 (见 `src/components/Explainer/CATALOG.md`), 每个前后各一两句话把它接住. 组件负责结构, 正文负责为什么
 - 最后两节固定: `## 放到我的仓库里看` (用 `<Apply>`), `## 什么时候不成立` (用 `<Boundary>`)
 - 没有合适的组件就写 Markdown 列表, 不要硬套
 
@@ -152,7 +152,7 @@ whenever you're correcting your agent, think about how you can make that a deter
 ## 写不进组件的
 
 - 正文每段不超过 100 字, 超了拆段或改成列表
-- 不写 Markdown 表格, 要对照就用 `<Compare>`, 要列数字就用 `<Stats>`, 一组可比的数用 `<Chart>`
+- 两边对照用 `<Compare>`, 列数字用 `<Stats>`, 一组可比的数用 `<Chart>`; 多个方案按多个维度比可以写 Markdown 表格
 - 不写 HTML 标签, 不传 `style` / `className`
 - 块组件包正文时 (比如 `<Evidence>`), 开标签和闭标签各自单独一行, 和正文之间各空一行. 提交钩子会合并折行, 不空行就会把闭标签吸到正文行尾, MDX 编译失败
 

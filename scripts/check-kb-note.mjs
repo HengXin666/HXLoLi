@@ -11,12 +11,12 @@
  *
  * 规则 (能被脚本拦的就不写进提示词):
  *   1. 正文有组件就必须 frontmatter `mdx: { format: mdx }` (Docusaurus 只认 mdx.format, 顶层 format 会被忽略)
- *   2. 只能用 KBNote 的组件; 不允许小写 HTML 标签、style、className
- *   3. <Lead> 恰好一个, 且在第一个 ## 之前
+ *   2. 只能用 KBNote 和 Explainer 的组件; 不允许小写 HTML 标签、style、className
+ *   3. 开头恰好一个 <Lead> 或 <Hook>, 且在第一个 ## 之前
  *   4. 必须有 `## 什么时候不成立` 一节
  *   5. 组件必填字段: Stats.source, Figure.alt/caption, Apply.path (且路径存在) ...
- *   6. 不允许 Markdown 表格
  *   7. 单段正文不超过 100 字
+ * Markdown 表格允许 (对比用), 见 src/components/Explainer/CATALOG.md
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +24,15 @@ import * as runtime from 'react/jsx-runtime';
 import { evaluate } from '@mdx-js/mdx';
 import remarkGfm from 'remark-gfm';
 
-const ALLOWED = ['Lead', 'Stats', 'Layers', 'Fork', 'Flow', 'Compare', 'Evidence', 'Apply', 'Boundary', 'Figure', 'Chart', 'Red', 'Gold'];
+const KBNOTE = ['Lead', 'Stats', 'Layers', 'Fork', 'Flow', 'Compare', 'Evidence', 'Apply', 'Boundary', 'Figure', 'Chart', 'Red', 'Gold'];
+// Explainer 的名单从它的 explainerComponents 读, 组件表和检查只有一份来源
+const EXPLAINER = (() => {
+    const src = fs.readFileSync(new URL('../src/components/Explainer/index.ts', import.meta.url), 'utf8');
+    const m = /export const explainerComponents = \{([\s\S]*?)\};/.exec(src);
+    if (!m) throw new Error('src/components/Explainer/index.ts 里找不到 explainerComponents');
+    return m[1].split(',').map((x) => x.trim()).filter(Boolean);
+})();
+const ALLOWED = [...KBNOTE, ...EXPLAINER];
 const MAX_MARK = 30; // <Red>/<Gold> 里最多几个字
 const TONES = new Set(['good', 'ok', 'bad', 'last']);
 const MAX_PARA = 100;
@@ -88,6 +96,10 @@ function checkTone (errs, comp, x, where) {
     if (x?.tone !== undefined && !TONES.has(x.tone)) errs.push(`<${comp}>${where} tone 只能是 good / ok / bad / last, 实际是 ${x.tone}`);
 }
 
+/**
+ * 每个能写的组件一个桩, 只收 props 查必填字段. Explainer 的桩随 explainerComponents 增减.
+ * .agents/notes/implemented/feature/2026-12-12-explainer-component-kit.md
+ */
 function makeStubs (errs, seen) {
     const stub = (name, check) => (props) => {
         seen.push(name);
@@ -142,6 +154,23 @@ function makeStubs (errs, seen) {
         }),
         Red: stub('Red', (p) => req(errs, 'Red', p, ['children'])),
         Gold: stub('Gold', (p) => req(errs, 'Gold', p, ['children'])),
+        // Explainer: 只查必填字段, 用法见 src/components/Explainer/CATALOG.md
+        Hook: stub('Hook', (p) => req(errs, 'Hook', p, ['scene', 'question'])),
+        Takeaway: stub('Takeaway', (p) => req(errs, 'Takeaway', p, ['children'])),
+        AnalogyCard: stub('AnalogyCard', (p) => req(errs, 'AnalogyCard', p, ['part', 'like', 'same', 'diff'])),
+        Fold: stub('Fold', (p) => req(errs, 'Fold', p, ['title', 'children'])),
+        Recall: stub('Recall', (p) => list('Recall', p.items, ['q', 'a'])),
+        Src: stub('Src', (p) => req(errs, 'Src', p, ['s'])),
+        Unsure: stub('Unsure', () => {}),
+        App: stub('App', (p) => req(errs, 'App', p, ['n'])),
+        DiagramSlot: stub('DiagramSlot', (p) => { if (!p.src && !p.children) errs.push('<DiagramSlot> 要有 src 或子内容'); }),
+        Stepper: stub('Stepper', (p) => list('Stepper', p.steps, ['title'])),
+        SeqDiagram: stub('SeqDiagram', (p) => { list('SeqDiagram', p.lanes?.map((t) => ({ t })), ['t']); list('SeqDiagram', p.steps, ['items']); }),
+        ChatTerm: stub('ChatTerm', (p) => list('ChatTerm', p.steps, ['status'])),
+        CompareMatrix: stub('CompareMatrix', (p) => { list('CompareMatrix', p.columns?.map((t) => ({ t })), ['t']); list('CompareMatrix', p.rows, ['label', 'cells']); }),
+        LayerPicker: stub('LayerPicker', (p) => list('LayerPicker', p.layers, ['id', 'name', 'fields'])),
+        BarCompare: stub('BarCompare', (p) => { req(errs, 'BarCompare', p, ['x']); list('BarCompare', p.data, []); list('BarCompare', p.series, ['key', 'label']); }),
+        Bullet: stub('Bullet', (p) => list('Bullet', p.items, ['label', 'value', 'target'])),
     };
 }
 
@@ -160,25 +189,20 @@ async function checkFile (file) {
     const fence = body.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
     for (const m of fence.matchAll(/<([A-Za-z][\w.]*)/g)) {
         const tag = m[1];
-        if (/^[a-z]/.test(tag)) errs.push(`不允许 HTML 标签 <${tag}>, 用 KBNote 组件或 Markdown`);
+        if (/^[a-z]/.test(tag)) errs.push(`不允许 HTML 标签 <${tag}>, 用 KBNote / Explainer 组件或 Markdown`);
         else if (!ALLOWED.includes(tag)) errs.push(`未注册的组件 <${tag}>, 可用: ${ALLOWED.join(', ')}`);
     }
 
     // 2b. 带正文的块组件, 开闭标签和正文之间要空行.
     // 提交钩子 hx_voice fix 会把"被折行的段落"合并成一行, 把 </Evidence> 吸到正文行尾, MDX 就编译不过.
-    for (const m of fence.matchAll(/^<(Evidence|Boundary|Red|Gold)\b[^\n]*[^/]>\n(?!\n)/gm)) {
+    for (const m of fence.matchAll(/^<(Evidence|Boundary|Fold|Red|Gold)\b[^\n]*[^/]>\n(?!\n)/gm)) {
         const no = fence.slice(0, m.index).split('\n').length + offset;
         errs.push(`第 ${no} 行: <${m[1]}> 开标签后要空一行再写正文, 闭标签前也要空一行 (否则提交钩子合并折行会弄坏 MDX)`);
     }
-    for (const m of fence.matchAll(/[^\n]\n<\/(Evidence|Boundary)>/g)) {
+    for (const m of fence.matchAll(/[^\n]\n<\/(Evidence|Boundary|Fold)>/g)) {
         const no = fence.slice(0, m.index).split('\n').length + offset;
         errs.push(`第 ${no} 行: </${m[1]}> 前要空一行`);
     }
-
-    // 6. 表格
-    proseLines(body).forEach(({ line, no }) => {
-        if (/^\s*\|.*\|\s*$/.test(line) && /^\s*\|?\s*:?-{3,}/.test(body.split('\n')[no] || '')) errs.push(`第 ${no + offset} 行: 不允许 Markdown 表格`);
-    });
 
     // 7. 段落长度
     let para = [];
@@ -190,7 +214,7 @@ async function checkFile (file) {
     };
     for (const pl of proseLines(body)) {
         const t = pl.line.trim();
-        if (!t || /^(#|[-*] |\d+\. |>)/.test(t)) { flush(); continue; }
+        if (!t || /^(#|[-*] |\d+\. |>|\|)/.test(t)) { flush(); continue; }
         para.push(pl);
     }
     flush();
@@ -207,11 +231,11 @@ async function checkFile (file) {
     // 4. 不成立一节
     if (!/^##\s*什么时候不成立\s*$/m.test(body)) errs.push('缺少 `## 什么时候不成立` 一节');
 
-    // 3. Lead 位置
-    const leadAt = body.search(/^<Lead\b/m);
+    // 3. 开头: <Lead> 或 <Hook>
+    const leadAt = body.search(/^<(Lead|Hook)\b/m);
     const h2At = body.search(/^##\s/m);
-    if (leadAt < 0) errs.push('缺少 <Lead>');
-    else if (h2At >= 0 && leadAt > h2At) errs.push('<Lead> 要放在第一个 ## 之前');
+    if (leadAt < 0) errs.push('缺少开头的 <Lead> 或 <Hook>');
+    else if (h2At >= 0 && leadAt > h2At) errs.push('<Lead> / <Hook> 要放在第一个 ## 之前');
 
     // 1/5. 编译 + 桩执行
     const seen = [];
@@ -234,8 +258,8 @@ async function checkFile (file) {
         errs.push('MDX 编译或执行失败: ' + String(e.message || e).split('\n')[0]);
     }
     for (const a of missingAssets) errs.push(`图片不存在: ${a}`);
-    const leads = seen.filter((x) => x === 'Lead').length;
-    if (leads > 1) errs.push(`<Lead> 只能有一个, 实际 ${leads} 个`);
+    const leads = seen.filter((x) => x === 'Lead' || x === 'Hook').length;
+    if (leads > 1) errs.push(`<Lead> 和 <Hook> 合起来只能有一个, 实际 ${leads} 个`);
 
     return errs;
 }
