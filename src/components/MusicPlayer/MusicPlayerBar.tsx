@@ -21,6 +21,7 @@ import {
     FaVolumeMute,
     FaVolumeUp
 } from 'react-icons/fa';
+import { DeskLyricsToggle, useDeskLyricsBridge } from './DeskLyricsToggle';
 import styles from './MusicPlayerBar.module.css';
 
 /** 歌词悬浮窗锁定状态的 localStorage key (与 AssLyrics.tsx 共享) */
@@ -317,6 +318,7 @@ export function MusicNavbarButton(): React.ReactElement | null {
     const currentTime = useMusicStore((s) => s.currentTime);
     const duration = useMusicStore((s) => s.duration);
     const audioStatus = useMusicStore((s) => s.audioStatus);
+    useDeskLyricsBridge();
 
     const currentTrack = pl[trackIndex] ?? null;
     if (pl.length === 0) return null;
@@ -685,6 +687,7 @@ function MusicPanel(): React.ReactElement {
                                 无损
                             </button>
                         )}
+                        <DeskLyricsToggle />
                         {status}
                     </div>
                 </div>
