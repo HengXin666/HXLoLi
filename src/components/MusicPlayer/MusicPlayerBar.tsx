@@ -4,6 +4,7 @@
  * 放在 Navbar 右侧 "更多" 按钮的前面. 视觉沿用首页: 1px emphasis-200 细线, 6-12px 圆角,
  * 粉色 (--ifm-color-primary) 是唯一强调色, 数字用等宽 tabular, 11px 小标签, 无渐变无发光.
  */
+import Link from '@docusaurus/Link';
 import type { MusicTrack } from '@site/src/config/musicData';
 import { pickLyric } from '@site/src/utils/music/musicDataLoader';
 import { useMusicStore, type PlayMode } from '@site/src/utils/music/musicStore';
@@ -32,7 +33,7 @@ function resetLyricsPosition(): void {
 }
 
 /** 格式化时间 m:ss */
-function formatTime(seconds: number): string {
+export function formatTime(seconds: number): string {
     if (!seconds || !isFinite(seconds) || seconds < 0) return '0:00';
     const m = Math.floor(seconds / 60);
     const s = Math.floor(seconds % 60);
@@ -40,7 +41,7 @@ function formatTime(seconds: number): string {
 }
 
 /** 文件扩展名 -> 展示用格式名 */
-function formatOf(url: string | undefined): string {
+export function formatOf(url: string | undefined): string {
     const path = url?.split(/[?#]/)[0] ?? '';
     // 音乐库把 VBR MP3 码流原样拷进 MP4 (x.mp3.m4a), 编码仍是 MP3
     if (/\.mp3\.m4a$/i.test(path)) return 'MP3';
@@ -48,7 +49,7 @@ function formatOf(url: string | undefined): string {
     return ({ flac: 'FLAC', mp3: 'MP3', m4a: 'AAC', aac: 'AAC', ogg: 'OGG', opus: 'OPUS', wav: 'WAV', webm: 'OPUS' } as Record<string, string>)[ext] ?? '';
 }
 
-const PLAY_MODE_INFO: Record<PlayMode, { icon: React.ReactNode; title: string }> = {
+export const PLAY_MODE_INFO: Record<PlayMode, { icon: React.ReactNode; title: string }> = {
     'list-loop': { icon: <FaRetweet size={14} />, title: '列表循环' },
     'single-loop': {
         icon: (
@@ -75,7 +76,7 @@ function EqBars({ playing }: { playing: boolean }): React.ReactElement {
  * 横向拖动条: 进度和音量共用.
  * 拖动时只改本地值, 松手才提交 (live 时边拖边提交, 给音量用); 悬停显示该位置的值.
  */
-function Scrubber({ value, max, buffered = 0, onCommit, live = false, format, label, disabled = false, playing = false, loading = false }: {
+export function Scrubber({ value, max, buffered = 0, onCommit, live = false, format, label, disabled = false, playing = false, loading = false }: {
     value: number;
     max: number;
     buffered?: number;
@@ -201,7 +202,7 @@ function Scrubber({ value, max, buffered = 0, onCommit, live = false, format, la
  * 音量: 控制栏右端一个图标, 悬停 / 聚焦时向上弹出竖向小滑条, 和横向的进度条在形态上彻底区分.
  * 点图标静音, 在图标上滚轮 ±5%.
  */
-function VolumeControl({ volume, onChange, onToggleMute }: {
+export function VolumeControl({ volume, onChange, onToggleMute }: {
     volume: number;
     onChange: (v: number) => void;
     onToggleMute: () => void;
@@ -447,7 +448,7 @@ function DirCover({ node }: { node: DirNode }): React.ReactElement {
  * 有搜索词时平铺显示命中的歌 (标题 / 歌手 / 目录名); 没有子目录时退化为平铺列表.
  * .agents/notes/implemented/feature/2026-11-02-music-anime-tree.md
  */
-function PlaylistTree({ playlist, trackIndex, isPlaying, onPick }: {
+export function PlaylistTree({ playlist, trackIndex, isPlaying, onPick }: {
     playlist: readonly MusicTrack[];
     trackIndex: number;
     isPlaying: boolean;
@@ -686,6 +687,9 @@ function MusicPanel(): React.ReactElement {
                             </button>
                         )}
                         {status}
+                        <Link to="/music" className={styles.tagBtn} onClick={closePanel} title="打开完整播放器页面 (大歌词, 特效 / 朴素两种模式)">
+                            播放页
+                        </Link>
                     </div>
                 </div>
             </div>
