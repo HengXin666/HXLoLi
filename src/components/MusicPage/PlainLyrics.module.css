@@ -1,0 +1,149 @@
+/* 朴素歌词: 只用 --hx-* / --ifm-* 令牌, 亮暗各一套 */
+
+.wrap {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+}
+
+.list {
+    height: 100%;
+    margin: 0;
+    padding: 40% 8px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hx-border-strong) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+
+.line {
+    margin: 0;
+}
+
+.lineBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--hx-radius-md);
+    background: transparent;
+    color: var(--hx-text-faint);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: color var(--hx-dur-med) var(--hx-ease-out), background var(--hx-dur-fast), transform var(--hx-dur-med) var(--hx-ease-out);
+}
+
+.lineBtn:hover {
+    background: var(--hx-surface-1);
+    color: var(--hx-text-dim);
+}
+
+.lineBtn:focus-visible {
+    outline: none;
+    box-shadow: var(--hx-focus);
+}
+
+.main {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 2.1;
+    letter-spacing: 0.02em;
+}
+
+.main rt {
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: 0;
+    opacity: 0.85;
+}
+
+.tr {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.line[data-state='past'] .lineBtn {
+    color: var(--hx-text-dim);
+    opacity: 0.7;
+}
+
+.line[data-state='current'] .lineBtn {
+    color: var(--hx-text);
+    transform: scale(1.04);
+}
+
+.line[data-state='current'] .main {
+    color: var(--ifm-color-primary-darkest);
+}
+
+:global(html[data-theme='dark']) .line[data-state='current'] .main {
+    color: var(--ifm-color-primary-light);
+}
+
+.line[data-state='current'] .tr {
+    color: var(--hx-text-dim);
+}
+
+.resume {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--hx-border-strong);
+    border-radius: var(--hx-radius-pill);
+    background: var(--hx-surface-glass);
+    -webkit-backdrop-filter: var(--hx-glass-blur);
+    backdrop-filter: var(--hx-glass-blur);
+    color: var(--hx-text);
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: var(--hx-shadow-sm);
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    min-height: 200px;
+    padding: 24px;
+    color: var(--hx-text-dim);
+    font-size: 14px;
+    text-align: center;
+}
+
+.bar {
+    display: block;
+    width: 160px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--hx-surface-2);
+    overflow: hidden;
+}
+
+.bar > span {
+    display: block;
+    height: 100%;
+    background: var(--ifm-color-primary);
+    transform-origin: left;
+    transition: transform 0.2s linear;
+}
+
+@media (max-width: 600px) {
+    .main {
+        font-size: 1rem;
+    }
+
+    .lineBtn {
+        padding: 8px 6px;
+    }
+}
