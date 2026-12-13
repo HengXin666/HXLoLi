@@ -601,6 +601,15 @@ const aiDocsSidebar = [
           "icon": "icons/ai-network.svg",
           "tags": []
         }
+      },
+      {
+        "type": "doc",
+        "id": "工具链/Spark省CI与个人仓库额度/index",
+        "label": "Spark省CI与个人仓库额度",
+        "customProps": {
+          "icon": "icons/ai-git-fork.svg",
+          "tags": []
+        }
       }
     ],
     "customProps": {
