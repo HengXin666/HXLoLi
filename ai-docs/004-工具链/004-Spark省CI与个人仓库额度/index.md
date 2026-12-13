@@ -23,7 +23,7 @@ mdx:
 - fork 里跑 PR: 测试记在贡献者的账上, 上游只回填状态
 - 合入后抽样: 十个提交跑一次, 漏掉的交给定时构建
 - 个人公开仓库: 不花钱, 卡在并发和重复触发
-- 个人私有仓库: 每月 $12, 一个卡死的 macOS job 就能用光
+- 个人私有仓库: 每月 \$12, 一个卡死的 macOS job 就能用光
 - 自建组织: 另开一本账, 只给组织名下的仓库用
 - 对照: 个人仓库先抄去重, 超时, 跳过和夜间全量
 
@@ -68,7 +68,7 @@ Spark 的仓库是公开的, 按 GitHub 的规则它不花钱. 卡住它的是 A
 先看分钟花在哪. 下面是 Spark 维护者用公开 API 重建的那一周
 
 <DiagramSlot title="那一周的 31.8 万分钟花在哪 (分钟)" caption="口径: 2026-10-26 到 11-01 (UTC), 用公开 Actions API 重建, 含重跑, 不含贡献者 fork 里跑的 CI. 出处: apache/spark#60045 的用量评论" >
-<BarCompare data={[{ kind: '合入后 build_main', min: 138516 }, { kind: '其它定时构建', min: 104165 }, { kind: '定时 Maven', min: 35904 }, { kind: '定时 Python', min: 30438 }, { kind: '通知与报告', min: 9173 }]} x="kind" series={[{ key: 'min', label: '分钟' }]} horizontal legend={false} height={230} valueLabel={(v) => v.toLocaleString('en-US')} />
+  <BarCompare data={[{ kind: '合入后 build_main', min: 138516 }, { kind: '其它定时构建', min: 104165 }, { kind: '定时 Maven', min: 35904 }, { kind: '定时 Python', min: 30438 }, { kind: '通知与报告', min: 9173 }]} x="kind" series={[{ key: 'min', label: '分钟' }]} horizontal legend={false} height={230} valueLabel={(v) => v.toLocaleString('en-US')} />
 </DiagramSlot>
 
 定时的三类加起来约 17 万, 占 53.6%; 合入后的 push 占 43.5%. PR 的测试一分钟都不在里面, 它们早就搬到了贡献者的 fork, 下一节讲
@@ -125,7 +125,7 @@ ASF 从 2026-11 起停用这个触发器. [SPARK-60578](https://github.com/apach
 SPARK-60834 选了抽样. 下面是按那一周的数据估的每周分钟数
 
 <DiagramSlot title="合入后几个提交跑一次, 才回到 25 万以内 (每周分钟)" hint="竖线是 25 万上限; 超线的行, 右边的百分比是上限占实际用量的比例" caption="估算口径: 按 master build_main 的分钟数等比缩放, 假设一次 push 一个提交, 不含抽样检查自身的开销; 每次都跑一行是实测. 出处: #60045 的评论" >
-<Bullet rangeLabels={['超线', '贴线', '有余量']} items={[{ label: '每次都跑', value: 318197, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 3 个', value: 255124, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 4 个', value: 247240, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 5 个', value: 242509, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 10 个', value: 233048, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }]} />
+  <Bullet rangeLabels={['超线', '贴线', '有余量']} items={[{ label: '每次都跑', value: 318197, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 3 个', value: 255124, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 4 个', value: 247240, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 5 个', value: 242509, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }, { label: '每 10 个', value: 233048, target: 250000, better: 'lower', ranges: [250000, 290000], max: 330000 }]} />
 </DiagramSlot>
 
 每 3 个跑一次还超 5,124; 每 10 个才留出约 1.7 万分钟余量. 最早的实现在 workflow 里数 `git rev-list --count HEAD`, 现在改由 [merge_spark_pr.py](https://github.com/apache/spark/blob/9cdb531421c5b6ce34f863d4445cf932cef7b1fa/dev/merge_spark_pr.py#L175-L184) 合并时直接写 trailer
@@ -170,25 +170,25 @@ SPARK-60834 选了抽样. 下面是按那一周的数据估的每周分钟数
 
 </Fold>
 
-## 个人私有仓库: 每月 $12, 一个卡死的 macOS job 就能用光
+## 个人私有仓库: 每月 \$12, 一个卡死的 macOS job 就能用光
 
-<Takeaway>2026-10-28 起, 月度额度按美元给: Free $12, Pro $18. 每种 runner 按自己的单价扣, Linux 2 核每分钟 $0.006, 所以 $12 正好是 2,000 分钟</Takeaway>
+<Takeaway>2026-10-28 起, 月度额度按美元给: Free \$12, Pro \$18. 每种 runner 按自己的单价扣, Linux 2 核每分钟 \$0.006, 所以 \$12 正好是 2,000 分钟</Takeaway>
 
 <AnalogyCard part="included compute usage" like="话费套餐里的通用余额" same="每月一份, 月初清零; 没绑卡就用完即停, 不会倒欠" diff="按 runner 单价扣: macOS 每分钟 $0.062, 是 Linux 2 核的 10 倍多; 每个 job 不满一分钟按一分钟算" />
 
-改成美元后, 同样 $12 在不同 runner 上差得很远
+改成美元后, 同样 \$12 在不同 runner 上差得很远
 
 <DiagramSlot title="$12 在各种 runner 上能跑几分钟" caption="按 GitHub 计费页和 runner 价格页的单价 (2026-12-13 读) 用 $12 除, 向下取整. 私有仓库的 ubuntu-latest 是 Linux 2 核" >
-<BarCompare data={[{ runner: 'Linux 1 核 (slim)', min: 6000 }, { runner: 'Linux 2 核 arm64', min: 2400 }, { runner: 'Linux 2 核', min: 2000 }, { runner: 'Windows 2 核', min: 1200 }, { runner: 'macOS', min: 193 }]} x="runner" series={[{ key: 'min', label: '分钟' }]} horizontal legend={false} height={230} strong="Linux 2 核" valueLabel={(v) => v.toLocaleString('en-US')} />
+  <BarCompare data={[{ runner: 'Linux 1 核 (slim)', min: 6000 }, { runner: 'Linux 2 核 arm64', min: 2400 }, { runner: 'Linux 2 核', min: 2000 }, { runner: 'Windows 2 核', min: 1200 }, { runner: 'macOS', min: 193 }]} x="runner" series={[{ key: 'min', label: '分钟' }]} horizontal legend={false} height={230} strong="Linux 2 核" valueLabel={(v) => v.toLocaleString('en-US')} />
 </DiagramSlot>
 
-设想一个测试卡死, job 跑满 6 小时才被 GitHub 杀掉. Linux 2 核是 360 × $0.006 = $2.16, 一个月额度的 18%; 换成 macOS 是 $22.32, 一次就超过整月的 $12
+设想一个测试卡死, job 跑满 6 小时才被 GitHub 杀掉. Linux 2 核是 360 × \$0.006 = \$2.16, 一个月额度的 18%; 换成 macOS 是 \$22.32, 一次就超过整月的 \$12
 
 失败的 run 照样计费, 重跑另算. 10 分钟的 workflow 跑到第 5 分钟失败, 修好重跑, 一共记 15 分钟 ([GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions))
 
 所以私有仓库先做这几件
 
-- 每个 job 写 `timeout-minutes`; 只读的检查用 `ubuntu-slim`, 每分钟 $0.002
+- 每个 job 写 `timeout-minutes`; 只读的检查用 `ubuntu-slim`, 每分钟 \$0.002
 - macOS 和 Windows 只在发版或夜里跑, 平时用 Linux
 - 纯文档提交写 `[skip ci]`, 或者在提交末尾加 `skip-checks: true` ([Skipping workflow runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs))
 - 打开 90% 和 100% 的用量邮件提醒
@@ -206,7 +206,7 @@ SPARK-60834 选了抽样. 下面是按那一周的数据估的每周分钟数
 
 ## 自建组织另开一本账, 只给组织名下的仓库用
 
-<Takeaway>你建的免费组织是独立账户, 有自己的计划和每月 $12, 和个人账户的 $12 互不相干. 组织仓库里的 run 只扣组织的额度</Takeaway>
+<Takeaway>你建的免费组织是独立账户, 有自己的计划和每月 \$12, 和个人账户的 \$12 互不相干. 组织仓库里的 run 只扣组织的额度</Takeaway>
 
 <AnalogyCard part="个人账户和组织" like="同一个人名下的两张储值卡" same="各有余额, 各自月初清零" diff="卡跟着仓库走: 仓库在谁名下刷谁的卡, 个人仓库刷不到组织卡上的余额" />
 
