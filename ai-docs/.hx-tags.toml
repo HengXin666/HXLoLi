@@ -223,6 +223,16 @@ desc = "在多个方案之间做选择"
 parent = "工程与工具"
 aliases = []
 
+[tags."CI"]
+desc = "持续集成: 触发, 记账, 并发与提速"
+parent = "工程与工具"
+aliases = ["持续集成"]
+
+[tags."GitHub Actions"]
+desc = "GitHub Actions 的计费, 额度与 workflow 写法"
+parent = "CI"
+aliases = []
+
 [tags."Turnstile"]  # 3 篇在用
 desc = "Cloudflare Turnstile 的攻防两侧"
 parent = "逆向与风控"
@@ -425,10 +435,10 @@ aliases = ["动效设计"]
 # >>> hx-tags:generated begin (由 hxloli_tags.py generate 重建, 请勿手改) >>>
 [generated]
 schema_version = 1
-source_digest = "sha256:6ac869e2139703a3"
-generated_at = "2026-12-07T16:17:11Z"
-notes_scanned = 67
-tags_in_use = 70
+source_digest = "sha256:8ff2a7b56a5fa5c4"
+generated_at = "2026-12-13T05:54:07Z"
+notes_scanned = 69
+tags_in_use = 72
 
 [generated.usage]
 "AI Agent" = 25
@@ -439,8 +449,8 @@ tags_in_use = 70
 "Skill" = 6
 "上下文工程" = 6
 "选购指标" = 6
+"健康" = 5
 "DSH" = 4
-"健康" = 4
 "多智能体" = 4
 "字幕特效" = 4
 "手机" = 4
@@ -472,6 +482,8 @@ tags_in_use = 70
 "组件库" = 2
 "美股" = 2
 "Bot Defense" = 1
+"CI" = 1
+"GitHub Actions" = 1
 "KV Cache" = 1
 "LLM" = 1
 "OAuth" = 1
