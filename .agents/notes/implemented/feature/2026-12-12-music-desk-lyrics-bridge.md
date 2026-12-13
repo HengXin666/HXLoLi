@@ -11,7 +11,7 @@ Decision-ID: music-desk-lyrics-bridge
 
 ## Problem
 
-issue #250: 歌词要能透明, 置顶, 点击穿透地显示在桌面上, 并且与博客里的歌词一模一样. Document PiP (#243) 在 KDE Wayland 下既不透明也不置顶 (#245), 浏览器做不到; 本机常驻的 `hx-desk-lyrics` (HXLoLi-DeskLyrics 仓库, 原生编译同一份 fork libass 与 renderBlend, 与 Worker 逐字节一致) 能画, 但它不知道博客在放哪首, 用哪份歌词和字体, 放到了哪里
+issue #250: 歌词要能透明, 置顶, 点击穿透地显示在桌面上, 并且与博客里的歌词一模一样. Document PiP (#243) 在 KDE Wayland 下既不透明也不置顶 (#245), 浏览器做不到; 本机常驻的 `hxloli-studio` (HXLoLi-Studio 仓库, 原名 HXLoLi-DeskLyrics, 原生编译同一份 fork libass 与 renderBlend, 与 Worker 逐字节一致) 能画, 但它不知道博客在放哪首, 用哪份歌词和字体, 放到了哪里
 
 ## Decision
 
