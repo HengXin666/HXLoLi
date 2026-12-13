@@ -4,7 +4,7 @@ import fs from "node:fs";
 // index.md 里顶格写的块级组件. SeqDiagram, ChatTerm 只放在 Stepper 的 stage 里, 不单独算
 const BLOCKS =
   "Lead|Stats|Layers|Fork|Flow|Compare|Evidence|Apply|Boundary|Figure|Chart|" +
-  "Hook|Takeaway|AnalogyCard|Fold|Recall|DiagramSlot|Stepper|CompareMatrix|LayerPicker|BarCompare|Bullet";
+  "Hook|Takeaway|AnalogyCard|Fold|Recall|DiagramSlot|Stepper|CompareMatrix|LayerPicker|BarCompare|Bullet|Video|HtmlDemo";
 
 // React 用 %s 格式串报警告, 先代入参数再匹配, 组件栈在参数里, 不截断
 export function formatConsole(args: any[]): string {
@@ -56,13 +56,16 @@ export async function captureSections(
   return k;
 }
 
-// 组件里 overflow 藏起来或打省略号, 字比框宽的元素. 横向滚动容器不算. 返回每处的前 40 字
+// 组件里 overflow 藏起来或打省略号, 字比框宽的元素. 横向滚动容器和只给读屏的标签 (1px 加 clip, 如 Takeaway 的 "结论") 不算. 返回每处的前 40 字
 export async function findClipped(evaluate: Evaluate, panels: string): Promise<string[]> {
   return evaluate(`[...document.querySelectorAll('${panels}')]
     .flatMap((p) => [p, ...p.querySelectorAll('*')])
     .filter((e) => {
       if (!(e instanceof HTMLElement) || !e.innerText?.trim()) return false;
       const cs = getComputedStyle(e);
+      const srOnly = (cs.position === 'absolute' && e.clientWidth <= 1 && e.clientHeight <= 1)
+        || /rect\\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\\)/.test(cs.clip) || cs.clipPath === 'inset(50%)';
+      if (srOnly) return false;
       const hides = ['hidden', 'clip'].includes(cs.overflowX) || cs.textOverflow === 'ellipsis';
       return hides && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0;
     })

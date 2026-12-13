@@ -64,6 +64,26 @@ ABSTRACT_NOUNS = (
     r"|赋能|生态|矩阵|组合拳|层面|视角|定位|方法论|语义层"
 )
 
+# 叠词: AABB 除 REDUP_ALLOW 外全报; AA 只报下面这些语素 (动词尝试态, 形容词重叠, ABB 后缀), 它们很少跨词边界碰巧相邻。
+# 常常 / 渐渐 / 往往 / 仅仅 这类副词不在表里, 照常用。不收 大大 小小 多多 长长 高高 细细 生生 单单:
+# 「最大大小」「大小小于」「最多多少」「最长长度」「详细细节」「学生生活」「菜单单击」会误报
+REDUP_AA = frozenset(
+    "看看 试试 想想 聊聊 说说 走走 玩玩 瞧瞧 摸摸 碰碰 慢慢 好好 轻轻 静静 满满 稳稳 乖乖 早早 远远 紧紧 牢牢"
+    " 深深 淡淡 浅浅 暖暖 软软 甜甜 香香 美美 快快 乎乎 滋滋 晶晶 洋洋 悠悠 吞吞 糟糟 哄哄 腾腾 绵绵 闪闪"
+    " 飘飘 茫茫 巴巴 溜溜 嘟嘟 兮兮 喷喷 油油 嗖嗖 咚咚 哗哗 蒙蒙 呼呼 噜噜 叽叽 啦啦".split()
+)
+# AABB 里换不掉的固定说法, 作者确认过才加
+REDUP_ALLOW: frozenset[str] = frozenset()
+
+# 同节复述只比读者读得到的文字: 正文行, 加这些组件的文字 props; 数据 props (矩阵格子, 图表标签) 不比
+RESTATE_TEXT_PROPS = {
+    "Takeaway": ("children",),
+    "AnalogyCard": ("like", "same", "diff"),
+    "Hook": ("scene", "question", "answer", "lead"),
+    "Lead": ("why", "claim", "use"),
+}
+RESTATE_MIN = 6
+
 RULES: list[Rule] = [
     # ---- 三大句式指纹 (证据最强, 一律 E) ----
     Rule("em-dash", E, ("atom", "article", "blog"),
@@ -104,10 +124,10 @@ RULES: list[Rule] = [
     Rule("emoji", W, ("article",),
          "技术文里不放装饰 emoji, 最多偶尔 1 个 (随笔不管)",
          checker="emoji", limit=3),
-    # 2026-11-08 用户硬红线: ai-docs 笔记禁用 md 表格, 无例外, --allow-table 对 article 不再生效。
-    Rule("table", E, ("article",),
-         "不用 markdown 表格. 对照写成短句或分点, 结构关系画成图",
-         checker="table", limit=-1),
+    # ai-docs 允许对比表 (#248, check-kb-note 同口径); 超过 limit 行数据的表是在堆参考资料, 报警告
+    Rule("table", W, ("article",),
+         "表格只用来做对比, 不超过 10 行数据. 更长的拆成几张, 结构关系画成图",
+         checker="table", limit=10),
     # 下面三条会逼着每段塞图/表/代码, 是装饰图和编造示例的来源; 对照实验里预算版 6/6 输给无预算版。
     # 2026-11-08 停用 (profiles 置空), 保留定义以便回看。
     Rule("section-visual", E, (),
@@ -137,6 +157,14 @@ RULES: list[Rule] = [
          "一段话写成一行, 别手工折行: Markdown 会把软换行渲染成空格, 中文里会多出空格 (列表和代码块不受此限)",
          checker="hard_wrap"),
 
+    # ---- 重复 (用户要求 ai-docs 没有叠词, 没有同义复述) ----
+    Rule("redup", E, ("article",),
+         "不用叠词 (慢慢 / 满满 / 稳稳 / 干干净净 / 热乎乎). 换成具体的程度或数字",
+         checker="redup"),
+    Rule("restate", W, ("article",),
+         "同一节里一句话只说一遍: 结论, 类比和正文不复述同一个短语 (连续 6 个汉字以上). 逐处看, 是复述就删或换个角度写",
+         checker="restate", limit=RESTATE_MIN),
+
     # ---- 过程泄漏 ----
     Rule("meta-leak", E, ("atom", "article"),
          "正文里不出现「本文将介绍」「AI 生成」、TODO、本地路径、uv run 这类生成过程的痕迹",
@@ -162,7 +190,7 @@ RULES: list[Rule] = [
 
     # ---- article 专属: 共鸣段的硬约束 ----
     Rule("second-person-hook", E, ("article",),
-         "用第一人称讲自己的事, 不跟读者寒暄 (不写 你最近 / 相信你 / 如果你也)",
+         "用第一人称讲自己的事, 不跟读者寒暄 (不写 你最近 / 相信你 / 如果你也). <Hook> 的 scene 也一样: 写我遇到的或真实发生的事",
          pattern=r"(?:相信|如果|也许)(?:你|您)(?:也|还|一定|可能)|(?:你|您)(?:最近|可能已经|一定)"),
 ]
 

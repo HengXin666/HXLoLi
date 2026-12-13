@@ -11,6 +11,7 @@ export { BarCompare, Bullet, ChartContainer, ChartTooltip, ChartTooltipContent, 
 export { CompareMatrix } from './CompareMatrix';
 export { App, AppIcon, ICONS } from './icons';
 export { LayerPicker } from './LayerPicker';
+export { Video, HtmlDemo } from './Embed';
 export type { HookProps } from './Hook';
 export type { AnalogyCardProps } from './AnalogyCard';
 export type { RecallItem, RecallProps } from './Recall';
@@ -20,6 +21,7 @@ export type { ChatItem, TermLine, ChatTermStep, ChatTermProps } from './ChatTerm
 export type { BarCompareProps, SeriesSpec, BulletItem, BulletProps, ChartConfig } from './charts';
 export type { Cell, MatrixRow, CompareMatrixProps } from './CompareMatrix';
 export type { Layer, LayerPickerProps } from './LayerPicker';
+export type { VideoProps, HtmlDemoProps } from './Embed';
 export type { IconName } from './icons';
 
 import { Src, Unsure, Takeaway, Fold, DiagramSlot } from './Prose';
@@ -33,9 +35,10 @@ import { BarCompare, Bullet } from './charts';
 import { CompareMatrix } from './CompareMatrix';
 import { App } from './icons';
 import { LayerPicker } from './LayerPicker';
+import { Video, HtmlDemo } from './Embed';
 
 /** 笔记里能直接写的组件. 加一个就同时进 CATALOG.md 和 check-kb-note 的 EXPLAINER 名单 */
 export const explainerComponents = {
     Hook, Takeaway, AnalogyCard, Fold, Recall, Src, Unsure, App,
-    DiagramSlot, Stepper, SeqDiagram, ChatTerm, CompareMatrix, LayerPicker, BarCompare, Bullet,
+    DiagramSlot, Stepper, SeqDiagram, ChatTerm, CompareMatrix, LayerPicker, BarCompare, Bullet, Video, HtmlDemo,
 };
