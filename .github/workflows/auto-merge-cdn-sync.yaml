@@ -1,7 +1,10 @@
 name: "[LoLi]: 自动合并子仓库 CDN 同步 PR"
 
+# 用 pull_request 而不是 pull_request_target: GitHub 2026-12 起默认禁止公开仓库的
+# pull_request_target. 这里只处理同仓库分支的 PR, pull_request 下 GITHUB_TOKEN 仍有下面声明的写权限,
+# 且本 workflow 只跑 gh 命令, 不检出也不执行 PR 代码
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
 
