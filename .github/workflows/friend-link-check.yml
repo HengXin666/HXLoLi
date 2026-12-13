@@ -1,7 +1,11 @@
 name: 🔗 友链 PR 验证
 
+# 用 pull_request: fork PR 只拿到只读令牌, 没有 secrets
+# 校验脚本和依赖来自 base, PR 的 data/friendLinks.ts 只作为数据读取, 不检出也不执行 PR 代码
+# 通过后由 auto-merge-friend-links.yaml (workflow_run) 复核并合并
 on:
-  pull_request_target:
+  pull_request:
+    branches: [main]
     paths:
       - 'data/friendLinks.ts'
 
@@ -12,7 +16,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   # ─── 自动验证 ───
@@ -20,19 +23,20 @@ jobs:
     name: 🔍 自动验证友链数据
     runs-on: ubuntu-latest
     steps:
-      - name: 📥 检出主仓库代码 (可信的验证脚本)
+      - name: 📥 检出 base 代码 (可信的验证脚本)
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.ref }}
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: 🔀 获取 PR 提交的代码变更
+      - name: 🔀 获取 PR 提交 (只取 git 对象, 不检出)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git remote add pr_fork ${{ github.event.pull_request.head.repo.clone_url }} || true
-          git fetch pr_fork ${{ github.event.pull_request.head.ref }}
-          git checkout -B pr_branch FETCH_HEAD
-          # 此时工作区是 PR 的代码, 但 scripts/ 目录下的验证脚本来自主仓库
-          git checkout ${{ github.event.pull_request.base.sha }} -- scripts/validate-friend-links.mjs
+          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+          test "$(git rev-parse FETCH_HEAD)" = "${HEAD_SHA}"
 
       - name: 📦 安装 Node.js
         uses: actions/setup-node@v4
@@ -40,40 +44,17 @@ jobs:
           node-version: 20
           cache: 'npm'
 
-      - name: 📦 安装依赖
+      - name: 📦 安装依赖 (base 的 package.json)
         run: npm ci
 
       - name: 🔍 运行友链验证
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.sha }}
         run: |
-          echo "PR Author: $PR_AUTHOR"
+          echo "PR Author: ${PR_AUTHOR}"
           node scripts/validate-friend-links.mjs
-
-      - name: 💬 验证失败 - 评论 PR
-        if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: `## ❌ 友链验证失败\n\n请查看 [CI 日志](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}) 修正以下问题后重新提交。\n\n常见问题：\n- 只允许修改 \`data/friendLinks.ts\` 文件\n- \`github\` 字段必须与你的 GitHub 用户名一致\n- 所有链接必须可正常访问 (HTTP 200)\n- 不能删除或修改他人的友链\n- 描述不超过 50 字`
-            })
-
-      - name: ✅ 验证通过 - 评论 PR
-        if: success()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: `## ✅ 友链验证通过\n\n所有自动检查已通过，等待仓库维护者人工审核后合入。 ✨`
-            })
 
   # ─── 人工审核 ───
   manual-review:

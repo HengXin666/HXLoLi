@@ -10,12 +10,16 @@
  * 4. 数据格式合法 (所有必填字段存在且为非空字符串)
  * 5. 编译通过 (TypeScript 类型检查)
  * 6. 所有链接 HTTP 200 可达
+ *
+ * friendLinks.ts 只当数据解析, 不执行; 数组以外的内容必须与基准版本一致
  */
 
-import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseFriendLinksSource } from './friend-links-parse.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -41,28 +45,31 @@ function fail(msg) {
 const prAuthor = (process.env.PR_AUTHOR || '').toLowerCase();
 // 基准分支 (用于 diff)
 const baseSha = process.env.BASE_SHA || 'origin/main';
+// PR 的提交 (CI 只 fetch 不检出); 未设置时读工作区
+const headRef = process.env.HEAD_REF || '';
+
+// 引用会作为 git 参数, 不允许以 - 开头被当成选项
+if ([baseSha, headRef].some((ref) => ref.startsWith('-'))) {
+  log.fail(`非法的 git 引用: BASE_SHA=${baseSha} HEAD_REF=${headRef}`);
+  process.exit(1);
+}
+
+/** git 只用参数数组调用, 不经过 shell */
+const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf-8' });
 
 /* ========== 1. 检查 PR 只修改了 data/friendLinks.ts ========== */
 log.info('检查 PR 修改的文件范围...');
 
+const head = headRef || 'HEAD';
 let changedFiles;
 try {
-  changedFiles = execSync(`git diff --name-only ${baseSha}...HEAD`, {
-    cwd: ROOT,
-    encoding: 'utf-8',
-  })
+  changedFiles = git('diff', '--name-only', `${baseSha}...${head}`)
     .trim()
     .split('\n')
     .filter(Boolean);
 } catch {
   // 如果 merge-base 比较失败, 尝试直接 diff
-  changedFiles = execSync(`git diff --name-only ${baseSha} HEAD`, {
-    cwd: ROOT,
-    encoding: 'utf-8',
-  })
-    .trim()
-    .split('\n')
-    .filter(Boolean);
+  changedFiles = git('diff', '--name-only', baseSha, head).trim().split('\n').filter(Boolean);
 }
 
 const ALLOWED_FILE = 'data/friendLinks.ts';
@@ -79,50 +86,36 @@ if (!changedFiles.includes(ALLOWED_FILE)) {
 /* ========== 2. 解析新旧友链数据 ========== */
 log.info('解析友链数据...');
 
-/**
- * 从 friendLinks.ts 源码中提取友链数组
- * 去掉 TS 类型信息后, 用 Function 构造器直接执行 JS 代码, 避免正则 JSON 转换的各种陷阱
- */
+/** 解析失败记一条错误并返回 null */
 function parseFriendLinks(source) {
   try {
-    // 1. 移除 export 关键字、interface 声明、类型标注
-    let code = source;
-    // 移除 export interface ... { ... } 块
-    code = code.replace(/export\s+interface\s+\w+\s*\{[^}]*\}/gs, '');
-    // 移除 export 关键字
-    code = code.replace(/\bexport\s+/g, '');
-    // 移除变量的类型标注 (如 `: FriendLink[]`)
-    code = code.replace(/:\s*FriendLink\[\]/g, '');
-
-    // 2. 用 Function 构造器执行, 返回 friendLinks 数组
-    const fn = new Function(`${code}\nreturn friendLinks;`);
-    const result = fn();
-
-    if (!Array.isArray(result)) {
-      fail('友链数据解析失败: friendLinks 不是数组');
-      return [];
-    }
-    return result;
+    return parseFriendLinksSource(source);
   } catch (e) {
     fail(`友链数据解析失败: ${e.message}`);
-    return [];
+    return null;
   }
 }
 
 // 读取当前版本
-const currentSource = readFileSync(resolve(ROOT, ALLOWED_FILE), 'utf-8');
-const currentLinks = parseFriendLinks(currentSource);
+const currentSource = headRef
+  ? git('show', `${headRef}:${ALLOWED_FILE}`)
+  : readFileSync(resolve(ROOT, ALLOWED_FILE), 'utf-8');
+const current = parseFriendLinks(currentSource);
+const currentLinks = current?.links ?? [];
 
 // 读取基准版本
 let baseLinks = [];
+let base = null;
 try {
-  const baseSource = execSync(`git show ${baseSha}:${ALLOWED_FILE}`, {
-    cwd: ROOT,
-    encoding: 'utf-8',
-  });
-  baseLinks = parseFriendLinks(baseSource);
+  base = parseFriendLinks(git('show', `${baseSha}:${ALLOWED_FILE}`));
+  baseLinks = base?.links ?? [];
 } catch {
   log.warn('无法获取基准版本的友链数据, 跳过增量检查 (可能是首次添加)');
+}
+
+// 只允许改数组里的条目, 数组以外 (注释, 类型, 其他代码) 必须与基准版本一致
+if (current && base && (current.prefix !== base.prefix || current.suffix !== base.suffix)) {
+  fail('只允许修改 friendLinks 数组里的条目, 数组以外的内容必须与主分支一致');
 }
 
 log.ok(`基准版本: ${baseLinks.length} 条友链, 当前版本: ${currentLinks.length} 条友链`);
@@ -274,11 +267,13 @@ if (prAuthor) {
 log.info('运行 TypeScript 类型检查 (仅 data/friendLinks.ts)...');
 
 try {
-  // 仅对友链数据文件进行编译检查, 避免项目其他无关的 TS 错误导致误判
-  execSync(
-    'npx tsc --noEmit --strict --esModuleInterop --resolveJsonModule --moduleResolution node --target ES2020 --module ES2020 --skipLibCheck data/friendLinks.ts',
-    { cwd: ROOT, encoding: 'utf-8', stdio: 'pipe' }
-  );
+  // 仅对友链数据文件进行编译检查 (只编译不运行), 避免项目其他无关的 TS 错误导致误判
+  const tsFile = join(mkdtempSync(join(tmpdir(), 'friend-links-')), 'friendLinks.ts');
+  writeFileSync(tsFile, currentSource);
+  // prettier-ignore
+  const tscArgs = ['--noEmit', '--strict', '--esModuleInterop', '--resolveJsonModule', '--skipLibCheck',
+    '--moduleResolution', 'node', '--target', 'ES2020', '--module', 'ES2020'];
+  execFileSync('npx', ['tsc', ...tscArgs, tsFile], { cwd: ROOT, encoding: 'utf-8', stdio: 'pipe' });
   log.ok('TypeScript 编译通过');
 } catch (e) {
   const output = (e.stdout || '') + (e.stderr || '');
