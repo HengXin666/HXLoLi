@@ -1,141 +1,169 @@
 name: "[LoLi]: 自动合并友链 PR"
 
+# workflow_run 总是用默认分支上的本文件, 可以拿写权限, 但从不检出或执行 PR 代码
+# 「🔗 友链 PR 验证」跑在 pull_request 上, 定义来自 PR 本身, 结论只当触发信号; 下面用 API 和 base 的脚本全部重新校验
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-    branches: [main]
-    paths:
-      - 'data/friendLinks.ts'
+  workflow_run:
+    workflows: ["🔗 友链 PR 验证"]
+    types: [completed]
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
-  # --- Job 1: 自动审批并合并友链 PR ---
-  auto-merge-friend-link-pr:
-    # 安全校验: 仅处理满足所有条件的 PR
-    # 1. PR 标题包含 [友链]
-    # 2. PR 不是来自 fork 仓库 (安全考虑, 也可以放开此限制)
+  # --- Job 1: 只读复核 (PR 字段只经 env 传入, 当数据处理) ---
+  verify:
     if: |
-      contains(github.event.pull_request.title, '[友链]')
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+      author: ${{ steps.pr.outputs.author }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - name: 安全校验
+      - name: 🔎 按校验过的提交找到 PR
+        id: pr
         run: |
-          echo "🔗 友链 PR 安全校验:"
-          echo "  - 提交者: ${{ github.event.pull_request.user.login }}"
-          echo "  - 来源仓库: ${{ github.event.pull_request.head.repo.full_name }}"
-          echo "  - 目标仓库: ${{ github.repository }}"
-          echo "  - PR 标题: ${{ github.event.pull_request.title }}"
+          # fork PR 的 workflow_run.pull_requests 为空, 改为在打开的 PR 里按 head SHA 精确匹配
+          gh api --paginate "repos/${REPO}/pulls?state=open&base=main&per_page=100" \
+            | jq -s --arg sha "${HEAD_SHA}" '[.[][] | select(.head.sha == $sha)]' > pr.json
+          if [ "$(jq length pr.json)" != 1 ]; then
+            echo "❌ 找不到 head 为 ${HEAD_SHA} 的唯一打开 PR (可能已有新提交), 不合并"
+            exit 1
+          fi
+          if ! jq -e '.[0].title | contains("[友链]")' pr.json > /dev/null; then
+            echo "ℹ️ PR 标题不含 [友链], 不自动合并"
+            exit 0
+          fi
+          number=$(jq -r '.[0].number' pr.json)
+          author=$(jq -r '.[0].user.login' pr.json)
+          [[ "${number}" =~ ^[0-9]+$ && "${author}" =~ ^[A-Za-z0-9-]+$ ]]
+          echo "🔗 友链 PR #${number} (by @${author}), head ${HEAD_SHA}"
+          echo "number=${number}" >> "$GITHUB_OUTPUT"
+          echo "author=${author}" >> "$GITHUB_OUTPUT"
 
-      - name: 校验 PR 只修改了 data/friendLinks.ts
+      - name: 📄 校验 PR 只修改了 data/friendLinks.ts
+        if: steps.pr.outputs.number != ''
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          # 获取 PR 修改的文件列表
-          CHANGED_FILES=$(gh pr diff "${PR_NUMBER}" \
-            --repo "${{ github.repository }}" \
-            --name-only)
-          echo "📄 PR 修改的文件:"
-          echo "${CHANGED_FILES}"
+          files=$(gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
+            | jq -s -c '[.[][] | {filename, status}]')
+          echo "📄 PR 修改的文件: ${files}"
+          # 整个列表精确相等: 只有一个文件, 且是对 data/friendLinks.ts 的修改
+          if [ "${files}" != '[{"filename":"data/friendLinks.ts","status":"modified"}]' ]; then
+            echo "❌ 只允许修改 data/friendLinks.ts, 拒绝自动合并!"
+            exit 1
+          fi
 
-          # 只允许修改 data/friendLinks.ts
-          ALLOWED_FILES="data/friendLinks.ts"
-          while IFS= read -r file; do
-            if [ -n "$file" ] && ! echo "${ALLOWED_FILES}" | grep -qF "$file"; then
-              echo "❌ 发现未授权的文件修改: ${file}"
-              echo "🚫 安全校验失败, 拒绝自动合并!"
-              exit 1
-            fi
-          done <<< "${CHANGED_FILES}"
-          echo "✅ 文件修改范围校验通过 (仅修改 data/friendLinks.ts)"
+      - name: 📥 检出默认分支 (可信的验证脚本)
+        if: steps.pr.outputs.number != ''
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: 校验友链数据格式
+      - name: 🔀 获取 PR 提交 (只取 git 对象, 不检出)
+        if: steps.pr.outputs.number != ''
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          # 检出 PR 的代码
-          gh pr checkout "${PR_NUMBER}" --repo "${{ github.repository }}"
+          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+          test "$(git rev-parse FETCH_HEAD)" = "${HEAD_SHA}"
 
-          # 简单校验: 检查 friendLinks.ts 是否有语法错误 (使用 node 解析)
-          node -e "
-            const fs = require('fs');
-            const content = fs.readFileSync('data/friendLinks.ts', 'utf-8');
+      - name: 📦 安装 Node.js
+        if: steps.pr.outputs.number != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
 
-            // 检查基本结构
-            if (!content.includes('friendLinks')) {
-              console.error('❌ 文件中未找到 friendLinks 导出');
-              process.exit(1);
-            }
+      - name: 📦 安装依赖 (默认分支的 package.json)
+        if: steps.pr.outputs.number != ''
+        run: npm ci
 
-            // 检查是否包含必要的字段关键字
-            const requiredFields = ['name', 'owner', 'url', 'github', 'avatar', 'description'];
-            for (const field of requiredFields) {
-              if (!content.includes(field)) {
-                console.error('❌ 文件中缺少必要字段: ' + field);
-                process.exit(1);
-              }
-            }
-
-            // 检查是否有明显的恶意代码 (import/require/eval/fetch 等)
-            const dangerousPatterns = [/require\s*\(/, /import\s+.*from/, /eval\s*\(/, /Function\s*\(/];
-            // 排除原始的 export/interface 声明
-            const cleanContent = content
-              .replace(/export\s+(interface|const|type)/g, '')
-              .replace(/import\s+type/g, '');
-
-            for (const pattern of dangerousPatterns) {
-              if (pattern.test(cleanContent)) {
-                console.error('❌ 检测到可疑代码模式: ' + pattern.toString());
-                process.exit(1);
-              }
-            }
-
-            console.log('✅ 友链数据格式校验通过');
-          "
-
-      - name: 审批并合并 PR
+      - name: 🔍 用默认分支的脚本重新校验
+        if: steps.pr.outputs.number != ''
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_USER: ${{ github.event.pull_request.user.login }}
-        run: |
-          echo "🔗 检测到友链 PR #${PR_NUMBER} (by @${PR_USER})"
-          echo "📋 标题: ${{ github.event.pull_request.title }}"
+          PR_AUTHOR: ${{ steps.pr.outputs.author }}
+          BASE_SHA: ${{ github.sha }}
+          HEAD_REF: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/validate-friend-links.mjs
 
-          # 审批 PR
-          echo "✅ 正在审批 PR..."
+  # --- Job 2: 审批并合并, 然后触发主部署 workflow (含私有笔记) ---
+  merge:
+    needs: verify
+    if: needs.verify.outputs.number != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ needs.verify.outputs.number }}
+      PR_USER: ${{ needs.verify.outputs.author }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: ✅ 审批并合并 PR
+        run: |
           gh pr review "${PR_NUMBER}" \
-            --repo "${{ github.repository }}" \
+            --repo "${REPO}" \
             --approve \
             --body "🤖 友链审核通过, 自动合入にゃ♪ 欢迎 @${PR_USER} 的友链!"
 
-          # 等待一小会儿确保状态同步
           sleep 5
 
-          # Squash 合并 PR
-          echo "🔀 正在合并 PR..."
+          # 校验后 PR 若有新提交, --match-head-commit 让合并失败
           gh pr merge "${PR_NUMBER}" \
-            --repo "${{ github.repository }}" \
+            --repo "${REPO}" \
             --squash \
-            --subject "[友链]: 🔗 添加 @${PR_USER} 的友链にゃ♪" \
-            --delete-branch
-
+            --match-head-commit "${HEAD_SHA}" \
+            --subject "[友链]: 🔗 添加 @${PR_USER} 的友链にゃ♪"
           echo "🎉 友链 PR #${PR_NUMBER} 合并成功!"
 
-  # --- Job 2: 合并成功后触发主部署 workflow (含私有笔记) ---
-  trigger-deploy:
-    needs: auto-merge-friend-link-pr
-    runs-on: ubuntu-latest
-    steps:
-      - name: 触发主部署 workflow (documentation.yaml)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 🚀 触发主部署 workflow (documentation.yaml)
         run: |
-          gh api repos/${{ github.repository }}/dispatches \
+          gh api "repos/${REPO}/dispatches" \
             -f event_type='friend-link-updated' \
             -f client_payload[source]='auto-merge-friend-links'
           echo "🚀 已触发 documentation.yaml 部署 (含私有笔记加密)"
+
+  # --- 校验失败时评论 PR (fork PR 的校验 workflow 没有写权限) ---
+  report-failure:
+    if: |
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: 💬 评论 PR
+        run: |
+          number=$(gh api --paginate "repos/${REPO}/pulls?state=open&base=main&per_page=100" \
+            | jq -s -r --arg sha "${HEAD_SHA}" '[.[][] | select(.head.sha == $sha)] | if length == 1 then .[0].number else empty end')
+          if [ -z "${number}" ]; then
+            echo "找不到对应的打开 PR, 跳过评论"
+            exit 0
+          fi
+          gh pr comment "${number}" --repo "${REPO}" --body "## ❌ 友链验证失败
+
+          请查看 [CI 日志](${RUN_URL}) 修正以下问题后重新提交。
+
+          常见问题：
+          - 只允许修改 \`data/friendLinks.ts\` 文件 (且只能改 friendLinks 数组里的条目)
+          - \`github\` 字段必须与你的 GitHub 用户名一致
+          - 所有链接必须可正常访问 (HTTP 200)
+          - 不能删除或修改他人的友链
+          - 描述不超过 50 字"
