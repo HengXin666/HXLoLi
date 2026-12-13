@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [cdn-updated, friend-link-updated]
-  pull_request_target:
-    types: [closed]
-    branches: [main]
 
 concurrency:
   # 同一分支/PR 新构建到来时, 自动取消正在跑的旧构建
@@ -20,11 +17,6 @@ permissions:
 
 jobs:
   deploy:
-    if: |
-      github.event_name != 'pull_request_target' ||
-      (github.event.pull_request.merged == true &&
-       startsWith(github.head_ref, 'auto/') &&
-       contains(github.head_ref, '-cdn-'))
     runs-on: ubuntu-latest
     steps:
       - name: 同步最新代码
