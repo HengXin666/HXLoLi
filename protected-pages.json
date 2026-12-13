@@ -3,7 +3,7 @@
   "version": 3,
   "encryption": "RSA-OAEP(SHA-256) + AES-256-GCM",
   "note": "公钥加密, 只有持有 RSA 私钥的浏览器插件才能解密",
-  "generatedAt": "2026-12-13T07:16:53.080Z",
+  "generatedAt": "2026-12-13T09:56:09.807Z",
   "stats": {
     "docs": 3,
     "blog": 1,
