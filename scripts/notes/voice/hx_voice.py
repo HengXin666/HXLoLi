@@ -45,6 +45,7 @@ def main(argv=None) -> int:
     .agents/notes/implemented/architecture/2026-09-26-skill-steps-as-template-method.md
     .agents/notes/implemented/architecture/2026-09-27-sediment-must-yield-reusable-artifacts.md
     .agents/notes/implemented/architecture/2026-10-03-doc-path-expansion-single-source.md
+    .agents/notes/implemented/process/2026-12-13-voice-redup-restate.md
     """
     p = argparse.ArgumentParser(description="AI 味静态检测 + 表达语料库")
     p.add_argument("--db", help="语料库路径, 默认向上找 ai-docs/.hx-voice.toml")
@@ -57,7 +58,7 @@ def main(argv=None) -> int:
                     help="文件或目录 (目录递归找 *.md, 也接受 *?[ 通配符)")
     lt.add_argument("--profile", choices=["atom", "article", "blog"],
                     help="不传则按路径段推断 (.hx-info.md -> atom, blog/ -> blog, 其余 article)")
-    lt.add_argument("--allow-table", action="store_true", help="放开 atom/blog 的表格规则 (article 禁表格是硬红线, 不受此开关影响)")
+    lt.add_argument("--allow-table", action="store_true", help="不查表格")
     lt.add_argument("--soft", action="store_true", help="只报告, 总是 exit 0")
     lt.add_argument("--json", action="store_true")
     lt.set_defaults(func=cmd_lint)

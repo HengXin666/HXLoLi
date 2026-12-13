@@ -12,10 +12,11 @@
  * 规则 (能被脚本拦的就不写进提示词):
  *   1. 正文有组件就必须 frontmatter `mdx: { format: mdx }` (Docusaurus 只认 mdx.format, 顶层 format 会被忽略)
  *   2. 只能用 KBNote 和 Explainer 的组件; 不允许小写 HTML 标签、style、className
- *   3. 开头恰好一个 <Lead> 或 <Hook>, 且在第一个 ## 之前
+ *   3. 开头恰好一个 <Lead> 或 <Hook>, 且在第一个 ## 之前. 用 <Hook> 的笔记在第一个 ## 前列各节结论 (一节一行), 并且要有 <Recall>
  *   4. 必须有 `## 什么时候不成立` 一节
  *   5. 组件必填字段: Stats.source, Figure.alt/caption, Apply.path (且路径存在) ...
  *   7. 单段正文不超过 100 字
+ *   9. 正文里的美元写 \$ (remark-math 会把成对的 $ 当公式); 图表 <BarCompare> / <Bullet> 缩进放进 <DiagramSlot>
  * Markdown 表格允许 (对比用), 见 src/components/Explainer/CATALOG.md
  */
 import fs from 'node:fs';
@@ -36,6 +37,10 @@ const ALLOWED = [...KBNOTE, ...EXPLAINER];
 const MAX_MARK = 30; // <Red>/<Gold> 里最多几个字
 const TONES = new Set(['good', 'ok', 'bad', 'last']);
 const MAX_PARA = 100;
+// 篇末固定节, 不算进开头的结论清单
+const TAIL_SECTIONS = new Set(['放到我的项目里', '什么时候不成立', '留着查']);
+const BVID = /^BV[0-9A-Za-z]{10}$/;
+const YTID = /^[\w-]{11}$/;
 
 // 笔记里图片写 require('./x.png').default; 检查时不打包, 给个桩, 顺便核对文件存在
 let currentDir = '.';
@@ -171,6 +176,18 @@ function makeStubs (errs, seen) {
         LayerPicker: stub('LayerPicker', (p) => list('LayerPicker', p.layers, ['id', 'name', 'fields'])),
         BarCompare: stub('BarCompare', (p) => { req(errs, 'BarCompare', p, ['x']); list('BarCompare', p.data, []); list('BarCompare', p.series, ['key', 'label']); }),
         Bullet: stub('Bullet', (p) => list('Bullet', p.items, ['label', 'value', 'target'])),
+        Video: stub('Video', (p) => {
+            req(errs, 'Video', p, ['title', 'caption']);
+            if (!p.bv === !p.yt) errs.push('<Video> bv 和 yt 恰好给一个');
+            if (p.bv && !BVID.test(p.bv)) errs.push(`<Video> bv 要是 BV 开头的 12 位号, 实际是 ${p.bv}`);
+            if (p.yt && !YTID.test(p.yt)) errs.push(`<Video> yt 要是 11 位视频 id, 实际是 ${p.yt}`);
+        }),
+        HtmlDemo: stub('HtmlDemo', (p) => {
+            req(errs, 'HtmlDemo', p, ['src', 'title']);
+            if (typeof p.src !== 'string') return;
+            if (!/^\.\/[^/]+\.html$/.test(p.src)) errs.push(`<HtmlDemo> src 写成同目录的 ./名字.html, 实际是 ${p.src}`);
+            else if (!fs.existsSync(path.join(currentDir, p.src))) errs.push(`<HtmlDemo> 文件不存在: ${p.src}`);
+        }),
     };
 }
 
@@ -236,6 +253,29 @@ async function checkFile (file) {
     const h2At = body.search(/^##\s/m);
     if (leadAt < 0) errs.push('缺少开头的 <Lead> 或 <Hook>');
     else if (h2At >= 0 && leadAt > h2At) errs.push('<Lead> / <Hook> 要放在第一个 ## 之前');
+
+    // 3b. 对照优先写法 (<Hook> 开头): 第一个 ## 前一节一行结论, 篇末有 <Recall>
+    if (/^<Hook\b/m.test(fence)) {
+        const heads = [...fence.matchAll(/^##\s+(.+?)\s*$/gm)].map((m) => m[1]).filter((t) => !TAIL_SECTIONS.has(t));
+        const intro = h2At >= 0 ? fence.slice(0, fence.search(/^##\s/m)) : fence;
+        const points = (intro.match(/^- \S/gm) || []).length;
+        if (points < heads.length - 1) errs.push(`第一个 ## 前要列各节结论, 一节一行: 现在 ${points} 行, 正文 ${heads.length} 节 (不算篇末三节)`);
+        if (!/^<Recall\b/m.test(fence)) errs.push('用 <Hook> 开头的笔记要有 <Recall>, 每个裂缝一题');
+    }
+
+    // 9. 美元符号和图表位置
+    // 组件的字符串 props 不过 Markdown, 不用转义; 单行容器组件的子内容要
+    const inlineKids = body.split('\n').flatMap((line, i) => {
+        const m = /^<([A-Z]\w*)\b[^>]*>(.*)<\/\1>\s*$/.exec(line);
+        return m ? [{ line: m[2], no: i + 1 }] : [];
+    });
+    for (const pl of [...proseLines(body), ...inlineKids]) {
+        if (/(^|[^\\])\$\d/.test(pl.line.replace(/`[^`\n]*`/g, ''))) errs.push(`第 ${pl.no + offset} 行: 美元写成 \\$ (成对的 $ 会被 remark-math 渲染成公式)`);
+    }
+    for (const m of fence.matchAll(/^<(BarCompare|Bullet)\b/gm)) {
+        const no = fence.slice(0, m.index).split('\n').length + offset;
+        errs.push(`第 ${no} 行: <${m[1]}> 要缩进放进 <DiagramSlot> (图题和口径写在 DiagramSlot 上)`);
+    }
 
     // 1/5. 编译 + 桩执行
     const seen = [];

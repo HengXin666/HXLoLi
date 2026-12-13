@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 
+from voice.voice_repeat import check_redup, check_restate
 from voice.voice_rules import ABSTRACT_NOUNS
 
 
@@ -242,6 +243,8 @@ CHECKERS = {
     "section_visual": check_section_visual,
     "text_ratio": check_text_ratio,
     "prose_budget": check_prose_budget,
+    "redup": check_redup,
+    "restate": check_restate,
 }
 
 # 这几个 checker 要看围栏代码块与图, 所以吃原文而不是掩码后的正文。

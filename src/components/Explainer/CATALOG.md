@@ -19,9 +19,11 @@
 
 ## 一篇的骨架
 
-Hook (真实需求或痛点) → Takeaway (定位一句) → drawio 架构总览 → 每节 [Takeaway → AnalogyCard → 过了删除测试的图, 要几张放几张 → Fold] → 对比 (CompareMatrix 或 Markdown 表格) → Recall
+Hook (真实需求或痛点) → Takeaway (定位一句) → 一节一行的结论清单 → drawio 架构总览 → 每节 [Takeaway → AnalogyCard → 正文 (场景, 朴素做法, 为什么坏, 怎么修) 和过了删除测试的图 → Fold] → 对比 (CompareMatrix 或 Markdown 表格) → Recall
 
-`<Hook>` 顶替 KBNote 的 `<Lead>`, 两个只能有一个。`## 什么时候不成立` 照旧必写
+`<Hook>` 顶替 KBNote 的 `<Lead>`, 两个只能有一个。用 `<Hook>` 的笔记, check-kb-note 还要求第一个 `##` 前有结论清单, 篇末有 `<Recall>`。`## 什么时候不成立` 照旧必写
+
+Markdown 表格允许, 只做对比 (#248); voice lint 对超过 10 行数据的表报警告
 
 ## drawio 图
 
@@ -40,7 +42,7 @@ Hook (真实需求或痛点) → Takeaway (定位一句) → drawio 架构总览
 
 | 组件 | 用途 | 关键 props |
 |---|---|---|
-| `Hook` | 开头: 读者认得的真实场景, 一个问题, 可揭晓的答案, 引出定位. 没有图位 | `scene` `question` `answer?` `chips?: ReactNode[]` (可放 `App`) `lead?` `eyebrow?` |
+| `Hook` | 开头: 真实场景 (第一人称写我遇到的, 或直接陈述发生的事, 不对读者寒暄), 一个问题, 可揭晓的答案, 引出定位. 没有图位 | `scene` `question` `answer?` `chips?: ReactNode[]` (可放 `App`) `lead?` `eyebrow?` |
 | `Takeaway` | 节首一句结论, 粗体加左竖线, 标签只给读屏 | `children` `label?` (默认 "结论") |
 | `AnalogyCard` | 新概念 ≈ 熟悉事物, 一样 / 不一样两栏. 没有图位 | `part` `like` `same` `diff` |
 | `Fold` | 节末折叠细节, 子内容是 Markdown, 开闭标签和正文之间各空一行 | `title` `meta?` `open?` |
@@ -61,6 +63,10 @@ Hook (真实需求或痛点) → Takeaway (定位一句) → drawio 架构总览
 | `Bullet` | HX-UI 2 的子弹图: 实际值对目标, 底色分差 / 中 / 好区间 | `items: {label, sub?, value, target, ranges?, better?, format?}[]` `rangeLabels?` `size?` |
 | `CompareMatrix` | 对比矩阵, 首列横滑时钉住, 只有行分隔线; 窄屏变成一行一卡. 格子要带好坏色或图标时用它, 纯文字对比用 Markdown 表格 | `columns` `rows: {label, cells, subject?}[]` `highlightCol?` `caption?` |
 | `LayerPicker` | 分层: 点一层看详情 | `layers: {id, name, short?, fields, src?}[]` `initial?` `repo?` |
+| `Video` | B 站或 YouTube 视频, 16:9 自适应. 先显示播放按钮, 点了才加载第三方播放器 (YouTube 走 youtube-nocookie) | `bv` 或 `yt` (二选一) `t?` (秒或 "1:23", 起播点) `title` `caption` |
+| `HtmlDemo` | 同目录 `./x.html` 的可交互演示, 用站点的 PptHtmlViewer (预览, 弹窗, 全屏, 新标签页), 下面一行说明 | `src` `title` `caption?` |
+
+视频和 HTML 演示也过删除测试, 再多一问: 换成一张图加一句话, 读者少得到什么? 只有看比读快 (动作, 真实界面的反应, 要自己拨参数才有感觉的关系) 才用。视频从讲到那件事的那一秒起播, caption 写为什么要看和出处
 
 `ChartContainer`, `ChartTooltip`, `ChartLegend` 及 Content 是 HX-UI 2 的 Recharts 外壳, 只从 `index.ts` 导出给新图表组件用, 不在笔记里直接写
 
@@ -70,14 +76,17 @@ Hook (真实需求或痛点) → Takeaway (定位一句) → drawio 架构总览
 
 ```mdx
 <Hook
-  scene="你手机里的消息散在五个地方, 各响各的:"
+  scene="我手机里的消息散在五个地方, 各响各的:"
   chips={[<App n="wechat">微信</App>, <App n="mail">邮箱</App>, <App n="github">GitHub 通知</App>]}
-  question="半夜服务器挂了, 你是第几个知道的?"
+  question="半夜服务器挂了, 我是第几个知道的?"
   answer={<>多半是最后一个 ...</>}
   lead="这篇讲的东西就是为这个问题做的:"
 />
 
 <Takeaway label="一句话">它就像一个自建的微信群 + 推送服务</Takeaway>
+
+- 断线重连: 客户端带上最后一条的编号, 服务端从下一条补起
+- ...
 
 ![架构总览 ##w1100##](./overview.drawio.svg)
 
@@ -97,6 +106,10 @@ Hook (真实需求或痛点) → Takeaway (定位一句) → drawio 架构总览
 | --- | --- | --- |
 | 本文主角 | 整群增量 | 一把 key |
 | Slack | 要权限 | 应用审核 |
+
+<Video bv="BV1xxxxxxxxx" t="1:05" title="这段视频回答的问题" caption="为什么看比读快; 出处: 作者, 标题, 发布日期" />
+
+<HtmlDemo src="./threshold.html" title="拖动阈值, 看哪些请求被转到后台" caption="数据来自上文的实测表" />
 ```
 
 ## 观感底线 (避免 "一眼 AI")
