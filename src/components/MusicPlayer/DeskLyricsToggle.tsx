@@ -35,7 +35,7 @@ export function DeskLyricsToggle(): React.ReactElement {
   let suffix = '';
   switch (snap.link) {
     case 'off':
-      title = '在桌面上显示歌词 (需要本机运行 hx-desk-lyrics)';
+      title = '在桌面上显示歌词 (需要本机运行 HXLoLi Studio)';
       break;
     case 'waiting':
       title = '桌面歌词: 由正在放音乐的标签页连接';
@@ -47,7 +47,7 @@ export function DeskLyricsToggle(): React.ReactElement {
       title = `桌面歌词: 已连接${snap.overlay ? `, ${OVERLAY_TEXT[snap.overlay] ?? snap.overlay}` : ''}; 点击关闭`;
       break;
     case 'offline':
-      title = '桌面歌词: 本机没有运行 hx-desk-lyrics, 启动后自动连上; 点击关闭';
+      title = '桌面歌词: 本机没有运行 HXLoLi Studio, 启动后自动连上; 点击关闭';
       suffix = ' ·未连接';
       break;
     case 'denied':

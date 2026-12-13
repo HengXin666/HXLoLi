@@ -1,4 +1,4 @@
-/** 桌面歌词桥: 把当前曲目与播放进度推给本机的 hx-desk-lyrics 浮层 (ws://127.0.0.1:47821), 只由 Leader 标签页发送 */
+/** 桌面歌词桥: 把当前曲目与播放进度推给本机 HXLoLi Studio (hxloli-studio) 的浮层 (ws://127.0.0.1:47821), 只由 Leader 标签页发送 */
 import { MUSIC_CDN_TAG } from '@site/data/musicCdnVersion';
 import type { MusicTrackDetail } from '@site/src/config/musicData';
 import { MUSIC_CF_ORIGIN, MUSIC_CF_QUERY } from '@site/src/utils/cdn/cdnEngines';
