@@ -7,31 +7,27 @@ import type { GithubProfileData } from '@site/src/utils/github/types';
 export const githubProfile: GithubProfileData = /* @generated-json-begin */
 {
  "login": "HengXin666",
- "syncedAt": "2026-12-16T23:29:06.306Z",
+ "syncedAt": "2026-12-17T21:25:01.427Z",
  "profile": {
   "name": "Heng_Xin",
   "scope": "public",
-  "statsAt": "2026-12-16T22:57:15.427Z",
+  "statsAt": "2026-12-17T20:23:19.289Z",
   "followers": 37,
   "stars": 423,
   "repos": 71,
   "year": {
-   "total": 10431,
-   "commits": 5783,
-   "prs": 866,
-   "issues": 703,
+   "total": 10562,
+   "commits": 5800,
+   "prs": 888,
+   "issues": 718,
    "reviews": 3,
-   "private": 3011
+   "private": 3088
   },
   "streak": {
-   "current": 721,
-   "longest": 721
+   "current": 722,
+   "longest": 722
   },
   "calendar": [
-   [
-    "2025-12-16",
-    7
-   ],
    [
     "2025-12-17",
     18
@@ -1478,11 +1474,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-13",
-    398
+    400
    ],
    [
     "2026-12-14",
-    162
+    163
    ],
    [
     "2026-12-15",
@@ -1490,18 +1486,14 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-16",
-    277
+    280
+   ],
+   [
+    "2026-12-17",
+    132
    ]
   ],
   "recent": [
-   {
-    "date": "2026-11-18",
-    "commits": 6,
-    "prs": 5,
-    "issues": 0,
-    "reviews": 0,
-    "hours": 9.9
-   },
    {
     "date": "2026-11-19",
     "commits": 9,
@@ -1720,7 +1712,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-16",
-    "commits": 36,
+    "commits": 38,
     "prs": 132,
     "issues": 120,
     "reviews": 0,
@@ -1728,28 +1720,23 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-17",
-    "commits": 4,
-    "prs": 21,
-    "issues": 6,
+    "commits": 22,
+    "prs": 73,
+    "issues": 46,
     "reviews": 0,
-    "hours": 0.98
+    "hours": 9.97
+   },
+   {
+    "date": "2026-12-18",
+    "commits": 6,
+    "prs": 24,
+    "issues": 16,
+    "reviews": 0,
+    "hours": 2.11
    }
   ],
   "trend": {
    "points": [
-    {
-     "label": "2026-12-04",
-     "commits": 32,
-     "prOpened": 44,
-     "prMerged": 37,
-     "prClosed": 7,
-     "issueOpened": 15,
-     "issueClosed": 17,
-     "issueDropped": 0,
-     "prComments": 21,
-     "issueComments": 19,
-     "reviews": 0
-    },
     {
      "label": "2026-12-05",
      "commits": 105,
@@ -1895,7 +1882,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-16",
-     "commits": 36,
+     "commits": 38,
      "prOpened": 67,
      "prMerged": 65,
      "prClosed": 0,
@@ -1908,20 +1895,32 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-17",
-     "commits": 4,
-     "prOpened": 10,
-     "prMerged": 11,
+     "commits": 22,
+     "prOpened": 39,
+     "prMerged": 34,
      "prClosed": 0,
-     "issueOpened": 2,
-     "issueClosed": 4,
+     "issueOpened": 28,
+     "issueClosed": 17,
+     "issueDropped": 1,
+     "prComments": 18,
+     "issueComments": 16,
+     "reviews": 0
+    },
+    {
+     "label": "2026-12-18",
+     "commits": 6,
+     "prOpened": 14,
+     "prMerged": 7,
+     "prClosed": 3,
+     "issueOpened": 11,
+     "issueClosed": 5,
      "issueDropped": 0,
-     "prComments": 16,
-     "issueComments": 2,
+     "prComments": 11,
+     "issueComments": 7,
      "reviews": 0
     }
    ],
    "hours": [
-    8.77,
     8.5,
     1.81,
     8.54,
@@ -1934,7 +1933,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     10.75,
     8.47,
     11.76,
-    0.98
+    9.97,
+    2.11
    ],
    "backfillDone": true
   },
@@ -1942,7 +1942,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "TypeScript",
     "color": "#3178c6",
-    "size": 32187592
+    "size": 32577423
    },
    {
     "name": "Python",
@@ -1957,7 +1957,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "Go",
     "color": "#00ADD8",
-    "size": 6544860
+    "size": 6610769
    },
    {
     "name": "Kotlin",
@@ -1972,7 +1972,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "CSS",
     "color": "#663399",
-    "size": 1324678
+    "size": 1368856
    },
    {
     "name": "HTML",
@@ -1982,7 +1982,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "Shell",
     "color": "#89e051",
-    "size": 573182
+    "size": 575280
    },
    {
     "name": "QML",
@@ -2013,15 +2013,14 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-11-20",
-   "pushedAt": "2026-12-16",
+   "pushedAt": "2026-12-17",
    "branch": "main",
    "activity": {
     "commits30": 1000,
     "daily": [
      0,
      0,
-     0,
-     5,
+     4,
      10,
      59,
      19,
@@ -2047,7 +2046,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      15,
      10,
      8,
-     8
+     8,
+     1
     ]
    },
    "hot": 1,
@@ -2067,12 +2067,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-09-27",
-   "pushedAt": "2026-12-16",
+   "pushedAt": "2026-12-17",
    "branch": "main",
    "activity": {
-    "commits30": 138,
+    "commits30": 148,
     "daily": [
-     0,
      0,
      0,
      0,
@@ -2101,10 +2100,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      1,
      0,
      5,
-     3
+     3,
+     10
     ]
    },
-   "hot": 4,
+   "hot": 3,
    "cover": {
     "from": "art",
     "file": "img/projects/hx-ui.svg"
@@ -2128,44 +2128,44 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    "archived": false,
    "createdAt": "2025-04-25",
-   "pushedAt": "2026-12-16",
+   "pushedAt": "2026-12-17",
    "branch": "main",
    "activity": {
-    "commits30": 140,
+    "commits30": 143,
     "daily": [
      2,
      2,
      1,
-     2,
      1,
      2,
-     1,
+     2,
      20,
      2,
      5,
      1,
-     13,
+     12,
      9,
-     2,
+     3,
      8,
      2,
      8,
      0,
-     2,
-     0,
+     1,
+     1,
      3,
      5,
      4,
      1,
      1,
      22,
-     13,
-     2,
+     12,
      3,
-     3
+     3,
+     3,
+     4
     ]
    },
-   "hot": 3,
+   "hot": 4,
    "cover": {
     "from": "art",
     "file": "img/projects/hxloli.svg"
@@ -2182,40 +2182,40 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-03-31",
-   "pushedAt": "2026-12-16",
+   "pushedAt": "2026-12-17",
    "branch": "main",
    "activity": {
-    "commits30": 55,
+    "commits30": 56,
     "daily": [
      2,
      2,
      1,
-     2,
      1,
      2,
-     2,
+     3,
      2,
      2,
      2,
      1,
-     4,
-     2,
+     3,
+     3,
      1,
      2,
      1,
      3,
-     2,
      1,
      2,
+     1,
+     1,
+     1,
      0,
-     1,
-     1,
-     1,
+     2,
      5,
-     3,
+     2,
      1,
-     1,
+     2,
      3,
+     2,
      2
     ]
    },
@@ -2223,6 +2223,64 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "cover": {
     "from": "art",
     "file": "img/projects/hxloli-anime.svg"
+   }
+  },
+  {
+   "name": "HXLoLi-Music",
+   "description": "HXLoLi 的音乐存储库",
+   "url": "https://github.com/HengXin666/HXLoLi-Music",
+   "homepage": "https://hengxin666.github.io/HXLoLi-Music/",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "topics": [
+    "anime",
+    "ass",
+    "music"
+   ],
+   "archived": false,
+   "createdAt": "2026-03-01",
+   "pushedAt": "2026-12-17",
+   "branch": "main",
+   "activity": {
+    "commits30": 74,
+    "daily": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     6,
+     1,
+     0,
+     0,
+     10,
+     1,
+     2,
+     9,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     11,
+     0,
+     1,
+     17,
+     10,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "hot": 6,
+   "cover": {
+    "from": "art",
+    "file": "img/projects/hxloli-music.svg"
    }
   },
   {
@@ -2236,12 +2294,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-11-14",
-   "pushedAt": "2026-12-16",
+   "pushedAt": "2026-12-17",
    "branch": "main",
    "activity": {
-    "commits30": 149,
+    "commits30": 158,
     "daily": [
-     0,
      0,
      0,
      1,
@@ -2270,7 +2327,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      11,
      2,
      0,
-     10
+     10,
+     9
     ]
    },
    "hot": 2,
@@ -2302,7 +2360,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     0,
      2,
      0,
      0,
@@ -2324,6 +2381,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      1,
      0,
      6,
+     0,
      0
     ]
    },
@@ -2332,64 +2390,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     "from": "activity",
     "file": "img/projects/hx-workflows.svg",
     "src": "https://raw.githubusercontent.com/HengXin666/HX-Workflows/main/docs/assets/mascot.webp"
-   }
-  },
-  {
-   "name": "HXLoLi-Music",
-   "description": "HXLoLi 的音乐存储库",
-   "url": "https://github.com/HengXin666/HXLoLi-Music",
-   "homepage": "https://hengxin666.github.io/HXLoLi-Music/",
-   "stars": 1,
-   "forks": 0,
-   "language": "Python",
-   "topics": [
-    "anime",
-    "ass",
-    "music"
-   ],
-   "archived": false,
-   "createdAt": "2026-03-01",
-   "pushedAt": "2026-12-15",
-   "branch": "main",
-   "activity": {
-    "commits30": 74,
-    "daily": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     6,
-     1,
-     0,
-     0,
-     10,
-     1,
-     2,
-     9,
-     3,
-     3,
-     0,
-     0,
-     0,
-     0,
-     0,
-     11,
-     0,
-     1,
-     17,
-     10,
-     0,
-     0,
-     0
-    ]
-   },
-   "hot": 6,
-   "cover": {
-    "from": "art",
-    "file": "img/projects/hxloli-music.svg"
    }
   },
   {
@@ -2500,10 +2500,10 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     0,
      37,
      16,
      8,
+     0,
      0,
      0
     ]
@@ -2552,9 +2552,9 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     0,
      24,
      6,
+     0,
      0,
      0,
      0,
@@ -2685,7 +2685,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     0,
      3,
      19,
      7,
@@ -2693,6 +2692,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      50,
      27,
+     0,
      0,
      0,
      0,
