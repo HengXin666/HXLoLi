@@ -112,6 +112,15 @@ const aiDocsSidebar = [
               "icon": "icons/ai-palette.svg",
               "tags": []
             }
+          },
+          {
+            "type": "doc",
+            "id": "程序语言/Web前端/AI产品思维-先定导航再选组件/index",
+            "label": "AI产品思维-先定导航再选组件",
+            "customProps": {
+              "icon": "default-icons/ai-doc.svg",
+              "tags": []
+            }
           }
         ],
         "customProps": {
