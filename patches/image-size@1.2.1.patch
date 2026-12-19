@@ -1,0 +1,13 @@
+diff --git a/dist/types/svg.js b/dist/types/svg.js
+index fb80a9730b0878047a0293a4ce6183c539f0357f..7fda395469fa7c75e4d1d3808df11940fc5bff10 100644
+--- a/dist/types/svg.js
++++ b/dist/types/svg.js
+@@ -73,7 +73,7 @@ function calculateByViewbox(attrs, viewbox) {
+ }
+ exports.SVG = {
+     // Scan only the first kilo-byte to speed up the check on larger files
+-    validate: (input) => svgReg.test((0, utils_1.toUTF8String)(input, 0, 1000)),
++    validate: (input) => svgReg.test((0, utils_1.toUTF8String)(input)),
+     calculate(input) {
+         const root = (0, utils_1.toUTF8String)(input).match(extractorRegExps.root);
+         if (root) {

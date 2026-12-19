@@ -77,16 +77,20 @@ jobs:
           git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
           test "$(git rev-parse FETCH_HEAD)" = "${HEAD_SHA}"
 
+      - name: 📦 启用 pnpm
+        if: steps.pr.outputs.number != ''
+        uses: pnpm/action-setup@v4
+
       - name: 📦 安装 Node.js
         if: steps.pr.outputs.number != ''
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
+          node-version: 22
+          cache: 'pnpm'
 
       - name: 📦 安装依赖 (默认分支的 package.json)
         if: steps.pr.outputs.number != ''
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: 🔍 用默认分支的脚本重新校验
         if: steps.pr.outputs.number != ''

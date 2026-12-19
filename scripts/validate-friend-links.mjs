@@ -273,7 +273,7 @@ try {
   // prettier-ignore
   const tscArgs = ['--noEmit', '--strict', '--esModuleInterop', '--resolveJsonModule', '--skipLibCheck',
     '--moduleResolution', 'node', '--target', 'ES2020', '--module', 'ES2020'];
-  execFileSync('npx', ['tsc', ...tscArgs, tsFile], { cwd: ROOT, encoding: 'utf-8', stdio: 'pipe' });
+  execFileSync('pnpm', ['exec', 'tsc', ...tscArgs, tsFile], { cwd: ROOT, encoding: 'utf-8', stdio: 'pipe' });
   log.ok('TypeScript 编译通过');
 } catch (e) {
   const output = (e.stdout || '') + (e.stderr || '');

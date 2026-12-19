@@ -1,0 +1,11 @@
+# 单包仓库, 这里只放 pnpm 设置
+
+# draw.io 导出的 SVG 根标签常在 1 KB 以后才闭合, image-size 只看前 1000 字节就判成未知类型, Docusaurus 会报假的 "can't be read" 警告
+patchedDependencies:
+  image-size@1.2.1: patches/image-size@1.2.1.patch
+
+# 这几个包的安装脚本只打印提示或做可选的原生检查, 站点用不到
+allowBuilds:
+  core-js: false
+  core-js-pure: false
+  sharp: false

@@ -33,7 +33,7 @@ metadata:
 - `steps/1-model/index.md`: 定落位, 读一手来源, 找出核心模型, 机制和裂缝. 新建和重写已有笔记在这一步分叉
 - `steps/2-write/index.md`: 按骨架写 index.md, 开头列各节结论, 每节 结论 → 类比 → 正文和图 → 折叠细节, 篇末 Recall. 要改写法时先给用户看样稿
 - `steps/3-figures/index.md`: 每张图过删除测试; 结构和流程优先画 drawio SVG 并留连线出处表, 数字用 Explainer 图表, 动态过程才用视频或 HTML 演示, 不放装饰图
-- `steps/4-verify/index.md`: 跑门禁, 用 `scripts/render_check.ts` 在用户的 dev server 上按 1440 亮 / 暗和 390 宽渲染, 逐节看截图: 讲清楚没有, 标签有没有被截断. 然后按交付一节提交, 开 PR
+- `steps/4-verify/index.md`: 跑门禁, 用 `pnpm preview` 只编译这一篇, 再用 `scripts/render_check.ts` 按 1440 亮 / 暗和 390 宽渲染, 逐节看截图: 讲清楚没有, 标签有没有被截断. 然后按交付一节提交, 开 PR
 
 ## 红线
 

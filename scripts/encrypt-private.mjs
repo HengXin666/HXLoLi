@@ -412,7 +412,7 @@ function main() {
       console.log(`   ✅ ${aiDocFiles.length} 个 Markdown 文件已拷贝到 ${opts.aiDocsOutput}/`);
     }
 
-    console.log('\n🎉 开发模式: 所有文件已拷贝, 运行 npm start 即可预览');
+    console.log('\n🎉 开发模式: 所有文件已拷贝, 运行 pnpm start 即可预览');
     return;
   }
 

@@ -1,14 +1,6 @@
 # 4 verify: 门禁和亲眼看
 
-只做一件事: 证明笔记能编译, 能渲染, 而且一节一节读下来讲得清楚. 不启动 dev server, 只用用户已经开着的 `localhost:3000`
-
-## 先看服务在不在
-
-```bash
-curl -sf -o /dev/null http://localhost:3000/HXLoLi/ || echo NO_SERVER
-```
-
-打出 `NO_SERVER` 就停下, 请用户把 dev server 开起来, 不自己起. 门禁不依赖服务, 可以先跑
+只做一件事: 证明笔记能编译, 能渲染, 而且一节一节读下来讲得清楚. 渲染用单篇预览 `pnpm preview`, 不起全站 dev server, 也不用用户开着的 `localhost:3000`
 
 ## 门禁
 
@@ -36,16 +28,21 @@ node scripts/generateAiDocsSidebar.js
 
 ## 渲染
 
-脚本要 Linux 和 Node ≥22.18 (直接跑 .ts). 前缀按笔记分开, 用 `/dev/shm/hx-ai-docs/<目录名>`. 跑三遍: 1440 宽亮色, 1440 宽暗色, 390 宽 (手机, 亮色)
+`pnpm preview '<笔记目录>'` 只编译这一篇: 配置是全站 `docusaurus.config.ts` 收窄 include 得来的, 主题, 全局组件 (KBNote, Explainer), remark / rehype, CSS 和 drawio 不内联都与全站同源; 侧边栏剪成通向这篇的那条路径, 面包屑与全站一致. 端口自选, 生成文件和 webpack 缓存与全站 dev server 分开, 用户开着全站服务时也能跑. 在哪个 worktree 跑就渲染哪个 worktree 里的笔记, 第一次先 `pnpm install`
+
+`--` 后面写命令时, 预览就绪后带着 `HX_PREVIEW_URL` 环境变量跑它, 跑完关服务 (先写完缓存), 以命令的退出码退出. 不带命令时打印 `HX_PREVIEW_URL=<url>` 后一直开着, Ctrl-C 结束
+
+脚本要 Linux 和 Node ≥22.18 (直接跑 .ts). 前缀按笔记分开, 用 `/dev/shm/hx-ai-docs/<目录名>`. 跑三遍: 1440 宽亮色, 1440 宽暗色, 390 宽 (手机, 亮色), 一次预览里跑完
 
 ```bash
+D='<笔记目录>'
 P=/dev/shm/hx-ai-docs/<目录名>
-node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' $P light '<笔记目录>/index.md'
-node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' $P dark '<笔记目录>/index.md'
-WIDTH=390 node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' $P light '<笔记目录>/index.md'
+nice -n 19 ionice -c3 node scripts/preview/cli.mjs "$D" -- sh -c '
+  R=.agents/skills/hx-ai-docs/scripts/render_check.ts
+  node $R "$HX_PREVIEW_URL" "$1" light "$2/index.md" &&
+  node $R "$HX_PREVIEW_URL" "$1" dark "$2/index.md" &&
+  WIDTH=390 node $R "$HX_PREVIEW_URL" "$1" light "$2/index.md"' sh "$P" "$D"
 ```
-
-页面 url: `ai-docs/` 换成 `http://localhost:3000/HXLoLi/knowledge-base/`, 每级目录去掉数字前缀, 例如 `http://localhost:3000/HXLoLi/knowledge-base/AI/Agent-Harness/oh-my-pi原生调试与代码审查`. frontmatter 写了 `slug` 时以 slug 为准
 
 块级组件: KBNote 里除 Red, Gold 以外的组件带 `hxkb` 类; Explainer 的 Hook, Takeaway, AnalogyCard, Fold, Recall, DiagramSlot, Stepper, CompareMatrix, LayerPicker, Video, HtmlDemo 带 `hxe` 类, 图表带 `hxc` 类. `expected` 只数 index.md 里顶格写的开标签, 所以图表要缩进放进 DiagramSlot. Takeaway 和 AnalogyCard 里只给读屏的标签 (一句话, 结论, 它像什么) 不算截断
 
@@ -60,7 +57,7 @@ WIDTH=390 node .agents/skills/hx-ai-docs/scripts/render_check.ts '<页面 url>' 
 
 ## 预览
 
-只有用户开着的 `localhost:3000` 能渲染, 它跑在主检出 (`HXLoLi/`) 上, 看不到 worktree 里的改动; PR 没有预览部署, Agent 也不能自己起 dev server. 所以 worktree 里写的笔记: 门禁先全过, 请用户在那个 worktree 起服务再跑渲染, 或者合入后在线上地址看. 没渲染过就合入的, 交付时写明 "渲染检查待合入后做"
+worktree 里写的笔记就在那个 worktree 里跑上面的命令, 不用请用户起服务. 单篇预览里点到别的笔记是 404, 文末没有上一篇 / 下一篇, 侧边栏只有这条路径, 这几处不算渲染问题. 引用关系方框里指向别篇的链接借上次全站启动落盘的 `data/noteReferences.json` (本检出没有就用主检出的), 两边都没有时方框只有站外来源
 
 ## 交付
 

@@ -25,31 +25,19 @@ jobs:
           ref: 'main'
           fetch-depth: 0
 
+      # 版本取 package.json 的 packageManager
+      - name: 启用 pnpm
+        uses: pnpm/action-setup@v4
+
+      # pnpm 11 要求 Node >= 22.13; cache: pnpm 缓存的是 pnpm store, 装依赖只做链接
       - name: 启动 Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
-          cache: 'npm'
-
-      - name: 缓存 node_modules
-        id: cache-node-modules
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json', 'yarn.lock', 'package.json') }}
-          restore-keys: |
-            node-modules-${{ runner.os }}-
+          node-version: '22.x'
+          cache: 'pnpm'
 
       - name: 安装 dependencies
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: |
-          if [ -e yarn.lock ]; then
-            yarn install --frozen-lockfile
-          elif [ -e package-lock.json ]; then
-            npm ci
-          else
-            npm i
-          fi
+        run: pnpm install --frozen-lockfile
 
       - name: 缓存 Docusaurus 构建缓存
         uses: actions/cache@v4
@@ -57,9 +45,9 @@ jobs:
           path: |
             .docusaurus
             node_modules/.cache
-          key: docusaurus-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          key: docusaurus-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: |
-            docusaurus-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            docusaurus-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
             docusaurus-${{ runner.os }}-
 
       # ===== 受保护页面流程 =====
@@ -144,7 +132,7 @@ jobs:
           ssh-private-key: ${{ secrets.GH_PAGES_DEPLOY }}
 
       - name: 为 GitHub Pages 构建
-        run: npm run build
+        run: pnpm build
 
       - name: 📦 安装 ffmpeg (用于压缩超大 GIF)
         run: |
@@ -163,10 +151,10 @@ jobs:
         run: |
           git config --global user.email "282000500@qq.com"
           git config --global user.name "Heng_Xin"
-          npm run deploy -- --skip-build
+          pnpm run deploy --skip-build
 
       - name: 为 Cloudflare Workers 重新构建 (baseUrl=/)
-        run: npm run build
+        run: pnpm build
         env:
           DEPLOY_TARGET: cloudflare
 

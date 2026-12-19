@@ -28,15 +28,18 @@ jobs:
         with:
           ref: main
 
+      - name: 启用 pnpm
+        uses: pnpm/action-setup@v4
+
       - name: 启动 Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '22.x'
 
       # 封面要用 sharp 缩图 (README 里的大图转成 640 宽 webp); 只装这一个包, 不装整站依赖
       - name: 安装 sharp
         run: |
-          npm i --prefix /tmp/sharp-only --no-audit --no-fund sharp
+          pnpm add --dir /tmp/sharp-only sharp
           mkdir -p node_modules && ln -sfn /tmp/sharp-only/node_modules/sharp node_modules/sharp
 
       # 只读公开数据, 自带的 GITHUB_TOKEN 足够 (提高 REST 限额); 脚本失败时保留旧数据, 不让流水线变红

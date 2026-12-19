@@ -223,7 +223,7 @@ function main() {
   run('node scripts/generateAiDocsSidebar.js', { cwd: projectRoot });
 
   console.log('\n' + '━'.repeat(50));
-  console.log('🎉 设置完成! 现在可以运行 npm start 预览所有页面');
+  console.log('🎉 设置完成! 现在可以运行 pnpm start 预览所有页面');
   console.log('   (私有页面通过符号链接映射, 修改会写回 HXLoLi-imouto)');
 }
 
