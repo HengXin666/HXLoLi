@@ -23,7 +23,7 @@ python3 .agents/skills/hx-ai-docs/scripts/transcribe/transcribe_cli.py '<url 或
 - transcript 和 provenance 都要读. provenance 的 `transcript_source` 为空, 说明字幕和 ASR 都没成, 停下把 `errors` 告诉用户
 - metadata (标题, 作者, 发布时间) 只用来写来源, 不当内容依据. 简介和评论也一样
 - transcript 太长就按时间戳分块读, 每块 12k 到 20k 字, 先记每块的机制和时间点, 再合起来找核心模型
-- 提纲里每条机制和数字都记下时间点, 来源链接写成视频网址加时间点
+- 提纲里可以记时间点, 只给自己回查和抽帧用. 笔记里不写时间点: 正文, 图注和来源都不放几分几秒, 视频只在来源处写一次网址
 
 ## 截图
 
