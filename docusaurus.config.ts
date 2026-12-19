@@ -35,6 +35,8 @@ const BaseUrl = isCloudflare ? "" : "/HXLoLi";
 /**
  * 小于 10KB 的 .drawio.svg 被内联后丢掉 draw.io 编辑外壳
  * .agents/notes/implemented/bug-fix/2026-09-27-drawio-svg-inlined-loses-editor-shell.md
+ * 报错里给的命令按 pnpm 写
+ * .agents/notes/implemented/process/2026-12-19-pnpm-package-manager.md
  */
 const BUILD_COMMANDS = new Set(['build', 'start', 'deploy']);
 const docusaurusCommand = process.argv.slice(2).find((arg) => !arg.startsWith('-'));
@@ -44,8 +46,8 @@ if (BUILD_COMMANDS.has(docusaurusCommand ?? '') && process.env.WEBPACK_URL_LOADE
       JSON.stringify(process.env.WEBPACK_URL_LOADER_LIMIT) +
       '。\n' +
       'markdown 图片一旦被内联成 data URI, .drawio.svg 就会丢掉 draw.io 编辑外壳 (src 不再以 .svg 结尾)。\n' +
-      '请用 npm run start / npm run build (它们经由 scripts/run-docusaurus.mjs 注入该变量), ' +
-      '或手动 WEBPACK_URL_LOADER_LIMIT=0 npx docusaurus ' + docusaurusCommand + '。',
+      '请用 pnpm start / pnpm build (它们经由 scripts/run-docusaurus.mjs 注入该变量), ' +
+      '或手动 WEBPACK_URL_LOADER_LIMIT=0 pnpm exec docusaurus ' + docusaurusCommand + '。',
   );
 }
 
@@ -228,6 +230,12 @@ function getPptHtmlCopyPatterns(siteDir: string): PptHtmlCopyPattern[] {
   return [...patterns.values()];
 }
 
+/**
+ * dev server 退出前先写完 webpack 持久缓存, 下次 start 才能复用
+ * .agents/notes/implemented/bug-fix/2026-12-19-dev-server-exit-drops-webpack-cache.md
+ */
+const persistWebpackCachePlugin: PluginConfig = require('./plugins/persist-webpack-cache-plugin.mjs');
+
 // 插件配置
 const plugins: PluginConfig[] = [
   // postcss 插件
@@ -272,6 +280,8 @@ const plugins: PluginConfig[] = [
       },
     };
   },
+  // dev server 退出时先写完 webpack 持久缓存
+  persistWebpackCachePlugin,
   // docs 链接关系图数据生成插件
   function docsGraphPlugin() {
     return {

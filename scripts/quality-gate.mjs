@@ -17,10 +17,10 @@
  *      因此 dev server 启动后才新增的侧车会 404; build 产物则总是正确的. 本红线在 build 产物上断言.
  *
  * Usage:
- *   npm run gate                      # 全量 (静态检查 + 生成物新鲜度 + 类型 + 构建 + 产物断言)
- *   npm run gate -- --fast            # 跳过构建, 用于快速自检
- *   npm run gate -- --json            # 机器可读输出
- *   npm run gate -- --update-baseline # 把当前 TS 错误登记为存量 (人工确认后用)
+ *   pnpm gate                         # 全量 (静态检查 + 生成物新鲜度 + 类型 + 构建 + 产物断言)
+ *   pnpm gate --fast                  # 跳过构建, 用于快速自检
+ *   pnpm gate --json                  # 机器可读输出
+ *   pnpm gate --update-baseline       # 把当前 TS 错误登记为存量 (人工确认后用)
  *
  * 退出码: 0 全绿; 1 有失败项.
  */
@@ -60,7 +60,10 @@ function section(title) {
   if (!JSON_OUT) process.stdout.write('\n' + C.bold + C.cyan + '== ' + title + ' ==' + C.reset + '\n');
 }
 
-/** 跑一条命令; 统一返回 {code, out}, 不抛异常. */
+/**
+ * 跑一条命令; 统一返回 {code, out}, 不抛异常. 包管理器是 pnpm
+ * .agents/notes/implemented/process/2026-12-19-pnpm-package-manager.md
+ */
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, {
     cwd: opts.cwd ?? SITE,
@@ -212,7 +215,7 @@ function freshness(name, rel, fixCmd, fixArgs, fixHint, normalize = (s) => s) {
 freshness('侧边栏与 ai-docs 同步', 'sidebarsAiDocs.ts', 'node', ['scripts/generateAiDocsSidebar.js'],
   'node scripts/generateAiDocsSidebar.js');
 freshness('deck 注册表与 .tsx 演示页同步', 'src/hxdeck/decks.generated.ts', 'node', ['scripts/generate-deck-registry.mjs'],
-  'npm run decks');
+  'pnpm decks');
 freshness('tag 索引 (data/aiDocTags.ts) 新鲜', 'data/aiDocTags.ts', 'node', ['scripts/regenerate-tag-index.mjs'],
   'node scripts/regenerate-tag-index.mjs',
   // generatedAt 是时间戳, 不参与新鲜度比较
@@ -250,7 +253,7 @@ function scanPptRefs() {
 /* ---------- 6. TypeScript 类型检查 (带存量基线) ---------- */
 section('TypeScript 类型检查');
 {
-  const r = run('npx', ['tsc', '--noEmit']);
+  const r = run('pnpm', ['exec', 'tsc', '--noEmit']);
   const errors = r.out.split('\n').filter((l) => /error TS\d+/.test(l));
   // 归一成 "文件|TS码": 同一文件同一码出现多次也计数
   const sig = (l) => { const m = l.match(/^([^(]+)\(\d+,\d+\): error (TS\d+)/); return m ? m[1] + '|' + m[2] : l.trim(); };
@@ -279,11 +282,11 @@ section('TypeScript 类型检查');
 /* ---------- 7. 构建 + 断链 + 侧车产物 ---------- */
 if (FAST) {
   section('构建期检查');
-  record('构建 / 断链 / 侧车产物', 'warn', '--fast: 已跳过 (发布前务必跑一次全量 npm run gate)');
+  record('构建 / 断链 / 侧车产物', 'warn', '--fast: 已跳过 (发布前务必跑一次全量 pnpm gate)');
 } else {
   section('构建期检查 (断链 / 侧车产物)');
   fs.rmSync(path.join(SITE, 'build'), { recursive: true, force: true });
-  const r = run('npm', ['run', 'build']);
+  const r = run('pnpm', ['build']);
   if (r.code !== 0) {
     const t = r.out.trim().split('\n').slice(-15).join('\n       ');
     record('docusaurus build', 'fail', '构建失败 (exit ' + r.code + '):\n       ' + t);

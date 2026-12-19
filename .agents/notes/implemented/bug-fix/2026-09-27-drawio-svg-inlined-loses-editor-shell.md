@@ -59,8 +59,8 @@ two-threads.drawio.svg     src="data:image/svg+xml;base64,PD94bWwg..."          
 关键约束是**注入时机, 不是注入位置**: `constants.js` 在模块加载那一刻就把该值求值成常量, 而
 `@docusaurus/core/bin/docusaurus.mjs` 顶部第一件事就是 `import {DOCUSAURUS_VERSION} from '@docusaurus/utils'`。
 所以在 `docusaurus.config.ts` 里写 `process.env` 是无效的  实测仍然拿到 `limit=10000`。
-`scripts/` 下的既有 `patch-image-size-svg.cjs` 走的是"改 node_modules 源码", 那条路可以留在
-postinstall, 但阈值这件事有官方环境变量可用, 不该再去改依赖代码。
+image-size 的 SVG 判定走的是"改依赖源码" (`patches/image-size@1.2.1.patch`, 由 pnpm 的
+patchedDependencies 在安装时打上), 但阈值这件事有官方环境变量可用, 不该再去改依赖代码。
 
 ## Alternatives considered
 

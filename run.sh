@@ -21,7 +21,7 @@ cleanup() {
         CLEANED=1
         echo ""
         echo "🧹 正在清理私有页面文件..."
-        npm run clean:private || true
+        pnpm clean:private || true
         echo "🔄 重新生成 sidebar (移除私有分类)..."
         node scripts/generateSidebar.js || true
         echo "✅ 清理完成!"
@@ -62,7 +62,7 @@ case "${choice:-1}" in
         trap cleanup EXIT INT TERM HUP
         start_dev_server
         trap "kill_dev_server" EXIT INT TERM HUP
-        npm run dev:private
+        pnpm dev:private
         ;;
     3)
         echo ""
@@ -125,7 +125,7 @@ case "${choice:-1}" in
         start_dev_server
         trap "kill_dev_server" EXIT INT TERM HUP
         echo ""
-        npm run start
+        pnpm start
         ;;
     *)
         echo ""
@@ -136,6 +136,6 @@ case "${choice:-1}" in
         echo "正在启动..."
         start_dev_server
         trap "kill_dev_server" EXIT INT TERM HUP
-        npm run start
+        pnpm start
         ;;
 esac

@@ -36,7 +36,7 @@ let docusaurusBin;
 try {
   docusaurusBin = require.resolve('@docusaurus/core/bin/docusaurus.mjs');
 } catch {
-  console.error('[hx-docusaurus] 找不到 @docusaurus/core/bin/docusaurus.mjs, 请先 npm install');
+  console.error('[hx-docusaurus] 找不到 @docusaurus/core/bin/docusaurus.mjs, 请先 pnpm install');
   process.exit(1);
 }
 
