@@ -17,6 +17,7 @@ package-lock.json
 
 # Generated files
 .docusaurus
+.docusaurus-preview
 .cache-loader
 static/docs-links-graph.json
 # 引用关系载荷: 由 note-references-plugin 在 allContentLoaded 重建, 构建产物不进版本库

@@ -30,7 +30,7 @@ mdx:
 - CGraph 调度: init 时标好形状, 纯串行退化成一个循环, 比 Taskflow 快 107 倍
 - 其余省流: Mooncake 的跨机 KV cache 池, cinatra 的几处小改动
 
-![两边都是先算结构再执行: 审查 Agent 的一轮, CGraph 的一次 process ##w1000##](./overview.drawio.svg)
+![两边都是先算结构再执行: 审查 Agent 的一轮, CGraph 的一次 process ##w600##](./overview.drawio.svg)
 
 来源是 B 站录播 [BV1QyULzMEDe](https://www.bilibili.com/video/BV1QyULzMEDe/), 四个 talk, 截图取自同一视频. CGraph 的实现另外对过源码, 固定在提交 [0f3eb78](https://github.com/ChunelFeng/CGraph/tree/0f3eb7821a9b06ee1d5f25d3445eb13114d84455)
 
@@ -99,7 +99,7 @@ mdx:
 
 GitHub 的建议块 (suggestion block) 能让作者一键合并评注里的改法. Agent 也学会了发它, 只是改一下结束状态的输出类型. 结果偶尔 "驴头不对马嘴"
 
-![建议块错一行时长什么样: 本该盖 R119 到 R121, 发到了 R118 到 R120 ##w900##](./cr-suggestion-misplaced.jpg)
+![建议块错一行时长什么样: 本该盖 R119 到 R121, 发到了 R118 到 R120 ##w600##](./cr-suggestion-misplaced.jpg)
 
 右边的预览里, `issptab(CHAR_T ch)` 那行被建议块盖掉了. 不细看会以为是模型幻觉, 其实内容对, 位置错了一行
 
@@ -107,7 +107,7 @@ GitHub 的建议块 (suggestion block) 能让作者一键合并评注里的改�
 
 坏在 unified diff 只给每个 hunk 的起点, 中间的行号要自己数
 
-![unified diff 里, return 那行是新文件第几行? ##w900##](./cr-which-line.jpg)
+![unified diff 里, return 那行是新文件第几行? ##w600##](./cr-which-line.jpg)
 
 答案是 120: 从 `+114` 往下数, 空行和 `*/` 也算. 人在网页上用鼠标选行, 不用数; 要数行号的只有拿到纯文本 diff 的模型
 
@@ -115,7 +115,7 @@ GitHub 的建议块 (suggestion block) 能让作者一键合并评注里的改�
 
 修法是弃用 unified diff. 用现成的解析器拆成 PatchSet, 文件, hunk, 再写一个生成器输出新格式
 
-![讲者幻灯片上的新格式: 行号写死, 删行用 .... 占位, @@@@ 和行号列一样宽 ##w900##](./cr-new-diff.jpg)
+![讲者幻灯片上的新格式: 行号写死, 删行用 .... 占位, @@@@ 和行号列一样宽 ##w600##](./cr-new-diff.jpg)
 
 格式规格如下, 前五条看得到幻灯片, 后两条是幻灯片分不出来, 我替实现选的
 
@@ -206,7 +206,7 @@ bad: ["common/multibyte.h:126: 页面上没有这个行号"]
 
 这条路的坑在于缓存的上下文不能改, 再审却要推翻之前的判断. 新改动只能写成 "在上一版代码上的 diff"
 
-![两个 diff 之间的 diff: 被删的那行, 是第一次 push 才加进来的 ##w900##](./cr-diff-of-diff.jpg)
+![两个 diff 之间的 diff: 被删的那行, 是第一次 push 才加进来的 ##w600##](./cr-diff-of-diff.jpg)
 
 单看这个 hunk, 人也说不出某行是哪次引入的. 模型得自己记账, push 次数越多中间状态越乱
 
@@ -432,7 +432,7 @@ CGraph 的回答是三样. 节点分 init, run, destroy 三个函数; 都返回 
 
 编排能力从简单 DAG 一直到条件分支
 
-![CGraph 能编排的形状: 子图, 子图嵌套子图, 条件选择 ##w900##](./dag-orchestration.jpg)
+![CGraph 能编排的形状: 子图, 子图嵌套子图, 条件选择 ##w600##](./dag-orchestration.jpg)
 
 条件节点做 M 选 1 (按得分挑一个跑) 和 M 选 N (超过 60 分的都跑). 再往上是 GMutable: 按前置节点的结果, 在同一个子图里切换执行形状
 
@@ -440,7 +440,7 @@ CGraph 的回答是三样. 节点分 init, run, destroy 三个函数; 都返回 
 
 调度本身只有两件事, 讲者用简化版 CGraph-lite 演示
 
-![从依赖注册到任务执行: 注册时双向记录, 执行时依赖数归零入队 ##w1000##](./dag-register-run.jpg)
+![从依赖注册到任务执行: 注册时双向记录, 执行时依赖数归零入队 ##w600##](./dag-register-run.jpg)
 
 注册时, 节点在 `dependence_` 里记前驱, 前驱在 `run_before_` 里记它, 再把 `left_depend_` 设为前驱数
 
@@ -473,7 +473,7 @@ B 和 C 并发对同一个参数 `i++` 会出数据竞争, 所以读写都包在
 
 所以在 init 时先分析一遍图
 
-![init 时给节点打的形状标签: A, B 是 header, C 是 link, D 是 root, H 是 tail ##w900##](./dag-shape-tags.jpg)
+![init 时给节点打的形状标签: A, B 是 header, C 是 link, D 是 root, H 是 tail ##w600##](./dag-shape-tags.jpg)
 
 源码里的判定在 `GEngine::calcShape`, 按顺序
 
