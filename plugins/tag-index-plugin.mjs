@@ -293,9 +293,7 @@ export default function tagIndexPlugin(_context, options) {
 
 function writeDataModule(target, content, outputFile) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  const text = renderModule(content);
-  // 内容没变就不碰文件: 改 mtime 会让同时开着的另一个 dev server (全站或单篇预览) 白白重编
-  if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== text) fs.writeFileSync(target, text, 'utf8');
+  fs.writeFileSync(target, renderModule(content), 'utf8');
   console.log(`[tag-index] ${content.tags.length} tags / ${content.docs.length} docs -> ${outputFile}`);
 }
 

@@ -302,15 +302,11 @@ function getScan(siteDir) {
  *
  * allContentLoaded 一定晚于所有插件的 contentLoaded, 而 md 要到更晚的 webpack 阶段才编译
  *  所以 remark 那边读这个文件时它必然已经写好了。
- * 单篇预览写到自己的 payloadFile, 不碰全站 dev server 正在读的那份
- * .agents/notes/implemented/feature/2026-12-19-single-note-preview.md
  */
 export default function noteReferencesPlugin(context, options) {
   const siteDir = context.siteDir ?? SITE_DIR;
   const sections = options?.sections ?? SECTIONS.map((s) => s.dir);
-  const outputFile = options?.payloadFile ?? path.join(siteDir, 'data', PAYLOAD_FILE_NAME);
-  // 单篇预览只加载一篇, 其余笔记的 permalink 从全站上次落盘的载荷里借, 只读不写
-  const seedFile = options?.seedPayloadFile;
+  const outputFile = path.join(siteDir, 'data', PAYLOAD_FILE_NAME);
 
   return {
     name: 'note-references-plugin',
@@ -339,10 +335,6 @@ export default function noteReferencesPlugin(context, options) {
         for (const post of content?.blogPosts ?? []) {
           record(post?.metadata?.source, post?.metadata?.permalink, post?.metadata?.title);
         }
-      }
-
-      for (const [key, entry] of Object.entries((seedFile && loadPayload(seedFile)) ?? {})) {
-        if (!permalinks.has(key)) permalinks.set(key, entry.permalink);
       }
 
       scanCache = null; // 内容改动后必须重扫, 见 getScan 的说明
@@ -390,9 +382,7 @@ export default function noteReferencesPlugin(context, options) {
       }
 
       fs.mkdirSync(path.dirname(outputFile), { recursive: true });
-      // 没变就不写: 改 mtime 会触发 dev server 刚起来就再编一轮
-      const text = JSON.stringify(payload);
-      if (!fs.existsSync(outputFile) || fs.readFileSync(outputFile, 'utf8') !== text) fs.writeFileSync(outputFile, text, 'utf8');
+      fs.writeFileSync(outputFile, JSON.stringify(payload), 'utf8');
 
       // 与 Docusaurus 的页面表对账: 差得太多说明某一边没跟上 (私有过滤或 include 规则
       // 变了), 构建日志里能一眼看出来。
@@ -474,7 +464,7 @@ function clearRawCache() {
  */
 export function noteReferencesRemark(options = {}) {
   const siteDir = options.siteDir ?? SITE_DIR;
-  const payloadFile = options.payloadFile ?? path.join(siteDir, 'data', PAYLOAD_FILE_NAME);
+  const payloadFile = path.join(siteDir, 'data', PAYLOAD_FILE_NAME);
 
   return (tree, file) => {
     const filePath = typeof file?.path === 'string' ? path.resolve(file.path) : null;
