@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkhx_loli=self.webpackChunkhx_loli||[]).push([[88367],{88367:(e,c,h)=>{h.d(c,{createArchitectureServices:()=>l.S});var l=h(33258);h(99073)}}]);
