@@ -19,10 +19,12 @@ mdx:
 各节的结论先列在这里
 
 - 一条线: 代码画页面并核对, 模型只填表, 人做的事进下一轮的页面
+- 审查范围: 补丁整页推给模型, 补丁外的代码用只读工具展开; 不 checkout 整个仓库
 - diff 渲染: 行号由代码写进每一行, 模型只读数, 不数行
 - 评论锚点: 只收页面上出现过的行号和讨论串 id, 发之前代码核一遍
 - 上下文接续: 每轮相对 PR base 重画一整页, 约 2 倍 diff, 不缓存不压缩
-- 收敛: 人的回复和 resolve 都在页面里, 不限新意见也会走到 approve
+- 上下文准确性与工具: 行号和叠加靠渲染, 3 行上下文靠工具; 工具只读, 不给 shell
+- 收敛: 人的回复和 resolve 都在页面里, 不限新意见也会走到 approve; 规则我建议写进代码
 - CGraph 编排: 依赖, 参数和错误都登记在 pipeline 上, 节点只写业务
 - CGraph 调度: init 时标好形状, 纯串行退化成一个循环
 - 其余省流: Mooncake 的跨机 KV cache 池, cinatra 的几处小改动
@@ -52,6 +54,37 @@ mdx:
 - 记账: 存下这次的 review id 和 head sha, 下一轮靠它找锚点. 讲者用 LangGraph 一类工作流加 Langfuse 记每一步的入参和产出
 
 </Fold>
+
+## 审查范围: 补丁整页推进去, 补丁外的代码用工具展开
+
+<Takeaway>只给补丁会缺上下文, checkout 整个仓库又管不住预算. 讲者学人在 GitHub 上看 PR: 看补丁, 需要时点开折叠处</Takeaway>
+
+![审查范围的三条路: 只给补丁, checkout 整个仓库, 补丁加展开工具 ##w600##](./fig-scope.drawio.svg)
+
+他讲了什么
+
+- 只给补丁: 熟悉代码库的人光看补丁就能审不少 PR, GitHub 页面上展示的也是补丁. 补丁小, 上下文可控
+- 但补丁自带的前后 3 行不够. 典型症状他叫 Missing import: import 和 include 在文件开头, 没改; 模型没看到整个文件, 就报缺 import
+- checkout 整个仓库: Claude Code 一类通用 agent 就这么做, 自己调命令看 diff. 代码全一些, 他说 "也没那么全"
+- 代价是预算爆炸: 工具调用的限制得完全放开, 否则连 agent 有没有把补丁从头看到尾都不知道
+- 他的取法是补丁加工具. GitHub 上两个 hunk 之间是折叠的, 按展开按钮看剩下的代码; 这个按钮就相当于一个工具
+- 建议块也不走 checkout: 让 agent 改文件再 git diff, 行号能算准; 但它可能改到补丁外的文件, 就得自动开 PR, 太复杂
+- 不按 commit 审: 中间状态会相互抵消或覆盖, 单个 commit 没意义. GitHub 的 commit 子范围一般用来查 CI 在哪个 commit 挂了
+- 仓库已有 SonarQube 一类 CI 时, 可以在 system prompt 里让审查不侧重和它重复的地方
+
+他没讲的
+
+- 展开工具一次给多少行, 调用次数有没有上限
+- 补丁外读到的代码有问题报不报: 只评补丁, 还是整个文件都评
+- 跨文件的定义和引用怎么取
+
+怎么用到 HX-AI-Review (我的建议)
+
+- 方案已经是这条路: batchHunks 把补丁推给 finder, repoTools 只读补看 (R7 push 为主). "补丁看没看完" 由覆盖记账回答: 任一批未审即覆盖不足
+- 评注只落在 diff 的新增行上, 展开读到的行只当证据. 方案里 "finder 禁报 diff 之前已有的问题" 保持
+- "缺 import, 缺定义" 一类候选: verifier 先读该文件的 import 段再判. K6 的 verifier 本来就有只读工具
+- 不按 commit 审: diff 始终是 base 到 head; commit message 只作意图数据进 user 消息 (方案第 1 步)
+- `CODE_FINDER_SYSTEM` 加一句: L0 确定性检查能抓的不报. 和讲者 "不侧重已有 CI" 是一个意思
 
 ## diff 渲染: 行号写进每一行, 模型不数行
 
@@ -233,24 +266,84 @@ Past discussion on "libcxx/modules/std/utility.inc" (marked resolved)
 
 </Fold>
 
+## 上下文准确性与工具: 页面由代码算好, 工具钉在这一轮的 head
+
+<Takeaway>模型读到的上下文有三处会错: 自己数行号, 缓存里叠加的 diff, 只有 3 行上下文. 前两处靠渲染解决, 第三处靠工具; 工具只读, 不给 shell</Takeaway>
+
+他讲了什么
+
+- 行号: 建议块错位不是幻觉, 是从 unified diff 推行号推错了; 人看 diff 也得数. 解法见 diff 渲染一节
+- 空白: 分隔符和代码之间不留空白, 否则模型要推哪个空格属于格式
+- 叠加: 缓存的上下文改不了, 再审想推翻旧判断, 就得逼模型跟踪状态转移. 单看叠加的 diff, 人也不知道一行何时引入
+- 用量: 每轮相对 base 重画, 上下文不随重审次数增长, 约 diff 的 2 倍, 一次性, 不碰长上下文, 响应也快
+- Past discussion 的 raw diff 故意不转成带行号的 hunk, 再硬编码一行提醒别在上面打评注
+- 工具调用用工作流框架内嵌的那种, 不是 MCP, 直接面向语言里的对象和数据结构; 输入输出和开销都记下, 他用 Langfuse 查
+- 讲到的工具有两种: 展开折叠代码的; 读 URL 的. 回复功能上线时还没有读 URL, 用户就在回复里贴 URL, 后来补上
+- 用户回复里的新信息, agent 用工具核实
+- 不给 shell: Google 训练的模型有 tools 变体, 不会主动用 bash, 别家的没有. 一开始就不给 bash, 换模型时行为不变
+- 换模型是设计之初就留的, 为了控成本. 他说单次审查在 20 到 40 美分之间
+- 行号的约束只写在提示词里: 只能按页面上的行号评注
+
+他没讲的
+
+- 完整的工具清单和参数
+- 工具读的是哪个 commit 的代码, 模型能不能指定
+- 工具返回的代码带不带行号, 格式和页面是否一致
+- 读 URL 有没有域名限制; 核实用户的话失败了怎么办
+
+怎么用到 HX-AI-Review (我的建议)
+
+- 工具钉在本轮 head sha: 服务代码用 `git show <head>:<path>` 取内容, 工具参数里没有 commit, 模型选不了版本
+- 不直接读工作区: Actions 的 `pull_request` 事件里, GITHUB_SHA 是合并提交 `refs/pull/N/merge`, 不是 head ([GitHub 文档](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)). 读工作区, 行号可能和页面对不上
+- 按行号区间读文件, 就是他的展开按钮; 返回用页面同一格式, 行号, 分隔符, 代码
+- 符号的定义和引用搜索, 他没讲, 我建议加; 先用现有 grep 顶上
+- 读 URL (他后来加的): 只放行仓库配置里列的域名
+- 不加 shell: tools.ts 保持 read, grep, find, ls 只读四件
+- 工具读到的行号不进可评注表; 模型交的行号只按渲染时的表核 (见评论锚点)
+- sessions.jsonl 里每次工具调用记上 head sha 和读的行区间, 复跑时对得上
+
 ## 收敛: 人做的事都在页面里, 结果一次发成一个 review
 
 <Takeaway>不做 "你回一句, AI 回一句". 用户按 re-request review 触发完整一轮, 模型在页面里读到人回了什么, 改了什么. 不限制新意见, PR 也很快收敛到 approve</Takeaway>
 
 ![人做的事怎么让下一轮收敛到 APPROVE (示意, 讨论串和轮数是编的) ##w600##](./fig-converge.drawio.svg)
 
-Agent 不记得上一轮, 记忆全在渲染出来的讨论串里. 讲者说的接纳过程: 只改不回, 它看得出改动是否 resolve 了评注; 只回不改, 它会用工具核实回复里的新信息
+他讲了什么
 
-限制第二轮只看旧问题, 会漏掉新 push 引入的问题 (这句是我的推断). 所以新意见照样放开提. 讨论串都关了, 新改动也没问题, 模型就填 APPROVE; 讲者没给判定规则
+- 试点后最普遍的反馈: 能不能回复 AI 的评注
+- 没有回复时再跑一轮, AI 的注意力不在已解决的问题上, 会去找更不重要的问题; 用户对 PR 什么时候 approve 没有预期
+- AI 看不见回复, 少了一条交流渠道. 读 URL 的工具上线前, 用户就在回复里贴 URL; 那时用户对第二代 agent 信心不强
+- 触发不做成聊天. GitHub 上按 re-request review, 平台给 reviewer 发邮件, 同时触发事件跑 Actions 的 workflow
+- Agent 不记得上一轮, 记忆全在渲染出来的讨论串里. 状态有三种: 开着, marked resolved, marked collapsed; 一个 hunk 可挂几轮的多串
+- 结束状态加三样: 对各人的回复, 要 resolve 的讨论串 id, 要 reopen 的 id. 服务代码建 pending review, 一次发出
+- 只改不回, 它看得出改动是否 resolve 了评注; 回了它会考虑, 回复里的新信息用工具核实; 只回不改也行
+- 原话大意: 在不限制 agent 提出新意见的前提下, 基本上能很快向 approve 收敛
+- 时间长了用户明白: 认真对待 AI 评注, 最后就是 approve. 之后在他们部门数百个代码库里迅速普及
+- 问答里有人问: 是不是为让模型审代码做了一个全新的 diff 工具. 他说这是第一步, 扩展后连讨论串也算进去
 
-模型的全部产出是一张表: 新评注, 各讨论串的回复, 要 resolve 和 reopen 的 id, 结论和总评. 服务代码建一个 pending review, 一次发出, 作者只收到一封通知
+他没讲的
 
-怎么用到 HX-AI-Review
+- approve 的判定规则: 开着几串还算不算, 由模型还是代码定
+- 后几轮新意见的范围: 没动的 hunk 还评不评, 怎么防它越审越偏
+- 去重: 新意见和已关的讨论串说同一件事怎么办
+- 轮数上限, 一直不收敛怎么办; 只 push 会不会触发
+- 核实用户的话失败了怎么回; 收敛多快, 没给数字
+
+限制第二轮只看旧问题, 会漏掉新 push 引入的问题. 所以新意见照样放开提, 但哪些能发, 我建议由代码定
+
+怎么用到 HX-AI-Review (我的建议)
+
+![第 2 轮起模型填的新评注过哪几道代码闸门 (我的建议) ##w600##](./fig-round-gate.drawio.svg)
 
 - 触发改挂 `pull_request` 的 opened, ready_for_review, review_requested; 只 push 不审. 这改了 v0.3 每次 push 重审的行为, 要甲方拍板
-- verifier 之后把确认的候选组成这张表, stepPublish 里加 GitHub 发布
-- 结论只用 APPROVE 和 COMMENT: K1 规定 AI 发现不阻塞合并; 覆盖不足时强制 COMMENT. 3 轮上限保持
-- 验收: 一次运行在 PR 上只多一条 review; eval 里 rounds-to-pass 和噪声率不升
+- 新意见按 hunk 分: `Hunk (new)` 上照常审; 没动的 `Hunk` 上, 证据要引到 `Hunk (new)` 的某行才收, 否则算漂移丢掉
+- 不按严重度挑: HX-AI-Review 只有 Warning 一个等级 (K1), 所以看证据引到哪
+- 去重在代码里: 新候选和已 resolve 的讨论串同文件, 同 hunk, 同 category, 就改成 reopen 那串, 不开新串. 比对复用 K7 的指纹
+- 结论在代码里定: 运行完成且开着的 AI 讨论串为 0 才 APPROVE, 否则 COMMENT; 覆盖不足强制 COMMENT. 模型填的结论只记录
+- 不发 REQUEST_CHANGES: K1 规定 AI 发现不阻塞合并. 3 轮上限保持, rounds-to-pass 当收敛指标
+- 用户回复里的新说法, 交 verifier 新会话用工具核实 (K6 不给 finder 论证); 核不实就回一句理由, 讨论串保持开着
+- 模型的全部产出是一张表: 新评注, 各串的回复, resolve 和 reopen 的 id, 总评. verifier 之后组表, stepPublish 里加 GitHub 发布, 作者只收一封通知
+- 验收: 一次运行在 PR 上只多一条 review; 没动的 hunk 上证据不引新 hunk 的候选被丢; 同处同类的候选变成 reopen
 
 <Fold title="细节: 结束状态的类型和发布顺序" meta="类型, 4 个调用, 一段输出">
 
@@ -389,15 +482,15 @@ Taskflow 的一个 lambda 写不下 "打开, 写入, 关闭" 三段; B 要用 A 
 
 ## 放到我的项目里
 
-<Apply tiers={['unified diff 加报告', '行号写死的页面', '一个 pending review', '相对基线重画']} items={[{ path: 'HXLoLi/ai-docs/003-AI/005-代码审查/003-HX-AI-Review通用AI-CR方案/index.md', now: '发现进报告和 cf-admin, 没写给模型的 diff 带不带行号; 第 3 轮起只审相对上次 head 的新 diff', next: '照四个点的顺序: 先渲染和锚点核对, 再结束状态和 GitHub 发布, 最后用相对 base 重画换掉只审新 diff 那条', from: 0, to: 3, label: 'HX-AI-Review', target: '相对基线重画' }]} />
+<Apply tiers={['unified diff 加报告', '行号写死的页面', '一个 pending review', '相对基线重画']} items={[{ path: 'HXLoLi/ai-docs/003-AI/005-代码审查/003-HX-AI-Review通用AI-CR方案/index.md', now: '发现进报告和 cf-admin, 没写给模型的 diff 带不带行号; 第 3 轮起只审相对上次 head 的新 diff', next: '先渲染, 工具钉 head 和锚点核对; 再结束状态, 三道闸门和 GitHub 发布, approve 由代码定; 最后用相对 base 重画换掉只审新 diff 那条', from: 0, to: 3, label: 'HX-AI-Review', target: '相对基线重画' }]} />
 
-各节 "怎么用到" 的几条按这个顺序做: diff 渲染, 评论锚点, 收敛里的触发和发布, 最后上下文接续. 前两个点不依赖 GitHub 发布, 可以先在报告里验收
+各节 "怎么用到" 的几条按这个顺序做: diff 渲染和工具钉 head, 评论锚点, 收敛里的触发, 闸门和发布, 最后上下文接续. 前两步不依赖 GitHub 发布, 可以先在报告里验收
 
 每次运行把渲染的页面, 模型填的表和发布计划存进 R2, 和 background.json 放在一起. 拿存下的页面重跑状态机, 应当复现同一张表的结构
 
 ## 什么时候不成立
 
-<Boundary items={['审查 Agent 没有开源, 成本, 普及度和 "再没放错" 都是讲者自述', '讲者的话来自 B 站 AI 字幕, 有识别错误; 记录 review id 用的组件没听清', '标了我的推断的几处 (hunk 怎么对齐, 评论落在哪个 commit, 发布调用的顺序, 分批) 讲者没讲, review-diff.ts 只在幻灯片的两个例子上自测过, 没对真 PR 跑', 'Past discussion 靠 GitHub API 给 raw diff, 换到别的代码审查平台要另做', 'CGraph 的 benchmark 是空节点; 节点里有真活时, 调度开销的占比会小得多', '形状标签按注册时的静态图算; GMutable 和条件节点运行时改形状后怎么处理, 视频没讲, 我也没查源码']} />
+<Boundary items={['审查 Agent 没有开源, 成本, 普及度和 "再没放错" 都是讲者自述', '讲者的话来自 B 站 AI 字幕, 有识别错误; 记录 review id 用的组件没听清', '标了我的推断的几处 (hunk 怎么对齐, 评论落在哪个 commit, 发布调用的顺序, 分批) 讲者没讲, review-diff.ts 只在幻灯片的两个例子上自测过, 没对真 PR 跑', 'Past discussion 靠 GitHub API 给 raw diff, 换到别的代码审查平台要另做', '讲者没讲 approve 规则, 后几轮新意见的范围, 去重和工具清单; 三道闸门, 工具钉 head, 读 URL 限域名都是我的建议, 没在真 PR 上验证', 'GITHUB_SHA 是合并提交出自 GitHub 文档; HX-AI-Review 的 job 实际 checkout 哪个 ref, 我没看它的 workflow', 'CGraph 的 benchmark 是空节点; 节点里有真活时, 调度开销的占比会小得多', '形状标签按注册时的静态图算; GMutable 和条件节点运行时改形状后怎么处理, 视频没讲, 我也没查源码']} />
 
 ## 留着查
 
@@ -406,4 +499,4 @@ Taskflow 的一个 lambda 写不下 "打开, 写入, 关闭" 三段; B 要用 A 
 - 本篇的实现: [review-diff.ts](./review-diff.ts), `node review-diff.ts` 跑自测, 打印两轮页面, 校验结果和发布计划
 - 同目录相关: [HX-AI-Review 通用 AI CR 方案](../003-HX-AI-Review通用AI-CR方案/), [Pi PR Review Agent](../001-Pi-PR-Review-Agent/)
 
-<Recall items={[{ q: '模型输出的建议块起止行号是 118 到 120, 预览里函数签名那行被删了. 模型产生幻觉了吗?', a: <>多半没有. 内容是对的, 位置差一行: 它从 hunk 起点数错了, 该是 119 到 121. 给它行号写死的页面, 它就只读数不数行</> }, { q: '新格式里一行写成 805 +  SmallVector... , 分隔符后面那两个空格是格式加的吗?', a: <>不是, 是代码自己的缩进. 分隔符和代码之间不留空白, 否则模型要猜哪个空格属于格式</> }, { q: '提示词已经写了 "只按页面上的行号评注", 为什么还要在发布前用代码核一遍?', a: <>提示词挡不住偶发的错. 渲染时记下的行号表是确定的, 核不过的退回模型重填, PR 上就不会出现页面外的行号</> }, { q: '再审时把 "上次审查后新 push 的 diff" 追加到缓存的上下文里, 为什么不行?', a: <>那份 diff 相对上一版代码, 被删的行可能是上次 push 才加的, 模型得自己记账; 缓存也改不了. 每轮相对 PR 的 base 重画, 上下文约 2 倍 diff, 用完即弃</> }, { q: '用户 force push 以后, 原来挂在某个 hunk 下的讨论串怎么办?', a: <>锚点没了, 它挪到文件这一级当 Past discussion, 贴 GitHub 给的 raw diff, 不能打行内评注; 状态照旧, 模型仍能回复和 reopen</> }, { q: '为了让 PR 早点 approve, 第二轮只许模型看上一轮的问题, 行不行?', a: <>新 push 引入的问题会漏. 收敛靠讨论串都在页面里: 人改了或回了, 模型读得到就会关掉; 不限制新意见也会走到 approve</> }, { q: 'HX-AI-Review 接这套时, 结论为什么不用 REQUEST_CHANGES?', a: <>它的 K1 规定 AI 发现恒为 Warning, 不阻塞合并. 所以只发 APPROVE 或 COMMENT, 覆盖不足时强制 COMMENT</> }, { q: 'CGraph 里 B 依赖 A, C 依赖 A 和 B, B 跑完要不要对 C 做原子减一?', a: <>要. C 有两个前驱, B 是 NORMAL, 按依赖计数走. 只有唯一后继且后继只有它一个前驱时 (LINKABLE) 才在当前线程接着跑. 剪掉 A 到 C 的冗余边后才变成一条链</> }, { q: '64 个节点 8×8 全连接, CGraph 为什么只比 Taskflow 快 7%?', a: <>每个节点都有 8 个前驱 8 个后继, 没有 link 和 root 可标, 每步都得原子减一并投递线程池, 省下的只有线程池交接那一点</> }]} />
+<Recall items={[{ q: '审查 agent 为什么不 checkout 整个仓库, 再给它 bash 随便看?', a: <>工具限制全放开, 预算爆炸, 还不知道它有没有把补丁看完; 各家模型用 bash 的习惯不同, 换模型行为就变. 补丁整页推进去, 补丁外的用只读工具展开</> }, { q: '模型报 "缺少 import", 文件开头其实有. 根因在哪?', a: <>补丁只带前后 3 行, 它没看到文件开头. 给它按行号区间读文件的工具, 就像 GitHub 上点开折叠处</> }, { q: '模型输出的建议块起止行号是 118 到 120, 预览里函数签名那行被删了. 模型产生幻觉了吗?', a: <>多半没有. 内容是对的, 位置差一行: 它从 hunk 起点数错了, 该是 119 到 121. 给它行号写死的页面, 它就只读数不数行</> }, { q: '新格式里一行写成 805 +  SmallVector... , 分隔符后面那两个空格是格式加的吗?', a: <>不是, 是代码自己的缩进. 分隔符和代码之间不留空白, 否则模型要猜哪个空格属于格式</> }, { q: '提示词已经写了 "只按页面上的行号评注", 为什么还要在发布前用代码核一遍?', a: <>提示词挡不住偶发的错. 渲染时记下的行号表是确定的, 核不过的退回模型重填, PR 上就不会出现页面外的行号</> }, { q: '再审时把 "上次审查后新 push 的 diff" 追加到缓存的上下文里, 为什么不行?', a: <>那份 diff 相对上一版代码, 被删的行可能是上次 push 才加的, 模型得自己记账; 缓存也改不了. 每轮相对 PR 的 base 重画, 上下文约 2 倍 diff, 用完即弃</> }, { q: '用户 force push 以后, 原来挂在某个 hunk 下的讨论串怎么办?', a: <>锚点没了, 它挪到文件这一级当 Past discussion, 贴 GitHub 给的 raw diff, 不能打行内评注; 状态照旧, 模型仍能回复和 reopen</> }, { q: '为了让 PR 早点 approve, 第二轮只许模型看上一轮的问题, 行不行?', a: <>新 push 引入的问题会漏. 收敛靠讨论串都在页面里: 人改了或回了, 模型读得到就会关掉; 不限制新意见也会走到 approve</> }, { q: '第二轮没人回复, AI 又提了一串更小的问题. 为什么?', a: <>它看不到人回了什么, 注意力不在已解决的问题上, 就去找更不重要的. 把讨论串和回复渲染进页面; 我另建议没动的 hunk 上只收证据引到新 hunk 的候选</> }, { q: '读文件的工具, 让模型传一个 commit 参数行不行?', a: <>我建议不给. 工具钉在本轮 head, 由服务代码取; 模型挑错版本, 读到的行号就和页面对不上. Actions 里的 GITHUB_SHA 还是合并提交, 不是 head</> }, { q: 'HX-AI-Review 接这套时, 结论为什么不用 REQUEST_CHANGES?', a: <>它的 K1 规定 AI 发现恒为 Warning, 不阻塞合并. 所以只发 APPROVE 或 COMMENT, 覆盖不足时强制 COMMENT</> }, { q: 'CGraph 里 B 依赖 A, C 依赖 A 和 B, B 跑完要不要对 C 做原子减一?', a: <>要. C 有两个前驱, B 是 NORMAL, 按依赖计数走. 只有唯一后继且后继只有它一个前驱时 (LINKABLE) 才在当前线程接着跑. 剪掉 A 到 C 的冗余边后才变成一条链</> }, { q: '64 个节点 8×8 全连接, CGraph 为什么只比 Taskflow 快 7%?', a: <>每个节点都有 8 个前驱 8 个后继, 没有 link 和 root 可标, 每步都得原子减一并投递线程池, 省下的只有线程池交接那一点</> }]} />
