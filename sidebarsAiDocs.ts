@@ -340,6 +340,15 @@ const aiDocsSidebar = [
               "icon": "icons/ai-file-search.svg",
               "tags": []
             }
+          },
+          {
+            "type": "doc",
+            "id": "AI/代码审查/审查Agent的Diff与CGraph的DAG编排/index",
+            "label": "审查Agent的Diff与CGraph的DAG编排",
+            "customProps": {
+              "icon": "icons/ai-workflow.svg",
+              "tags": []
+            }
           }
         ],
         "customProps": {
