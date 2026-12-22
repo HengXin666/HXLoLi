@@ -7,39 +7,27 @@ import type { GithubProfileData } from '@site/src/utils/github/types';
 export const githubProfile: GithubProfileData = /* @generated-json-begin */
 {
  "login": "HengXin666",
- "syncedAt": "2026-12-18T21:15:33.849Z",
+ "syncedAt": "2026-12-22T15:13:50.196Z",
  "profile": {
   "name": "Heng_Xin",
   "scope": "public",
-  "statsAt": "2026-12-18T20:24:00.604Z",
-  "followers": 37,
-  "stars": 424,
-  "repos": 71,
+  "statsAt": "2026-12-21T22:52:37.979Z",
+  "followers": 36,
+  "stars": 429,
+  "repos": 73,
   "year": {
-   "total": 10756,
-   "commits": 5811,
-   "prs": 910,
-   "issues": 734,
+   "total": 11607,
+   "commits": 6202,
+   "prs": 1087,
+   "issues": 885,
    "reviews": 3,
-   "private": 3233
+   "private": 3363
   },
   "streak": {
-   "current": 723,
-   "longest": 723
+   "current": 726,
+   "longest": 726
   },
   "calendar": [
-   [
-    "2025-12-18",
-    6
-   ],
-   [
-    "2025-12-19",
-    5
-   ],
-   [
-    "2025-12-20",
-    8
-   ],
    [
     "2025-12-21",
     3
@@ -1238,15 +1226,15 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-10-16",
-    6
+    7
    ],
    [
     "2026-10-17",
-    41
+    48
    ],
    [
     "2026-10-18",
-    115
+    126
    ],
    [
     "2026-10-19",
@@ -1258,7 +1246,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-10-21",
-    46
+    47
    ],
    [
     "2026-10-22",
@@ -1330,7 +1318,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-11-08",
-    77
+    79
    ],
    [
     "2026-11-09",
@@ -1374,7 +1362,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-11-19",
-    22
+    24
    ],
    [
     "2026-11-20",
@@ -1422,7 +1410,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-01",
-    95
+    96
    ],
    [
     "2026-12-02",
@@ -1442,7 +1430,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-06",
-    28
+    29
    ],
    [
     "2026-12-07",
@@ -1450,11 +1438,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-08",
-    65
+    67
    ],
    [
     "2026-12-09",
-    138
+    158
    ],
    [
     "2026-12-10",
@@ -1462,62 +1450,50 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-11",
-    117
+    124
    ],
    [
     "2026-12-12",
-    288
+    290
    ],
    [
     "2026-12-13",
-    400
+    409
    ],
    [
     "2026-12-14",
-    163
+    165
    ],
    [
     "2026-12-15",
-    140
+    141
    ],
    [
     "2026-12-16",
-    280
+    287
    ],
    [
     "2026-12-17",
-    172
+    181
    ],
    [
     "2026-12-18",
-    172
+    179
+   ],
+   [
+    "2026-12-19",
+    320
+   ],
+   [
+    "2026-12-20",
+    292
+   ],
+   [
+    "2026-12-21",
+    166
    ]
   ],
   "recent": [
-   {
-    "date": "2026-11-20",
-    "commits": 12,
-    "prs": 2,
-    "issues": 0,
-    "reviews": 0,
-    "hours": 12.15
-   },
-   {
-    "date": "2026-11-21",
-    "commits": 21,
-    "prs": 10,
-    "issues": 10,
-    "reviews": 0,
-    "hours": 11.26
-   },
-   {
-    "date": "2026-11-22",
-    "commits": 80,
-    "prs": 70,
-    "issues": 8,
-    "reviews": 0,
-    "hours": 13.04
-   },
    {
     "date": "2026-11-23",
     "commits": 57,
@@ -1584,7 +1560,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-01",
-    "commits": 68,
+    "commits": 69,
     "prs": 12,
     "issues": 5,
     "reviews": 0,
@@ -1624,7 +1600,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-06",
-    "commits": 13,
+    "commits": 14,
     "prs": 15,
     "issues": 10,
     "reviews": 0,
@@ -1640,7 +1616,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-08",
-    "commits": 25,
+    "commits": 27,
     "prs": 47,
     "issues": 37,
     "reviews": 0,
@@ -1648,7 +1624,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-09",
-    "commits": 76,
+    "commits": 96,
     "prs": 81,
     "issues": 33,
     "reviews": 0,
@@ -1664,7 +1640,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-11",
-    "commits": 37,
+    "commits": 44,
     "prs": 57,
     "issues": 70,
     "reviews": 0,
@@ -1672,7 +1648,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-12",
-    "commits": 134,
+    "commits": 136,
     "prs": 119,
     "issues": 103,
     "reviews": 0,
@@ -1680,7 +1656,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-13",
-    "commits": 89,
+    "commits": 98,
     "prs": 67,
     "issues": 104,
     "reviews": 0,
@@ -1688,7 +1664,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-14",
-    "commits": 26,
+    "commits": 28,
     "prs": 104,
     "issues": 103,
     "reviews": 0,
@@ -1696,7 +1672,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-15",
-    "commits": 23,
+    "commits": 24,
     "prs": 79,
     "issues": 75,
     "reviews": 0,
@@ -1704,7 +1680,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-16",
-    "commits": 38,
+    "commits": 45,
     "prs": 132,
     "issues": 120,
     "reviews": 0,
@@ -1712,7 +1688,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-17",
-    "commits": 26,
+    "commits": 35,
     "prs": 73,
     "issues": 46,
     "reviews": 0,
@@ -1720,7 +1696,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-18",
-    "commits": 24,
+    "commits": 31,
     "prs": 79,
     "issues": 51,
     "reviews": 0,
@@ -1728,57 +1704,42 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-19",
-    "commits": 13,
-    "prs": 71,
-    "issues": 39,
+    "commits": 119,
+    "prs": 221,
+    "issues": 146,
     "reviews": 0,
-    "hours": 1.98
+    "hours": 9.67
+   },
+   {
+    "date": "2026-12-20",
+    "commits": 97,
+    "prs": 154,
+    "issues": 161,
+    "reviews": 0,
+    "hours": 10.21
+   },
+   {
+    "date": "2026-12-21",
+    "commits": 102,
+    "prs": 59,
+    "issues": 43,
+    "reviews": 0,
+    "hours": 9.75
+   },
+   {
+    "date": "2026-12-22",
+    "commits": 79,
+    "prs": 89,
+    "issues": 42,
+    "reviews": 0,
+    "hours": 1.57
    }
   ],
   "trend": {
    "points": [
     {
-     "label": "2026-12-06",
-     "commits": 13,
-     "prOpened": 9,
-     "prMerged": 6,
-     "prClosed": 0,
-     "issueOpened": 5,
-     "issueClosed": 5,
-     "issueDropped": 0,
-     "prComments": 1,
-     "issueComments": 0,
-     "reviews": 0
-    },
-    {
-     "label": "2026-12-07",
-     "commits": 18,
-     "prOpened": 18,
-     "prMerged": 16,
-     "prClosed": 0,
-     "issueOpened": 21,
-     "issueClosed": 17,
-     "issueDropped": 0,
-     "prComments": 16,
-     "issueComments": 7,
-     "reviews": 0
-    },
-    {
-     "label": "2026-12-08",
-     "commits": 25,
-     "prOpened": 19,
-     "prMerged": 22,
-     "prClosed": 6,
-     "issueOpened": 19,
-     "issueClosed": 18,
-     "issueDropped": 0,
-     "prComments": 27,
-     "issueComments": 12,
-     "reviews": 0
-    },
-    {
      "label": "2026-12-09",
-     "commits": 76,
+     "commits": 96,
      "prOpened": 42,
      "prMerged": 38,
      "prClosed": 1,
@@ -1804,7 +1765,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-11",
-     "commits": 37,
+     "commits": 44,
      "prOpened": 30,
      "prMerged": 27,
      "prClosed": 0,
@@ -1817,7 +1778,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-12",
-     "commits": 134,
+     "commits": 136,
      "prOpened": 60,
      "prMerged": 50,
      "prClosed": 9,
@@ -1830,7 +1791,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-13",
-     "commits": 89,
+     "commits": 98,
      "prOpened": 35,
      "prMerged": 32,
      "prClosed": 0,
@@ -1843,7 +1804,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-14",
-     "commits": 26,
+     "commits": 28,
      "prOpened": 52,
      "prMerged": 52,
      "prClosed": 0,
@@ -1856,7 +1817,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-15",
-     "commits": 23,
+     "commits": 24,
      "prOpened": 40,
      "prMerged": 39,
      "prClosed": 0,
@@ -1869,7 +1830,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-16",
-     "commits": 38,
+     "commits": 45,
      "prOpened": 67,
      "prMerged": 65,
      "prClosed": 0,
@@ -1882,7 +1843,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-17",
-     "commits": 26,
+     "commits": 35,
      "prOpened": 39,
      "prMerged": 34,
      "prClosed": 0,
@@ -1895,7 +1856,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-18",
-     "commits": 24,
+     "commits": 31,
      "prOpened": 46,
      "prMerged": 30,
      "prClosed": 3,
@@ -1908,22 +1869,58 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-19",
-     "commits": 13,
-     "prOpened": 25,
-     "prMerged": 29,
-     "prClosed": 17,
-     "issueOpened": 16,
-     "issueClosed": 23,
+     "commits": 119,
+     "prOpened": 101,
+     "prMerged": 101,
+     "prClosed": 19,
+     "issueOpened": 67,
+     "issueClosed": 79,
      "issueDropped": 0,
-     "prComments": 34,
-     "issueComments": 10,
+     "prComments": 105,
+     "issueComments": 59,
+     "reviews": 0
+    },
+    {
+     "label": "2026-12-20",
+     "commits": 97,
+     "prOpened": 83,
+     "prMerged": 69,
+     "prClosed": 2,
+     "issueOpened": 89,
+     "issueClosed": 70,
+     "issueDropped": 2,
+     "prComments": 71,
+     "issueComments": 57,
+     "reviews": 0
+    },
+    {
+     "label": "2026-12-21",
+     "commits": 102,
+     "prOpened": 23,
+     "prMerged": 35,
+     "prClosed": 1,
+     "issueOpened": 20,
+     "issueClosed": 22,
+     "issueDropped": 1,
+     "prComments": 39,
+     "issueComments": 23,
+     "reviews": 0
+    },
+    {
+     "label": "2026-12-22",
+     "commits": 79,
+     "prOpened": 47,
+     "prMerged": 42,
+     "prClosed": 0,
+     "issueOpened": 24,
+     "issueClosed": 18,
+     "issueDropped": 0,
+     "prComments": 62,
+     "issueComments": 58,
      "reviews": 0
     }
    ],
    "hours": [
-    1.81,
-    8.54,
-    9.27,
     10.07,
     10.18,
     10.67,
@@ -1934,7 +1931,10 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     11.76,
     9.97,
     11.03,
-    1.98
+    9.67,
+    10.21,
+    9.75,
+    1.57
    ],
    "backfillDone": true
   },
@@ -1942,37 +1942,42 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "TypeScript",
     "color": "#3178c6",
-    "size": 32148040
+    "size": 33731460
    },
    {
     "name": "Python",
     "color": "#3572A5",
-    "size": 11996140
+    "size": 12048074
    },
    {
     "name": "C++",
     "color": "#f34b7d",
-    "size": 7315238
+    "size": 8283946
    },
    {
     "name": "Kotlin",
     "color": "#A97BFF",
-    "size": 5430385
+    "size": 5878866
    },
    {
     "name": "Go",
     "color": "#00ADD8",
-    "size": 4140567
+    "size": 4955138
    },
    {
     "name": "JavaScript",
     "color": "#f1e05a",
-    "size": 2740521
+    "size": 2871151
    },
    {
     "name": "CSS",
     "color": "#663399",
-    "size": 1373180
+    "size": 1378815
+   },
+   {
+    "name": "QML",
+    "color": "#44a51c",
+    "size": 1027465
    },
    {
     "name": "HTML",
@@ -1980,14 +1985,9 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     "size": 887618
    },
    {
-    "name": "QML",
-    "color": "#44a51c",
-    "size": 533090
-   },
-   {
     "name": "Shell",
     "color": "#89e051",
-    "size": 507354
+    "size": 528577
    },
    {
     "name": "PHP",
@@ -1995,41 +1995,13 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     "size": 210535
    },
    {
-    "name": "Vue",
-    "color": "#41b883",
-    "size": 126537
+    "name": "CMake",
+    "color": "#DA3434",
+    "size": 134789
    }
   ]
  },
  "repos": [
-  {
-   "name": "BiLiBiLi_DanMu_Crawling",
-   "description": "B站历史全弹幕 + 实时弹幕监听: 后向爬取用最少请求拿全历史弹幕池, 实时监听在 B 站删除前存下弹幕 (检测删除/和谐), 支持高级/BAS 弹幕, 视频/合集/收藏夹/UP主/番剧一键解析与订阅. Docker 一键部署, 或 Fork 后用 GitHub Actions 零安装运行.",
-   "url": "https://github.com/HengXin666/BiLiBiLi_DanMu_Crawling",
-   "homepage": "https://hengxin666.github.io/BiLiBiLi_DanMu_Crawling/",
-   "stars": 115,
-   "forks": 16,
-   "language": "TypeScript",
-   "topics": [
-    "bilibili",
-    "bilibili-danmaku",
-    "crawler",
-    "danmaku",
-    "danmaku-crawler",
-    "docker",
-    "github-actions",
-    "typescript"
-   ],
-   "archived": false,
-   "createdAt": "2022-06-06",
-   "pushedAt": "2026-12-18",
-   "branch": "main",
-   "cover": {
-    "from": "readme",
-    "src": "https://raw.githubusercontent.com/HengXin666/BiLiBiLi_DanMu_Crawling/main/docs/assets/banner.svg",
-    "file": "img/projects/bilibili_danmu_crawling.svg"
-   }
-  },
   {
    "name": "HX-AIOA",
    "description": "HengXin All In One App",
@@ -2041,41 +2013,41 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-11-20",
-   "pushedAt": "2026-12-18",
+   "pushedAt": "2026-12-22",
    "branch": "main",
    "activity": {
     "commits30": 1000,
     "daily": [
      0,
      0,
-     5,
-     59,
-     19,
-     19,
-     50,
-     76,
-     71,
-     141,
-     115,
-     90,
-     59,
-     24,
-     35,
-     28,
-     68,
-     4,
-     17,
-     14,
-     27,
-     6,
-     12,
-     10,
+     0,
      15,
-     10,
+     82,
+     115,
+     170,
+     66,
+     50,
+     57,
+     23,
+     24,
+     82,
+     13,
+     15,
+     13,
+     21,
+     12,
      8,
-     8,
-     1,
-     9
+     12,
+     15,
+     9,
+     7,
+     13,
+     2,
+     5,
+     34,
+     22,
+     17,
+     98
     ]
    },
    "hot": 1,
@@ -2083,20 +2055,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     "from": "art",
     "file": "img/projects/hx-aioa.svg"
    }
-  },
-  {
-   "name": "HX-BCP",
-   "description": "Browser · Cache Proxy · Proxy: 人机双用调试链路, 省流缓存代理与指纹浏览器统一接入",
-   "url": "https://github.com/HengXin666/HX-BCP",
-   "homepage": "",
-   "stars": 2,
-   "forks": 0,
-   "language": "Python",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-10-20",
-   "pushedAt": "2026-12-18",
-   "branch": "main"
   },
   {
    "name": "hx-pxy",
@@ -2109,66 +2067,48 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-07-28",
-   "pushedAt": "2026-12-18",
-   "branch": "main",
-   "cover": {
-    "from": "readme",
-    "src": "https://raw.githubusercontent.com/HengXin666/hx-pxy/main/docs/screenshots/global-overview-desktop.png",
-    "file": "img/projects/hx-pxy.webp"
-   }
-  },
-  {
-   "name": "HX-UI",
-   "description": "React 组件库: open-vetta 设计语言 + 可交互文档站 (36 组件 / 6 类图表 / 增量动画)",
-   "url": "https://github.com/HengXin666/HX-UI",
-   "homepage": "https://hengxin666.github.io/HX-UI/",
-   "stars": 2,
-   "forks": 1,
-   "language": "TypeScript",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-09-27",
-   "pushedAt": "2026-12-18",
+   "pushedAt": "2026-12-22",
    "branch": "main",
    "activity": {
-    "commits30": 155,
+    "commits30": 71,
     "daily": [
      0,
      0,
-     7,
-     41,
-     6,
-     8,
-     3,
-     3,
-     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     25,
+     25,
      15,
-     4,
-     1,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     11,
-     4,
-     20,
-     1,
-     0,
-     5,
-     3,
-     10,
-     7
+     3
     ]
    },
-   "hot": 3,
+   "hot": 8,
    "cover": {
-    "from": "art",
-    "file": "img/projects/hx-ui.svg"
+    "from": "activity",
+    "file": "img/projects/hx-pxy.svg",
+    "src": "https://raw.githubusercontent.com/HengXin666/hx-pxy/main/web/public/apple-touch-icon.png"
    }
   },
   {
@@ -2189,41 +2129,41 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    "archived": false,
    "createdAt": "2025-04-25",
-   "pushedAt": "2026-12-18",
+   "pushedAt": "2026-12-22",
    "branch": "main",
    "activity": {
-    "commits30": 144,
+    "commits30": 150,
     "daily": [
      2,
+     14,
+     7,
+     3,
+     4,
+     10,
+     11,
+     2,
+     7,
+     5,
+     1,
+     7,
      1,
      1,
-     2,
-     2,
+     1,
+     5,
+     6,
+     1,
+     1,
+     14,
      20,
-     2,
-     5,
-     1,
-     12,
-     9,
      3,
-     8,
-     2,
-     8,
-     0,
-     1,
-     1,
      3,
-     5,
+     2,
      4,
-     1,
-     1,
-     22,
-     12,
-     3,
-     3,
      3,
      4,
-     3
+     3,
+     1,
+     4
     ]
    },
    "hot": 4,
@@ -2243,66 +2183,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-03-31",
-   "pushedAt": "2026-12-18",
+   "pushedAt": "2026-12-22",
    "branch": "main",
-   "activity": {
-    "commits30": 56,
-    "daily": [
-     2,
-     1,
-     1,
-     2,
-     3,
-     2,
-     2,
-     2,
-     1,
-     3,
-     3,
-     1,
-     2,
-     1,
-     3,
-     1,
-     2,
-     1,
-     1,
-     1,
-     0,
-     2,
-     5,
-     2,
-     1,
-     2,
-     3,
-     2,
-     2,
-     2
-    ]
-   },
-   "hot": 8,
    "cover": {
     "from": "art",
     "file": "img/projects/hxloli-anime.svg"
-   }
-  },
-  {
-   "name": "HXLoLis",
-   "description": "HXLoLi 总库",
-   "url": "https://github.com/HengXin666/HXLoLis",
-   "homepage": "",
-   "stars": 1,
-   "forks": 0,
-   "language": "TypeScript",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-06-13",
-   "pushedAt": "2026-12-18",
-   "branch": "main",
-   "cover": {
-    "from": "readme",
-    "src": "https://raw.githubusercontent.com/HengXin666/HXLoLis/main/docs/assets/banner.svg",
-    "file": "img/projects/hxlolis.svg"
    }
   },
   {
@@ -2316,41 +2201,41 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-11-14",
-   "pushedAt": "2026-12-18",
+   "pushedAt": "2026-12-22",
    "branch": "main",
    "activity": {
-    "commits30": 162,
+    "commits30": 168,
     "daily": [
      0,
-     1,
      0,
-     0,
-     0,
-     3,
-     3,
      5,
+     6,
      0,
-     8,
+     6,
      5,
-     2,
      4,
-     19,
-     22,
-     8,
-     4,
-     5,
      3,
-     21,
-     3,
-     0,
-     8,
-     2,
      11,
-     2,
+     30,
+     1,
+     12,
+     5,
+     0,
+     3,
+     24,
+     0,
      0,
      10,
-     9,
-     4
+     11,
+     0,
+     2,
+     8,
+     7,
+     7,
+     1,
+     1,
+     3,
+     3
     ]
    },
    "hot": 2,
@@ -2360,78 +2245,20 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    }
   },
   {
-   "name": "HXLoLi-Music",
-   "description": "HXLoLi 的音乐存储库",
-   "url": "https://github.com/HengXin666/HXLoLi-Music",
-   "homepage": "https://hengxin666.github.io/HXLoLi-Music/",
-   "stars": 1,
-   "forks": 0,
-   "language": "Python",
-   "topics": [
-    "anime",
-    "ass",
-    "music"
-   ],
-   "archived": false,
-   "createdAt": "2026-03-01",
-   "pushedAt": "2026-12-17",
-   "branch": "main",
-   "activity": {
-    "commits30": 74,
-    "daily": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     6,
-     1,
-     0,
-     0,
-     10,
-     1,
-     2,
-     9,
-     3,
-     3,
-     0,
-     0,
-     0,
-     0,
-     0,
-     11,
-     0,
-     1,
-     17,
-     10,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "hot": 6,
-   "cover": {
-    "from": "art",
-    "file": "img/projects/hxloli-music.svg"
-   }
-  },
-  {
-   "name": "HX-Workflows",
-   "description": "Workflows 总线 [[Heng_Xin 自用]]",
-   "url": "https://github.com/HengXin666/HX-Workflows",
+   "name": "hxoa-assets",
+   "description": "hxoa gh attach 的图床: issue / PR 里的图片, 链接固定到提交, 不要删历史",
+   "url": "https://github.com/HengXin666/hxoa-assets",
    "homepage": "",
-   "stars": 1,
+   "stars": 0,
    "forks": 0,
-   "language": "Python",
+   "language": "",
    "topics": [],
    "archived": false,
-   "createdAt": "2026-05-08",
-   "pushedAt": "2026-12-15",
+   "createdAt": "2026-12-20",
+   "pushedAt": "2026-12-22",
    "branch": "main",
    "activity": {
-    "commits30": 30,
+    "commits30": 158,
     "daily": [
      0,
      0,
@@ -2439,37 +2266,36 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     2,
-     0,
-     0,
-     10,
-     0,
-     0,
-     4,
-     0,
-     1,
      0,
      0,
      0,
-     1,
-     0,
-     1,
-     0,
-     4,
-     0,
-     1,
-     0,
-     6,
      0,
      0,
-     0
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     7,
+     51,
+     100
     ]
    },
-   "hot": 9,
+   "hot": 3,
    "cover": {
     "from": "activity",
-    "file": "img/projects/hx-workflows.svg",
-    "src": "https://raw.githubusercontent.com/HengXin666/HX-Workflows/main/docs/assets/mascot.webp"
+    "file": "img/projects/hxoa-assets.svg"
    }
   },
   {
@@ -2489,8 +2315,183 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    "archived": false,
    "createdAt": "2025-07-29",
-   "pushedAt": "2026-12-14",
+   "pushedAt": "2026-12-21",
    "branch": "main"
+  },
+  {
+   "name": "github-readme-streak-stats",
+   "description": "",
+   "url": "https://github.com/HengXin666/github-readme-streak-stats",
+   "homepage": "https://github-readme-streak-stats-two-coral-24.vercel.app",
+   "stars": 0,
+   "forks": 0,
+   "language": "PHP",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2025-03-10",
+   "pushedAt": "2026-12-21",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://user-images.githubusercontent.com/20955511/114579753-dbac8780-9c86-11eb-97dd-207039f67d20.gif",
+    "file": "img/projects/github-readme-streak-stats.webp"
+   }
+  },
+  {
+   "name": "HX-BCP",
+   "description": "Browser · Cache Proxy · Proxy: 人机双用调试链路, 省流缓存代理与指纹浏览器统一接入",
+   "url": "https://github.com/HengXin666/HX-BCP",
+   "homepage": "",
+   "stars": 2,
+   "forks": 0,
+   "language": "Python",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-10-20",
+   "pushedAt": "2026-12-21",
+   "branch": "main",
+   "activity": {
+    "commits30": 61,
+    "daily": [
+     2,
+     6,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     18,
+     15,
+     12,
+     3
+    ]
+   },
+   "hot": 10,
+   "cover": {
+    "from": "activity",
+    "file": "img/projects/hx-bcp.svg",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-BCP/main/apps/hxcp-web/public/favicon.svg"
+   }
+  },
+  {
+   "name": "BiLiBiLi_DanMu_Crawling",
+   "description": "B站历史全弹幕 + 实时弹幕监听: 后向爬取用最少请求拿全历史弹幕池, 实时监听在 B 站删除前存下弹幕 (检测删除/和谐), 支持高级/BAS 弹幕, 视频/合集/收藏夹/UP主/番剧一键解析与订阅. Docker 一键部署, 或 Fork 后用 GitHub Actions 零安装运行.",
+   "url": "https://github.com/HengXin666/BiLiBiLi_DanMu_Crawling",
+   "homepage": "https://hengxin666.github.io/BiLiBiLi_DanMu_Crawling/",
+   "stars": 117,
+   "forks": 18,
+   "language": "TypeScript",
+   "topics": [
+    "bilibili",
+    "bilibili-danmaku",
+    "crawler",
+    "danmaku",
+    "danmaku-crawler",
+    "docker",
+    "github-actions",
+    "typescript"
+   ],
+   "archived": false,
+   "createdAt": "2022-06-06",
+   "pushedAt": "2026-12-20",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/BiLiBiLi_DanMu_Crawling/main/docs/assets/banner.svg",
+    "file": "img/projects/bilibili_danmu_crawling.svg"
+   }
+  },
+  {
+   "name": "HX-UI",
+   "description": "React 组件库: open-vetta 设计语言 + 可交互文档站 (36 组件 / 6 类图表 / 增量动画)",
+   "url": "https://github.com/HengXin666/HX-UI",
+   "homepage": "https://hengxin666.github.io/HX-UI/",
+   "stars": 2,
+   "forks": 1,
+   "language": "TypeScript",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-09-27",
+   "pushedAt": "2026-12-20",
+   "branch": "main",
+   "activity": {
+    "commits30": 117,
+    "daily": [
+     10,
+     6,
+     8,
+     4,
+     4,
+     12,
+     9,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     15,
+     15,
+     5,
+     1,
+     4,
+     4,
+     5,
+     10,
+     2,
+     0,
+     1,
+     0
+    ]
+   },
+   "hot": 5,
+   "cover": {
+    "from": "art",
+    "file": "img/projects/hx-ui.svg"
+   }
+  },
+  {
+   "name": "HX-UI-Qt",
+   "description": "HX-UI 的 Qt Quick 组件库: QML 模块 HxUi, 主题取自 HX-UI tokens, 无边框窗口, AppImage 自更新",
+   "url": "https://github.com/HengXin666/HX-UI-Qt",
+   "homepage": "",
+   "stars": 0,
+   "forks": 0,
+   "language": "C++",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-12-19",
+   "pushedAt": "2026-12-20",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-UI-Qt/main/docs/screenshots/dark-01-overview.png",
+    "file": "img/projects/hx-ui-qt.webp"
+   }
   },
   {
    "name": "HXLoLi-Studio",
@@ -2518,10 +2519,10 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    "archived": false,
    "createdAt": "2026-12-12",
-   "pushedAt": "2026-12-14",
+   "pushedAt": "2026-12-20",
    "branch": "main",
    "activity": {
-    "commits30": 61,
+    "commits30": 65,
     "daily": [
      0,
      0,
@@ -2542,20 +2543,20 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
+     32,
+     14,
+     11,
+     4,
      0,
      0,
      0,
      0,
-     37,
-     16,
-     8,
-     0,
-     0,
+     4,
      0,
      0
     ]
    },
-   "hot": 7,
+   "hot": 9,
    "cover": {
     "from": "activity",
     "file": "img/projects/hxloli-studio.svg",
@@ -2573,33 +2574,75 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-08-29",
-   "pushedAt": "2026-12-13",
+   "pushedAt": "2026-12-19",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-webx/main/docs/assets/readme/banner.svg",
+    "file": "img/projects/hx-webx.svg"
+   }
+  },
+  {
+   "name": "HXLoLis",
+   "description": "HXLoLi 总库",
+   "url": "https://github.com/HengXin666/HXLoLis",
+   "homepage": "",
+   "stars": 1,
+   "forks": 0,
+   "language": "TypeScript",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-06-13",
+   "pushedAt": "2026-12-18",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/HXLoLis/main/docs/assets/banner.svg",
+    "file": "img/projects/hxlolis.svg"
+   }
+  },
+  {
+   "name": "HXLoLi-Music",
+   "description": "HXLoLi 的音乐存储库",
+   "url": "https://github.com/HengXin666/HXLoLi-Music",
+   "homepage": "https://hengxin666.github.io/HXLoLi-Music/",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "topics": [
+    "anime",
+    "ass",
+    "music"
+   ],
+   "archived": false,
+   "createdAt": "2026-03-01",
+   "pushedAt": "2026-12-17",
    "branch": "main",
    "activity": {
-    "commits30": 30,
+    "commits30": 74,
     "daily": [
      0,
      0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     24,
      6,
+     1,
+     0,
+     8,
+     3,
+     0,
+     8,
+     3,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     8,
+     3,
+     1,
+     0,
+     27,
+     0,
      0,
      0,
      0,
@@ -2610,11 +2653,29 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0
     ]
    },
-   "hot": 10,
+   "hot": 7,
    "cover": {
-    "from": "activity",
-    "file": "img/projects/hx-webx.svg",
-    "src": "https://raw.githubusercontent.com/HengXin666/HX-webx/main/web/public/favicon.svg"
+    "from": "art",
+    "file": "img/projects/hxloli-music.svg"
+   }
+  },
+  {
+   "name": "HX-Workflows",
+   "description": "Workflows 总线 [[Heng_Xin 自用]]",
+   "url": "https://github.com/HengXin666/HX-Workflows",
+   "homepage": "",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-05-08",
+   "pushedAt": "2026-12-15",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-Workflows/main/docs/assets/banner.svg",
+    "file": "img/projects/hx-workflows.svg"
    }
   },
   {
@@ -2655,25 +2716,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    }
   },
   {
-   "name": "github-readme-streak-stats",
-   "description": "",
-   "url": "https://github.com/HengXin666/github-readme-streak-stats",
-   "homepage": "https://github-readme-streak-stats-two-coral-24.vercel.app",
-   "stars": 0,
-   "forks": 0,
-   "language": "PHP",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2025-03-10",
-   "pushedAt": "2026-12-11",
-   "branch": "main",
-   "cover": {
-    "from": "readme",
-    "src": "https://user-images.githubusercontent.com/20955511/114579753-dbac8780-9c86-11eb-97dd-207039f67d20.gif",
-    "file": "img/projects/github-readme-streak-stats.webp"
-   }
-  },
-  {
    "name": "HX-CF-Drive",
    "description": "Serverless Telegram 网盘网关, 全部跑在 Cloudflare 免费额度上: Workers + D1 管目录树和元数据, 文件按 19 MiB 分片存进 Telegram 私有频道, 不用 R2, 不用 VPS。提供 Web 前端, REST API, WebDAV, 签名永久直链, 图床接口和 AI Agent Skill。",
    "url": "https://github.com/HengXin666/HX-CF-Drive",
@@ -2709,16 +2751,16 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     "commits30": 106,
     "daily": [
      0,
+     12,
+     13,
+     4,
+     0,
+     15,
+     62,
      0,
      0,
      0,
-     3,
-     19,
-     7,
      0,
-     0,
-     50,
-     27,
      0,
      0,
      0,
@@ -2740,7 +2782,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0
     ]
    },
-   "hot": 5,
+   "hot": 6,
    "cover": {
     "from": "art",
     "file": "img/projects/hx-cf-drive.svg"
@@ -2751,7 +2793,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "description": "freebuff 反代 Docker 一键部署, 可用 deepseek-v4.1-flash(可识图), GPT 5.6 Luna, 牛来(gml-5.3 flash), gemini-3.8-flash, 支持配置代理, 多账号管理, 已支持新版额度消费模式, 超时自动中断会话, 防止额外扣费 [基于客户端新协议逆向]",
    "url": "https://github.com/HengXin666/freebuff-proxy",
    "homepage": "",
-   "stars": 103,
+   "stars": 104,
    "forks": 22,
    "language": "TypeScript",
    "topics": [
@@ -2778,7 +2820,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "description": "GPT 网页端 Token 保活 + 注册机平台。支持 refresh_token 续期 access_token. 支持反代gpt-img2和网页端对话; 支持代理池",
    "url": "https://github.com/HengXin666/gpt-web-cf-make",
    "homepage": "",
-   "stars": 40,
+   "stars": 42,
    "forks": 8,
    "language": "Python",
    "topics": [
