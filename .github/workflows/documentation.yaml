@@ -177,9 +177,16 @@ jobs:
           node --check worker.js
           node scripts/check-cf-worker-config.mjs
 
+      # wrangler 不进站点依赖: 作 devDependency 会把新 esbuild 当可选 peer 带进 docusaurus 的依赖图.
+      # 在隔离目录装锁定版本; pnpm 11 默认拦截安装脚本 (ERR_PNPM_IGNORED_BUILDS), esbuild 和 workerd 要显式放行.
+      # wrangler-action 会在仓库里 pnpm add 且不放行, 所以不用它 (#294)
+      - name: 安装 wrangler
+        run: |
+          mkdir -p /tmp/wrangler-only
+          pnpm add --dir /tmp/wrangler-only --allow-build=esbuild --allow-build=workerd wrangler@4.176.1
+
       - name: 部署到 Cloudflare Workers
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: /tmp/wrangler-only/node_modules/.bin/wrangler deploy
