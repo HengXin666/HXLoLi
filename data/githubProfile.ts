@@ -7,21 +7,21 @@ import type { GithubProfileData } from '@site/src/utils/github/types';
 export const githubProfile: GithubProfileData = /* @generated-json-begin */
 {
  "login": "HengXin666",
- "syncedAt": "2026-12-27T14:42:53.132Z",
+ "syncedAt": "2026-12-27T21:30:34.347Z",
  "profile": {
   "name": "Heng_Xin",
   "scope": "public",
-  "statsAt": "2026-12-27T14:40:57.791Z",
+  "statsAt": "2026-12-27T20:27:56.241Z",
   "followers": 37,
   "stars": 434,
   "repos": 81,
   "year": {
-   "total": 15338,
-   "commits": 8311,
-   "prs": 1912,
-   "issues": 1574,
+   "total": 15458,
+   "commits": 8373,
+   "prs": 1943,
+   "issues": 1593,
    "reviews": 3,
-   "private": 3463
+   "private": 3471
   },
   "streak": {
    "current": 732,
@@ -1486,18 +1486,10 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-27",
-    1204
+    1324
    ]
   ],
   "recent": [
-   {
-    "date": "2026-11-28",
-    "commits": 224,
-    "prs": 14,
-    "issues": 83,
-    "reviews": 0,
-    "hours": 12.35
-   },
    {
     "date": "2026-11-29",
     "commits": 266,
@@ -1724,28 +1716,23 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-27",
-    "commits": 684,
-    "prs": 507,
-    "issues": 424,
+    "commits": 750,
+    "prs": 530,
+    "issues": 449,
     "reviews": 0,
-    "hours": 9.43
+    "hours": 10.5
+   },
+   {
+    "date": "2026-12-28",
+    "commits": 123,
+    "prs": 88,
+    "issues": 75,
+    "reviews": 0,
+    "hours": 1.72
    }
   ],
   "trend": {
    "points": [
-    {
-     "label": "2026-12-14",
-     "commits": 28,
-     "prOpened": 52,
-     "prMerged": 52,
-     "prClosed": 0,
-     "issueOpened": 51,
-     "issueClosed": 51,
-     "issueDropped": 1,
-     "prComments": 18,
-     "issueComments": 12,
-     "reviews": 0
-    },
     {
      "label": "2026-12-15",
      "commits": 24,
@@ -1904,20 +1891,32 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-27",
-     "commits": 684,
-     "prOpened": 255,
-     "prMerged": 243,
+     "commits": 750,
+     "prOpened": 271,
+     "prMerged": 250,
      "prClosed": 9,
-     "issueOpened": 221,
-     "issueClosed": 197,
+     "issueOpened": 240,
+     "issueClosed": 203,
      "issueDropped": 6,
-     "prComments": 235,
-     "issueComments": 406,
+     "prComments": 259,
+     "issueComments": 437,
+     "reviews": 0
+    },
+    {
+     "label": "2026-12-28",
+     "commits": 123,
+     "prOpened": 47,
+     "prMerged": 38,
+     "prClosed": 3,
+     "issueOpened": 41,
+     "issueClosed": 34,
+     "issueDropped": 0,
+     "prComments": 32,
+     "issueComments": 35,
      "reviews": 0
     }
    ],
    "hours": [
-    10.75,
     8.47,
     11.76,
     9.97,
@@ -1930,60 +1929,61 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     9.93,
     10.09,
     7.17,
-    9.43
+    10.5,
+    1.72
    ],
-   "backfillDone": false
+   "backfillDone": true
   },
   "languages": [
    {
     "name": "TypeScript",
     "color": "#3178c6",
-    "size": 39163026
+    "size": 39586731
    },
    {
     "name": "Python",
     "color": "#3572A5",
-    "size": 12512600
+    "size": 12526477
    },
    {
     "name": "C++",
     "color": "#f34b7d",
-    "size": 9639572
+    "size": 9948360
    },
    {
     "name": "Kotlin",
     "color": "#A97BFF",
-    "size": 6741081
+    "size": 6809363
    },
    {
     "name": "Go",
     "color": "#00ADD8",
-    "size": 6129528
+    "size": 6253746
    },
    {
     "name": "JavaScript",
     "color": "#f1e05a",
-    "size": 3679285
+    "size": 3758194
    },
    {
     "name": "QML",
     "color": "#44a51c",
-    "size": 1518419
+    "size": 1598067
    },
    {
     "name": "CSS",
     "color": "#663399",
-    "size": 1382378
+    "size": 1394949
    },
    {
     "name": "HTML",
     "color": "#e34c26",
-    "size": 904638
+    "size": 1007992
    },
    {
     "name": "Shell",
     "color": "#89e051",
-    "size": 726553
+    "size": 775756
    },
    {
     "name": "PHP",
@@ -1993,7 +1993,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "CMake",
     "color": "#DA3434",
-    "size": 173326
+    "size": 180738
    }
   ]
  },
@@ -2002,7 +2002,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "name": "HX-AIOA",
    "description": "HengXin All In One App",
    "url": "https://github.com/HengXin666/HX-AIOA",
-   "homepage": "",
+   "homepage": "https://hengxin666.github.io/HX-AIOA/",
    "stars": 2,
    "forks": 0,
    "language": "TypeScript",
@@ -2019,31 +2019,31 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     18,
-     24,
-     74,
-     21,
-     15,
+     0,
+     17,
+     68,
+     4,
+     17,
+     14,
+     27,
      6,
-     23,
-     16,
+     12,
+     10,
+     15,
+     10,
+     8,
+     8,
+     1,
      9,
-     12,
-     13,
-     11,
-     7,
-     12,
-     3,
-     5,
-     33,
+     35,
      22,
-     18,
-     98,
+     48,
+     81,
      31,
-     112,
-     93,
-     144,
-     180
+     132,
+     92,
+     145,
+     188
     ]
    },
    "hot": 1,
@@ -2085,11 +2085,10 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "pushedAt": "2026-12-27",
    "branch": "main",
    "activity": {
-    "commits30": 67,
+    "commits30": 76,
     "daily": [
      0,
      0,
-     0,
      1,
      0,
      0,
@@ -2103,20 +2102,21 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     4,
+     17,
+     21,
+     6,
+     1,
+     8,
      3,
-     1,
      0,
      0,
-     0,
-     14,
-     19,
-     11,
-     4,
-     7,
-     4,
-     1,
-     0,
-     2
+     11
     ]
    },
    "hot": 8,
@@ -2161,9 +2161,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "activity": {
     "commits30": 83,
     "daily": [
-     8,
-     69,
-     0,
+     50,
+     27,
      0,
      0,
      0,
@@ -2190,10 +2189,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      3,
      0,
      0,
+     0,
      3
     ]
    },
-   "hot": 7,
+   "hot": 6,
    "cover": {
     "from": "art",
     "file": "img/projects/hx-cf-drive.svg"
@@ -2206,7 +2206,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "homepage": "",
    "stars": 0,
    "forks": 0,
-   "language": "",
+   "language": "C++",
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-27",
@@ -2293,12 +2293,12 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "pushedAt": "2026-12-27",
    "branch": "main",
    "activity": {
-    "commits30": 85,
+    "commits30": 94,
     "daily": [
      0,
      0,
-     0,
      1,
+     0,
      0,
      0,
      0,
@@ -2315,19 +2315,19 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     0,
-     22,
-     28,
-     14,
-     4,
-     7,
-     4,
+     5,
+     23,
+     35,
+     5,
      1,
+     8,
+     3,
      0,
-     2
+     0,
+     11
     ]
    },
-   "hot": 6,
+   "hot": 5,
    "cover": {
     "from": "activity",
     "file": "img/projects/hx-pxy.svg",
@@ -2349,13 +2349,27 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "branch": "main"
   },
   {
+   "name": "HX-UI-KT",
+   "description": "HX-UI 设计语言的安卓 Kotlin / Compose 组件库: 设计令牌, 核心组件与全 UI 动效",
+   "url": "https://github.com/HengXin666/HX-UI-KT",
+   "homepage": "",
+   "stars": 0,
+   "forks": 0,
+   "language": "Kotlin",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-12-23",
+   "pushedAt": "2026-12-27",
+   "branch": "main"
+  },
+  {
    "name": "HX-UI-Qt",
    "description": "HX-UI 的 Qt Quick 组件库: QML 模块 HxUi, 主题取自 HX-UI tokens, 无边框窗口, AppImage 自更新",
    "url": "https://github.com/HengXin666/HX-UI-Qt",
    "homepage": "",
    "stars": 0,
    "forks": 0,
-   "language": "C++",
+   "language": "QML",
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-19",
@@ -2407,37 +2421,37 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "pushedAt": "2026-12-27",
    "branch": "main",
    "activity": {
-    "commits30": 133,
+    "commits30": 134,
     "daily": [
-     10,
-     11,
+     12,
+     9,
+     3,
+     8,
      2,
-     7,
+     8,
+     0,
+     1,
+     1,
+     3,
      5,
-     1,
-     7,
-     1,
+     4,
      1,
      1,
-     5,
-     5,
-     2,
-     1,
-     14,
-     20,
+     22,
+     12,
      3,
      3,
+     3,
+     5,
+     3,
+     4,
      2,
+     1,
      4,
      3,
      3,
-     4,
-     1,
-     2,
-     5,
      2,
      3,
-     2,
      3
     ]
    },
@@ -2466,6 +2480,76 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    }
   },
   {
+   "name": "HXLoLi-Studio",
+   "description": "HXLoLi 博客的本地客户端 (原 HXLoLi-DeskLyrics): 写作与一键发布, 播放器, KDE Plasma 6 Wayland 桌面歌词 (透明置顶, 点击穿透, ASS 与博客逐像素一致) · Blog writing client, music player and desktop lyrics (Qt 6, layer-shell, libass)",
+   "url": "https://github.com/HengXin666/HXLoLi-Studio",
+   "homepage": "https://hengxin666.github.io/HXLoLi-Studio/",
+   "stars": 1,
+   "forks": 0,
+   "language": "C++",
+   "topics": [
+    "ass-subtitles",
+    "blog",
+    "cpp20",
+    "desktop-lyrics",
+    "karaoke",
+    "kde",
+    "kde-plasma",
+    "layer-shell",
+    "libass",
+    "linux",
+    "markdown-editor",
+    "music-player",
+    "qt6",
+    "wayland"
+   ],
+   "archived": false,
+   "createdAt": "2026-12-12",
+   "pushedAt": "2026-12-27",
+   "branch": "main",
+   "activity": {
+    "commits30": 68,
+    "daily": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     37,
+     16,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3
+    ]
+   },
+   "hot": 9,
+   "cover": {
+    "from": "activity",
+    "file": "img/projects/hxloli-studio.svg",
+    "src": "https://raw.githubusercontent.com/HengXin666/HXLoLi-Studio/main/docs/images/banner.svg"
+   }
+  },
+  {
    "name": "hxoa",
    "description": "",
    "url": "https://github.com/HengXin666/hxoa",
@@ -2479,38 +2563,38 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "pushedAt": "2026-12-27",
    "branch": "main",
    "activity": {
-    "commits30": 268,
+    "commits30": 269,
     "daily": [
-     6,
-     5,
-     4,
-     3,
-     11,
-     25,
-     6,
      8,
-     9,
-     0,
+     5,
+     2,
+     4,
+     19,
+     22,
+     8,
+     4,
+     5,
      3,
-     24,
+     21,
+     3,
      0,
+     8,
+     2,
+     11,
+     2,
      0,
      10,
-     11,
-     0,
-     2,
-     8,
-     5,
      9,
-     1,
+     4,
+     0,
      1,
      3,
-     2,
-     12,
-     13,
-     22,
-     20,
-     45
+     14,
+     7,
+     8,
+     28,
+     33,
+     25
     ]
    },
    "hot": 3,
@@ -2561,10 +2645,10 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     50,
-     214,
-     277,
-     459
+     0,
+     184,
+     328,
+     488
     ]
    },
    "hot": 2,
@@ -2626,20 +2710,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    }
   },
   {
-   "name": "HX-UI-KT",
-   "description": "HX-UI 设计语言的安卓 Kotlin / Compose 组件库: 设计令牌, 核心组件与全 UI 动效",
-   "url": "https://github.com/HengXin666/HX-UI-KT",
-   "homepage": "",
-   "stars": 0,
-   "forks": 0,
-   "language": "Kotlin",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-12-23",
-   "pushedAt": "2026-12-24",
-   "branch": "main"
-  },
-  {
    "name": "HX-UI",
    "description": "React 组件库: open-vetta 设计语言 + 可交互文档站 (36 组件 / 6 类图表 / 增量动画)",
    "url": "https://github.com/HengXin666/HX-UI",
@@ -2653,12 +2723,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "pushedAt": "2026-12-22",
    "branch": "main",
    "activity": {
-    "commits30": 88,
+    "commits30": 83,
     "daily": [
      15,
-     9,
+     4,
      1,
-     0,
      0,
      0,
      0,
@@ -2669,16 +2738,17 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      11,
-     19,
-     5,
+     4,
+     20,
      1,
+     0,
+     5,
      3,
-     5,
-     5,
      10,
-     2,
+     7,
      0,
      1,
+     0,
      0,
      0,
      0,
@@ -2687,7 +2757,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0
     ]
    },
-   "hot": 5,
+   "hot": 7,
    "cover": {
     "from": "art",
     "file": "img/projects/hx-ui.svg"
@@ -2742,76 +2812,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    }
   },
   {
-   "name": "HXLoLi-Studio",
-   "description": "HXLoLi 博客的本地客户端 (原 HXLoLi-DeskLyrics): 写作与一键发布, 播放器, KDE Plasma 6 Wayland 桌面歌词 (透明置顶, 点击穿透, ASS 与博客逐像素一致) · Blog writing client, music player and desktop lyrics (Qt 6, layer-shell, libass)",
-   "url": "https://github.com/HengXin666/HXLoLi-Studio",
-   "homepage": "https://hengxin666.github.io/HXLoLi-Studio/",
-   "stars": 1,
-   "forks": 0,
-   "language": "C++",
-   "topics": [
-    "ass-subtitles",
-    "blog",
-    "cpp20",
-    "desktop-lyrics",
-    "karaoke",
-    "kde",
-    "kde-plasma",
-    "layer-shell",
-    "libass",
-    "linux",
-    "markdown-editor",
-    "music-player",
-    "qt6",
-    "wayland"
-   ],
-   "archived": false,
-   "createdAt": "2026-12-12",
-   "pushedAt": "2026-12-20",
-   "branch": "main",
-   "activity": {
-    "commits30": 65,
-    "daily": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     19,
-     26,
-     10,
-     6,
-     0,
-     0,
-     0,
-     0,
-     4,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "hot": 10,
-   "cover": {
-    "from": "activity",
-    "file": "img/projects/hxloli-studio.svg",
-    "src": "https://raw.githubusercontent.com/HengXin666/HXLoLi-Studio/main/docs/images/banner.svg"
-   }
-  },
-  {
    "name": "HXLoLis",
    "description": "HXLoLi 总库",
    "url": "https://github.com/HengXin666/HXLoLis",
@@ -2850,9 +2850,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "activity": {
     "commits30": 67,
     "daily": [
-     8,
-     3,
-     0,
+     10,
+     1,
      2,
      9,
      3,
@@ -2861,11 +2860,12 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     5,
-     6,
-     1,
      0,
-     27,
+     11,
+     0,
+     1,
+     17,
+     10,
      0,
      0,
      0,
@@ -2882,7 +2882,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0
     ]
    },
-   "hot": 9,
+   "hot": 10,
    "cover": {
     "from": "art",
     "file": "img/projects/hxloli-music.svg"
