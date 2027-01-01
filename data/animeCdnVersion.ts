@@ -1,3 +1,3 @@
 // 由 HXLoLi-ANiMe 仓库 GitHub Actions 自动发 PR 更新
 // Tag 格式: HX-{随机6位}-{时间戳}
-export const ANIME_CDN_TAG = 'HX-20261231214758-foZAj8';
+export const ANIME_CDN_TAG = 'HX-20270101160836-2EJ2x5';
