@@ -7,31 +7,27 @@ import type { GithubProfileData } from '@site/src/utils/github/types';
 export const githubProfile: GithubProfileData = /* @generated-json-begin */
 {
  "login": "HengXin666",
- "syncedAt": "2026-12-31T22:45:15.025Z",
+ "syncedAt": "2027-01-01T22:50:04.576Z",
  "profile": {
   "name": "Heng_Xin",
   "scope": "public",
-  "statsAt": "2026-12-31T21:45:12.977Z",
+  "statsAt": "2027-01-01T22:00:26.010Z",
   "followers": 37,
   "stars": 437,
   "repos": 83,
   "year": {
-   "total": 16461,
-   "commits": 8986,
-   "prs": 2112,
-   "issues": 1720,
-   "reviews": 16,
-   "private": 3550
+   "total": 16708,
+   "commits": 9204,
+   "prs": 2124,
+   "issues": 1722,
+   "reviews": 17,
+   "private": 3564
   },
   "streak": {
-   "current": 736,
-   "longest": 736
+   "current": 737,
+   "longest": 737
   },
   "calendar": [
-   [
-    "2025-12-31",
-    8
-   ],
    [
     "2026-01-01",
     2
@@ -1490,18 +1486,14 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    [
     "2026-12-31",
-    81
+    90
+   ],
+   [
+    "2027-01-01",
+    246
    ]
   ],
   "recent": [
-   {
-    "date": "2026-12-03",
-    "commits": 55,
-    "prs": 60,
-    "issues": 25,
-    "reviews": 0,
-    "hours": 11.51
-   },
    {
     "date": "2026-12-04",
     "commits": 32,
@@ -1720,7 +1712,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2026-12-31",
-    "commits": 73,
+    "commits": 82,
     "prs": 2,
     "issues": 1,
     "reviews": 0,
@@ -1728,28 +1720,23 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    },
    {
     "date": "2027-01-01",
-    "commits": 49,
-    "prs": 0,
-    "issues": 0,
+    "commits": 214,
+    "prs": 23,
+    "issues": 14,
+    "reviews": 1,
+    "hours": 7.59
+   },
+   {
+    "date": "2027-01-02",
+    "commits": 28,
+    "prs": 3,
+    "issues": 1,
     "reviews": 0,
-    "hours": 2.96
+    "hours": 2.09
    }
   ],
   "trend": {
    "points": [
-    {
-     "label": "2026-12-19",
-     "commits": 122,
-     "prOpened": 101,
-     "prMerged": 101,
-     "prClosed": 19,
-     "issueOpened": 67,
-     "issueClosed": 79,
-     "issueDropped": 0,
-     "prComments": 105,
-     "issueComments": 59,
-     "reviews": 0
-    },
     {
      "label": "2026-12-20",
      "commits": 97,
@@ -1895,7 +1882,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2026-12-31",
-     "commits": 73,
+     "commits": 82,
      "prOpened": 1,
      "prMerged": 1,
      "prClosed": 0,
@@ -1908,12 +1895,25 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     },
     {
      "label": "2027-01-01",
-     "commits": 49,
-     "prOpened": 0,
-     "prMerged": 0,
+     "commits": 214,
+     "prOpened": 12,
+     "prMerged": 11,
+     "prClosed": 0,
+     "issueOpened": 2,
+     "issueClosed": 11,
+     "issueDropped": 1,
+     "prComments": 7,
+     "issueComments": 28,
+     "reviews": 1
+    },
+    {
+     "label": "2027-01-02",
+     "commits": 28,
+     "prOpened": 1,
+     "prMerged": 2,
      "prClosed": 0,
      "issueOpened": 0,
-     "issueClosed": 0,
+     "issueClosed": 1,
      "issueDropped": 0,
      "prComments": 0,
      "issueComments": 0,
@@ -1921,7 +1921,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     }
    ],
    "hours": [
-    9.67,
     10.21,
     9.75,
     11.06,
@@ -1934,7 +1933,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     9.5,
     9.07,
     9.15,
-    2.96
+    7.59,
+    2.09
    ],
    "backfillDone": true
   },
@@ -1942,57 +1942,57 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    {
     "name": "TypeScript",
     "color": "#3178c6",
-    "size": 42476080
-   },
-   {
-    "name": "Python",
-    "color": "#3572A5",
-    "size": 12786268
+    "size": 42801757
    },
    {
     "name": "C++",
     "color": "#f34b7d",
-    "size": 12156216
+    "size": 15652776
+   },
+   {
+    "name": "Python",
+    "color": "#3572A5",
+    "size": 12840531
    },
    {
     "name": "Kotlin",
     "color": "#A97BFF",
-    "size": 7476501
+    "size": 8006839
    },
    {
     "name": "Go",
     "color": "#00ADD8",
-    "size": 7416337
+    "size": 7838700
    },
    {
     "name": "JavaScript",
     "color": "#f1e05a",
-    "size": 4380711
+    "size": 4559045
    },
    {
     "name": "QML",
     "color": "#44a51c",
-    "size": 2180597
+    "size": 3393052
    },
    {
     "name": "CSS",
     "color": "#663399",
-    "size": 1482226
+    "size": 1483157
    },
    {
     "name": "HTML",
     "color": "#e34c26",
-    "size": 1008239
+    "size": 1010602
    },
    {
     "name": "Shell",
     "color": "#89e051",
-    "size": 904221
+    "size": 975150
    },
    {
     "name": "CMake",
     "color": "#DA3434",
-    "size": 212733
+    "size": 273388
    },
    {
     "name": "PHP",
@@ -2003,21 +2003,22 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
  },
  "repos": [
   {
-   "name": "HX-AI-Review",
-   "description": "基于 CF 部署的 代码 / 上下文 审查",
-   "url": "https://github.com/HengXin666/HX-AI-Review",
-   "homepage": "",
+   "name": "github-readme-streak-stats",
+   "description": "",
+   "url": "https://github.com/HengXin666/github-readme-streak-stats",
+   "homepage": "https://github-readme-streak-stats-two-coral-24.vercel.app",
    "stars": 0,
    "forks": 0,
-   "language": "TypeScript",
+   "language": "PHP",
    "topics": [],
    "archived": false,
-   "createdAt": "2026-10-11",
-   "pushedAt": "2026-12-31",
+   "createdAt": "2025-03-10",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "cover": {
-    "from": "art",
-    "file": "img/projects/hx-ai-review.svg"
+    "from": "readme",
+    "src": "https://user-images.githubusercontent.com/20955511/114579753-dbac8780-9c86-11eb-97dd-207039f67d20.gif",
+    "file": "img/projects/github-readme-streak-stats.webp"
    }
   },
   {
@@ -2031,7 +2032,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-11-20",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
     "commits30": 1000,
@@ -2046,26 +2047,26 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     6,
-     15,
-     10,
-     8,
-     8,
-     1,
-     9,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5,
      35,
      22,
      53,
      77,
      34,
-     130,
+     131,
      106,
-     145,
+     144,
      172,
      41,
      51,
      31,
-     46
+     46,
+     52
     ]
    },
    "hot": 1,
@@ -2085,12 +2086,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-10-20",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
-    "commits30": 129,
+    "commits30": 136,
     "daily": [
-     0,
      0,
      0,
      0,
@@ -2119,32 +2119,15 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      7,
      14,
      23,
-     10
+     10,
+     7
     ]
    },
-   "hot": 5,
+   "hot": 6,
    "cover": {
     "from": "activity",
     "file": "img/projects/hx-bcp.svg",
     "src": "https://raw.githubusercontent.com/HengXin666/HX-BCP/main/apps/hxcp-web/public/favicon.svg"
-   }
-  },
-  {
-   "name": "HX-Email",
-   "description": "邮箱聚合管理, 支持 微软、谷歌、以及支持IMAP协议等邮箱。可收发, 可接入cf临时邮箱。docker 一键部署",
-   "url": "https://github.com/HengXin666/HX-Email",
-   "homepage": "",
-   "stars": 3,
-   "forks": 1,
-   "language": "Python",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-06-22",
-   "pushedAt": "2026-12-31",
-   "branch": "main",
-   "cover": {
-    "from": "art",
-    "file": "img/projects/hx-email.svg"
    }
   },
   {
@@ -2158,12 +2141,31 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-27",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "cover": {
     "from": "readme",
     "src": "https://raw.githubusercontent.com/HengXin666/HX-Erabu/main/docs/assets/hero.svg",
     "file": "img/projects/hx-erabu.svg"
+   }
+  },
+  {
+   "name": "HX-Hako",
+   "description": "一个命令备份开发与桌面环境, 重装 Arch 后一个命令恢复",
+   "url": "https://github.com/HengXin666/HX-Hako",
+   "homepage": "",
+   "stars": 0,
+   "forks": 0,
+   "language": "Python",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-12-26",
+   "pushedAt": "2027-01-01",
+   "branch": "main",
+   "cover": {
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-Hako/main/docs/assets/hero.svg",
+    "file": "img/projects/hx-hako.svg"
    }
   },
   {
@@ -2173,12 +2175,52 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "homepage": "",
    "stars": 0,
    "forks": 0,
-   "language": "",
+   "language": "C++",
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-31",
-   "pushedAt": "2026-12-31",
-   "branch": "main"
+   "pushedAt": "2027-01-01",
+   "branch": "main",
+   "activity": {
+    "commits30": 108,
+    "daily": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     78,
+     30
+    ]
+   },
+   "hot": 8,
+   "cover": {
+    "from": "activity",
+    "file": "img/projects/hx-idm.svg"
+   }
   },
   {
    "name": "HX-Island",
@@ -2191,12 +2233,48 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-26",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
+   "activity": {
+    "commits30": 161,
+    "daily": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     12,
+     5,
+     0,
+     2,
+     41,
+     99
+    ]
+   },
+   "hot": 4,
    "cover": {
-    "from": "readme",
-    "src": "https://raw.githubusercontent.com/HengXin666/HX-Island/main/docs/assets/hero.svg",
-    "file": "img/projects/hx-island.svg"
+    "from": "activity",
+    "file": "img/projects/hx-island.svg",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-Island/main/docs/assets/hero.svg"
    }
   },
   {
@@ -2210,7 +2288,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-26",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "cover": {
     "from": "readme",
@@ -2229,12 +2307,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-07-28",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
-    "commits30": 141,
+    "commits30": 148,
     "daily": [
-     0,
      0,
      0,
      0,
@@ -2263,10 +2340,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      7,
      14,
      17,
-     10
+     10,
+     7
     ]
    },
-   "hot": 4,
+   "hot": 5,
    "cover": {
     "from": "activity",
     "file": "img/projects/hx-pxy.svg",
@@ -2284,66 +2362,12 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-26",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "cover": {
     "from": "readme",
     "src": "https://raw.githubusercontent.com/HengXin666/HX-Tokei/main/docs/assets/hero.svg",
     "file": "img/projects/hx-tokei.svg"
-   }
-  },
-  {
-   "name": "HX-UI",
-   "description": "React 组件库: open-vetta 设计语言 + 可交互文档站 (36 组件 / 6 类图表 / 增量动画)",
-   "url": "https://github.com/HengXin666/HX-UI",
-   "homepage": "https://hengxin666.github.io/HX-UI/",
-   "stars": 2,
-   "forks": 1,
-   "language": "TypeScript",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-09-27",
-   "pushedAt": "2026-12-31",
-   "branch": "main",
-   "activity": {
-    "commits30": 73,
-    "daily": [
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     11,
-     4,
-     20,
-     1,
-     0,
-     5,
-     3,
-     10,
-     7,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     5,
-     1,
-     0,
-     4
-    ]
-   },
-   "hot": 7,
-   "cover": {
-    "from": "art",
-    "file": "img/projects/hx-ui.svg"
    }
   },
   {
@@ -2357,7 +2381,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-23",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main"
   },
   {
@@ -2371,48 +2395,12 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-19",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
-   "activity": {
-    "commits30": 48,
-    "daily": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     24,
-     2,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     5,
-     2,
-     0,
-     4,
-     10
-    ]
-   },
-   "hot": 10,
    "cover": {
-    "from": "activity",
-    "file": "img/projects/hx-ui-qt.svg",
-    "src": "https://raw.githubusercontent.com/HengXin666/HX-UI-Qt/main/docs/assets/hero.svg"
+    "from": "readme",
+    "src": "https://raw.githubusercontent.com/HengXin666/HX-UI-Qt/main/docs/assets/hero.svg",
+    "file": "img/projects/hx-ui-qt.svg"
    }
   },
   {
@@ -2426,7 +2414,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-08-29",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "cover": {
     "from": "readme",
@@ -2452,12 +2440,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    "archived": false,
    "createdAt": "2025-04-25",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
-    "commits30": 112,
+    "commits30": 113,
     "daily": [
-     2,
      8,
      0,
      1,
@@ -2468,8 +2455,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      1,
      1,
      22,
-     12,
-     3,
+     13,
+     2,
      3,
      3,
      5,
@@ -2484,12 +2471,13 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      2,
      4,
      1,
+     5,
+     0,
      4,
-     1,
-     3
+     2
     ]
    },
-   "hot": 6,
+   "hot": 7,
    "cover": {
     "from": "art",
     "file": "img/projects/hxloli.svg"
@@ -2506,44 +2494,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-03-31",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
-   "activity": {
-    "commits30": 52,
-    "daily": [
-     1,
-     3,
-     1,
-     2,
-     2,
-     0,
-     1,
-     1,
-     1,
-     5,
-     2,
-     1,
-     2,
-     3,
-     2,
-     2,
-     2,
-     2,
-     2,
-     1,
-     3,
-     1,
-     2,
-     1,
-     1,
-     2,
-     1,
-     3,
-     0,
-     2
-    ]
-   },
-   "hot": 9,
    "cover": {
     "from": "art",
     "file": "img/projects/hxloli-anime.svg"
@@ -2575,12 +2527,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    ],
    "archived": false,
    "createdAt": "2026-12-12",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
-    "commits30": 70,
+    "commits30": 72,
     "daily": [
-     0,
      0,
      0,
      0,
@@ -2609,10 +2560,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      1,
-     1
+     1,
+     2
     ]
    },
-   "hot": 8,
+   "hot": 10,
    "cover": {
     "from": "activity",
     "file": "img/projects/hxloli-studio.svg",
@@ -2630,12 +2582,11 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-11-14",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
-    "commits30": 261,
+    "commits30": 250,
     "daily": [
-     19,
      22,
      8,
      4,
@@ -2664,7 +2615,8 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      4,
      5,
      0,
-     2
+     2,
+     8
     ]
    },
    "hot": 3,
@@ -2684,7 +2636,7 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "topics": [],
    "archived": false,
    "createdAt": "2026-12-20",
-   "pushedAt": "2026-12-31",
+   "pushedAt": "2027-01-01",
    "branch": "main",
    "activity": {
     "commits30": 1000,
@@ -2713,18 +2665,108 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
      0,
      0,
      0,
-     0,
-     284,
+     24,
      188,
      125,
      120,
-     283
+     283,
+     260
     ]
    },
    "hot": 2,
    "cover": {
     "from": "activity",
     "file": "img/projects/hxoa-assets.svg"
+   }
+  },
+  {
+   "name": "HX-AI-Review",
+   "description": "基于 CF 部署的 代码 / 上下文 审查",
+   "url": "https://github.com/HengXin666/HX-AI-Review",
+   "homepage": "",
+   "stars": 0,
+   "forks": 0,
+   "language": "TypeScript",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-10-11",
+   "pushedAt": "2026-12-31",
+   "branch": "main",
+   "cover": {
+    "from": "art",
+    "file": "img/projects/hx-ai-review.svg"
+   }
+  },
+  {
+   "name": "HX-Email",
+   "description": "邮箱聚合管理, 支持 微软、谷歌、以及支持IMAP协议等邮箱。可收发, 可接入cf临时邮箱。docker 一键部署",
+   "url": "https://github.com/HengXin666/HX-Email",
+   "homepage": "",
+   "stars": 3,
+   "forks": 1,
+   "language": "Python",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-06-22",
+   "pushedAt": "2026-12-31",
+   "branch": "main",
+   "cover": {
+    "from": "art",
+    "file": "img/projects/hx-email.svg"
+   }
+  },
+  {
+   "name": "HX-UI",
+   "description": "React 组件库: open-vetta 设计语言 + 可交互文档站 (36 组件 / 6 类图表 / 增量动画)",
+   "url": "https://github.com/HengXin666/HX-UI",
+   "homepage": "https://hengxin666.github.io/HX-UI/",
+   "stars": 2,
+   "forks": 1,
+   "language": "TypeScript",
+   "topics": [],
+   "archived": false,
+   "createdAt": "2026-09-27",
+   "pushedAt": "2026-12-31",
+   "branch": "main",
+   "activity": {
+    "commits30": 73,
+    "daily": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     11,
+     4,
+     20,
+     1,
+     0,
+     5,
+     3,
+     10,
+     7,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5,
+     1,
+     0,
+     4,
+     0
+    ]
+   },
+   "hot": 9,
+   "cover": {
+    "from": "art",
+    "file": "img/projects/hx-ui.svg"
    }
   },
   {
@@ -2812,25 +2854,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
    "createdAt": "2025-07-29",
    "pushedAt": "2026-12-28",
    "branch": "main"
-  },
-  {
-   "name": "github-readme-streak-stats",
-   "description": "",
-   "url": "https://github.com/HengXin666/github-readme-streak-stats",
-   "homepage": "https://github-readme-streak-stats-two-coral-24.vercel.app",
-   "stars": 0,
-   "forks": 0,
-   "language": "PHP",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2025-03-10",
-   "pushedAt": "2026-12-28",
-   "branch": "main",
-   "cover": {
-    "from": "readme",
-    "src": "https://user-images.githubusercontent.com/20955511/114579753-dbac8780-9c86-11eb-97dd-207039f67d20.gif",
-    "file": "img/projects/github-readme-streak-stats.webp"
-   }
   },
   {
    "name": "HX-ArchGuard",
@@ -2924,25 +2947,6 @@ export const githubProfile: GithubProfileData = /* @generated-json-begin */
     "from": "readme",
     "src": "https://raw.githubusercontent.com/HengXin666/HX-Git-DB/main/docs/assets/hero.svg",
     "file": "img/projects/hx-git-db.svg"
-   }
-  },
-  {
-   "name": "HX-Hako",
-   "description": "一个命令备份开发与桌面环境, 重装 Arch 后一个命令恢复",
-   "url": "https://github.com/HengXin666/HX-Hako",
-   "homepage": "",
-   "stars": 0,
-   "forks": 0,
-   "language": "Python",
-   "topics": [],
-   "archived": false,
-   "createdAt": "2026-12-26",
-   "pushedAt": "2026-12-28",
-   "branch": "main",
-   "cover": {
-    "from": "readme",
-    "src": "https://raw.githubusercontent.com/HengXin666/HX-Hako/main/docs/assets/hero.svg",
-    "file": "img/projects/hx-hako.svg"
    }
   },
   {
